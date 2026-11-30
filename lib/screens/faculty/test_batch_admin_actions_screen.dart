@@ -814,6 +814,9 @@ class _AttendanceTabState extends State<_AttendanceTab> {
   String _academicYearFrom = '', _academicYearTo = '';
   List<Map<String, dynamic>> get _visibleStudents => filterStudentsByAcademicYear(_students, fromYear: _academicYearFrom, toYear: _academicYearTo);
   final Map<String, String?> _status = {};
+  final Map<String, String?> _savedStatusAtLoad = {};
+  final Set<String> _adminIndividualEditKeys = {};
+  bool _adminOverallEdit = false;
   final Map<String, Map<String, dynamic>> _approvedAttendanceEdits = {};
   final Map<String, Map<String, dynamic>> _pendingAttendanceEdits = {};
   Map<String, dynamic>? _overallAttendanceRequest;
@@ -893,6 +896,28 @@ class _AttendanceTabState extends State<_AttendanceTab> {
   String? _savedAttendanceStatus(Map<String, dynamic> student) {
     final value = (student['status'] ?? student['attendance_status'])?.toString();
     return const {'Present', 'Absent'}.contains(value) ? value : null;
+  }
+
+  String _attendanceAuditDateTime(dynamic value) {
+    if (value == null || value.toString().trim().isEmpty) return '-';
+    final parsed = DateTime.tryParse(value.toString());
+    if (parsed == null) return value.toString();
+    final local = parsed.toLocal();
+    final date = '${local.day.toString().padLeft(2, '0')}/${local.month.toString().padLeft(2, '0')}/${local.year}';
+    final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
+    final time = '${hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}:${local.second.toString().padLeft(2, '0')} ${local.hour >= 12 ? 'PM' : 'AM'}';
+    return '$date $time';
+  }
+
+  String _attendanceAuditText(Map<String, dynamic> student) {
+    final enteredBy = (student['marked_by_name'] ?? student['marked_by'] ?? '-').toString();
+    final enteredAt = _attendanceAuditDateTime(student['marked_at']);
+    final editedBy = (student['edited_by_name'] ?? student['edited_by'] ?? '').toString().trim();
+    final editedAt = _attendanceAuditDateTime(student['edited_at']);
+    if (editedBy.isEmpty || student['edited_at'] == null) {
+      return 'Entered by: $enteredBy · $enteredAt';
+    }
+    return 'Entered by: $enteredBy · $enteredAt\nLast updated by: $editedBy · $editedAt';
   }
 
   Future<void> _requestAttendanceEdit(String roll, String testCode, String current) async {
@@ -982,10 +1007,15 @@ class _AttendanceTabState extends State<_AttendanceTab> {
       if (mounted) setState(() {
         _students = rows;
         _status.clear();
+        _savedStatusAtLoad.clear();
+        _adminIndividualEditKeys.clear();
+        _adminOverallEdit = false;
         for (final s in rows) {
           final savedStatus = _savedAttendanceStatus(s);
-          _status[_attendanceKey(s)] =
+          final key = _attendanceKey(s);
+          _status[key] =
               const {'Present', 'Absent'}.contains(savedStatus) ? savedStatus : null;
+          _savedStatusAtLoad[key] = savedStatus;
         }
       });
     } catch (e) {
@@ -1014,10 +1044,10 @@ class _AttendanceTabState extends State<_AttendanceTab> {
       return;
     }
     final changed = _visibleStudents.where((s) {
-      final saved = _savedAttendanceStatus(s);
       final key = _attendanceKey(s);
-      if (!_isFaculty) return true;
+      final saved = _savedStatusAtLoad[key];
       if (saved == null) return true;
+      if (!_isFaculty) return _status[key] != saved;
       return _approvedAttendanceEdits.containsKey(key) && _status[key] != saved;
     }).toList();
     if (changed.isEmpty) {
@@ -1037,6 +1067,15 @@ class _AttendanceTabState extends State<_AttendanceTab> {
           'attendanceDate': _dateString,
           'records': newRecords,
         });
+      }
+      if (!_isFaculty) {
+        for (final student in changed.where((s) => _savedStatusAtLoad[_attendanceKey(s)] != null)) {
+          final id = student['id'];
+          if (id == null) throw Exception('Attendance record ID is missing for ${student['roll_no']} / ${student['test_code']}.');
+          await widget.api.put('/test-batch/attendance/$id', data: {
+            'status': _status[_attendanceKey(student)],
+          });
+        }
       }
       final approvedChanges = changed.where((s) => _savedAttendanceStatus(s) != null && _approvedAttendanceEdits.containsKey(_attendanceKey(s))).toList();
       for (final student in approvedChanges) {
@@ -1059,7 +1098,14 @@ class _AttendanceTabState extends State<_AttendanceTab> {
 
   Future<void> _pickDate() async {
     final d = await showDatePicker(context: context, initialDate: _date, firstDate: DateTime(2020), lastDate: DateTime(2100));
-    if (d != null && mounted) setState(() { _date = d; _students = []; _status.clear(); });
+    if (d != null && mounted) setState(() {
+      _date = d;
+      _students = [];
+      _status.clear();
+      _savedStatusAtLoad.clear();
+      _adminIndividualEditKeys.clear();
+      _adminOverallEdit = false;
+    });
   }
 
   @override
@@ -1068,6 +1114,19 @@ class _AttendanceTabState extends State<_AttendanceTab> {
       const Text('Test Batch attendance', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.primary)),
       OutlinedButton.icon(onPressed: _pickDate, icon: const Icon(Icons.calendar_month_outlined), label: Text('Writing date: $_dateString')),
       FilledButton.icon(onPressed: _loading ? null : _load, icon: const Icon(Icons.people_outline), label: Text(_loading ? 'Loading...' : 'Load registered students')),
+      if (!_isFaculty && _students.any((s) => _savedAttendanceStatus(s) != null)) ...[
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: _saving ? null : () => setState(() {
+            _adminOverallEdit = !_adminOverallEdit;
+            if (_adminOverallEdit) {
+              _adminIndividualEditKeys.clear();
+            }
+          }),
+          icon: Icon(_adminOverallEdit ? Icons.lock_outline : Icons.edit_outlined),
+          label: Text(_adminOverallEdit ? 'Finish overall editing' : 'Edit overall attendance'),
+        ),
+      ],
       if (_isFaculty && _students.any((s) => _savedAttendanceStatus(s) != null)) ...[
         const SizedBox(height: 8),
         if (_overallAttendanceRequest?['status'] == 'Pending')
@@ -1096,7 +1155,10 @@ class _AttendanceTabState extends State<_AttendanceTab> {
       final hasPendingRequest = _pendingAttendanceEdits.containsKey(key);
       final overallApproved = _overallAttendanceRequest?['status'] == 'Approved';
       final hasApprovedEdit = _approvedAttendanceEdits.containsKey(key);
-      final canMark = !hasPendingRequest && (!(_isFaculty && savedStatus != null) || overallApproved || hasApprovedEdit);
+      final adminEditEnabled = !_isFaculty && savedStatus != null &&
+          (_adminOverallEdit || _adminIndividualEditKeys.contains(key));
+      final canMark = !hasPendingRequest &&
+          (savedStatus == null || (_isFaculty ? (overallApproved || hasApprovedEdit) : adminEditEnabled));
       return Card(
         child: Padding(
           padding: const EdgeInsets.all(12),
@@ -1108,22 +1170,31 @@ class _AttendanceTabState extends State<_AttendanceTab> {
                 title: Text((s['name'] ?? 'Student').toString()),
                 subtitle: Text('Roll: $roll\nTest: ${s['test_code'] ?? '-'}'),
                 isThreeLine: true,
-                trailing: (_isFaculty && savedStatus != null)
-                    ? PopupMenuButton<String>(
-                        tooltip: 'Edit attendance',
-                        onSelected: (action) {
-                          if (action == 'request') _requestAttendanceEdit(roll, (s['test_code'] ?? '').toString(), savedStatus);
-                        },
-                        itemBuilder: (_) => [
-                          if (hasPendingRequest)
-                            const PopupMenuItem(enabled: false, child: Text('Request Pending'))
-                          else if (_approvedAttendanceEdits.containsKey(key))
-                            const PopupMenuItem(enabled: false, child: Text('Approved - edit unlocked'))
-                          else
-                            const PopupMenuItem(value: 'request', child: Text('Request Edit')),
-                        ],
+                trailing: !_isFaculty && savedStatus != null
+                    ? TextButton.icon(
+                        onPressed: _saving ? null : () => setState(() {
+                          if (_adminOverallEdit) return;
+                          if (_adminIndividualEditKeys.contains(key)) {
+                            _adminIndividualEditKeys.remove(key);
+                          } else {
+                            _adminIndividualEditKeys.add(key);
+                          }
+                        }),
+                        icon: Icon(_adminIndividualEditKeys.contains(key) || _adminOverallEdit
+                            ? Icons.lock_outline : Icons.edit_outlined),
+                        label: Text(_adminOverallEdit
+                            ? 'Overall edit'
+                            : _adminIndividualEditKeys.contains(key) ? 'Done' : 'Edit'),
                       )
-                    : null,
+                    : (_isFaculty && savedStatus != null)
+                        ? TextButton.icon(
+                            onPressed: _saving || hasPendingRequest || hasApprovedEdit
+                                ? null
+                                : () => _requestAttendanceEdit(roll, (s['test_code'] ?? '').toString(), savedStatus),
+                            icon: Icon(hasPendingRequest ? Icons.hourglass_top : hasApprovedEdit ? Icons.lock_open : Icons.edit_outlined),
+                            label: Text(hasPendingRequest ? 'Pending' : hasApprovedEdit ? 'Unlocked' : 'Request Edit'),
+                          )
+                        : null,
               ),
               Opacity(
                 opacity: canMark ? 1 : 0.48,
@@ -1139,6 +1210,14 @@ class _AttendanceTabState extends State<_AttendanceTab> {
                   ),
                 ),
               ),
+              if (savedStatus != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    _attendanceAuditText(s),
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  ),
+                ),
               if (hasPendingRequest)
                 const Padding(
                   padding: EdgeInsets.only(top: 6),

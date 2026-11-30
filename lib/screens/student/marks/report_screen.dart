@@ -417,8 +417,7 @@ class _TestTable extends StatelessWidget {
           fontSize: 12,
         ),
         columns: const [
-          DataColumn(label: Text('Test Code')),
-          DataColumn(label: Text('Date')),
+          DataColumn(label: Text('Portions')),
           DataColumn(label: Text('Marks')),
         ],
         rows: tests.asMap().entries.map((entry) {
@@ -430,14 +429,29 @@ class _TestTable extends StatelessWidget {
             cells: [
               DataCell(
                 SizedBox(
-                  width: 128,
-                  child: Text(
-                    test['test_code']?.toString() ?? '-',
-                    softWrap: true,
+                  width: 190,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        (test['portion']?.toString().trim().isNotEmpty ?? false)
+                            ? test['portion'].toString()
+                            : '-',
+                        softWrap: true,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _date(test['test_date']),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Color(0xFF6B7280),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              DataCell(Text(_date(test['test_date']))),
               DataCell(
                 Text(
                   _marksDisplay(test),

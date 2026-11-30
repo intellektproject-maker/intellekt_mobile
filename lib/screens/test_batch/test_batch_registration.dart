@@ -188,7 +188,7 @@ class _TestBatchRegistrationScreenState
 
     var slots = _availableSlotsForStudent(selectedDate, duration);
     if (slots.isEmpty) {
-      selectedDate = _nextDateWithSlots(firstDate, lastDate, duration);
+      selectedDate = _nextDateWithSlots(firstDate, lastDate, duration, testCode);
       if (selectedDate == null) {
         _showMessage(
           'No valid test slots are available in the registration window.',

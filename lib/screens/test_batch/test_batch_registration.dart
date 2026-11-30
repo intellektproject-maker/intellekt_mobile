@@ -163,6 +163,17 @@ class _TestBatchRegistrationScreenState
       selectedDate = firstDate;
     }
 
+    final durationValue =
+        int.tryParse(test['duration_minutes']?.toString() ?? '');
+    if (durationValue != 90 && durationValue != 180) {
+      _showMessage(
+        'This test has an unsupported slot duration.',
+        isError: true,
+      );
+      return;
+    }
+    final duration = durationValue!;
+
     final testCode = test['test_code']?.toString() ?? '';
     if (_registeredTestForDate(selectedDate, testCode) != null) {
       selectedDate = _nextDateWithSlots(firstDate, lastDate, 0, testCode);
@@ -174,17 +185,6 @@ class _TestBatchRegistrationScreenState
         return;
       }
     }
-
-    final durationValue =
-        int.tryParse(test['duration_minutes']?.toString() ?? '');
-    if (durationValue != 90 && durationValue != 180) {
-      _showMessage(
-        'This test has an unsupported slot duration.',
-        isError: true,
-      );
-      return;
-    }
-    final duration = durationValue!;
 
     var slots = _availableSlotsForStudent(selectedDate, duration);
     if (slots.isEmpty) {
@@ -200,6 +200,7 @@ class _TestBatchRegistrationScreenState
     }
 
     String? selectedSlot;
+    var dateConflict = false;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -261,6 +262,10 @@ class _TestBatchRegistrationScreenState
                           final alreadyRegisteredCode =
                               _registeredTestForDate(normalized, testCode);
                           if (alreadyRegisteredCode != null) {
+                            setSheetState(() {
+                              dateConflict = true;
+                              selectedSlot = null;
+                            });
                             await _showAlreadyRegisteredDialog(
                               alreadyRegisteredCode,
                             );
@@ -269,6 +274,10 @@ class _TestBatchRegistrationScreenState
                           final newSlots =
                               _availableSlotsForStudent(normalized, duration);
                           if (newSlots.isEmpty) {
+                            setSheetState(() {
+                              dateConflict = true;
+                              selectedSlot = null;
+                            });
                             _showMessage(
                               'You have already registered for a test in this slot.',
                               isError: true,
@@ -280,6 +289,7 @@ class _TestBatchRegistrationScreenState
                             dialogDate = normalized;
                             dialogSlots = newSlots;
                             selectedSlot = null;
+                            dateConflict = false;
                           });
                         },
                         icon: const Icon(Icons.calendar_month_outlined),
@@ -319,12 +329,16 @@ class _TestBatchRegistrationScreenState
                             backgroundColor: AppColors.primary,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
-                          onPressed: selectedSlot == null
+                          onPressed: selectedSlot == null || dateConflict
                               ? null
                               : () async {
                                   final alreadyRegisteredCode =
                                       _registeredTestForDate(dialogDate, testCode);
                                   if (alreadyRegisteredCode != null) {
+                                    setSheetState(() {
+                                      dateConflict = true;
+                                      selectedSlot = null;
+                                    });
                                     await _showAlreadyRegisteredDialog(
                                       alreadyRegisteredCode,
                                     );
@@ -406,6 +420,11 @@ class _TestBatchRegistrationScreenState
     final dateKey = DateFormat('yyyy-MM-dd').format(date);
     for (final test in _tests) {
       if (!_isRegistered(test)) continue;
+      final registeredDuration =
+          int.tryParse(test['duration_minutes']?.toString() ?? '');
+      // Allow two 90-minute tests on one date. A registered 180-minute test
+      // blocks any additional test registration for that date.
+      if (registeredDuration != 180) continue;
       final registeredCode = test['test_code']?.toString().trim() ?? '';
       if (registeredCode.isEmpty ||
           registeredCode.toUpperCase() == currentTestCode.trim().toUpperCase()) {

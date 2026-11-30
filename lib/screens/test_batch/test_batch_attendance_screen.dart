@@ -57,6 +57,7 @@ class TestBatchAttendanceScreen extends StatelessWidget {
               icon: Icons.science_outlined,
               records: _subjectRecords(records, 'Physics'),
               formatDate: _formatDate,
+              formatDateTime: _formatDateTime,
             ),
           if (!provider.isMathematicsRegistered && !provider.isPhysicsRegistered)
             const Padding(

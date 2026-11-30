@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/colors.dart';
@@ -11,8 +12,14 @@ class TestBatchAttendanceScreen extends StatelessWidget {
     if (value == null) return '-';
     final parsed = DateTime.tryParse(value.toString());
     if (parsed == null) return value.toString().split('T').first;
-    final local = parsed.toLocal();
-    return '${local.day.toString().padLeft(2, '0')}-${local.month.toString().padLeft(2, '0')}-${local.year}';
+    return DateFormat('dd/MM/yyyy').format(parsed.toLocal());
+  }
+
+  String _formatDateTime(dynamic value) {
+    if (value == null) return '-';
+    final parsed = DateTime.tryParse(value.toString());
+    if (parsed == null) return '-';
+    return DateFormat('dd/MM/yyyy hh:mm:ss a').format(parsed.toLocal());
   }
 
   @override
@@ -169,8 +176,7 @@ class _SubjectAttendanceScreen extends StatelessWidget {
                   title: Text(item['test_code']?.toString() ?? '-', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
                   subtitle: Text(
                     'Writing Date: ' + formatDate(item['attendance_date']) +
-                    '\nEntered/Updated By: ' + (item['edited_by_name'] ?? item['marked_by_name'] ?? '-').toString() +
-                    '\nDate/Time: ' + (DateTime.tryParse((item['edited_at'] ?? item['marked_at'] ?? '').toString())?.toLocal().toString().split('.').first ?? '-'),
+                    '\nDate/Time: ' + _formatDateTime(item['edited_at'] ?? item['marked_at']),
                   ),
                   trailing: Text(item['status']?.toString() ?? '-', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: isPresent ? Colors.green.shade700 : Colors.red.shade700)),
                 ),

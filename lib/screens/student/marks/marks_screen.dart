@@ -309,16 +309,10 @@ class _MarksTable extends StatelessWidget {
       ),
       columns: const [
         DataColumn(
-          label: Text('Test Code'),
-        ),
-        DataColumn(
-          label: Text('Date'),
+          label: Text('Portions'),
         ),
         DataColumn(
           label: Text('Marks'),
-        ),
-        DataColumn(
-          label: Text('Entered/Updated By'),
         ),
       ],
       rows: marks.map((mark) {
@@ -332,20 +326,28 @@ class _MarksTable extends StatelessWidget {
         obtainedMarks.toUpperCase() == 'A'
             ? 'Absent'
             : '$obtainedMarks / $totalMarks';
-        final updater = (mark['updated_by_name'] ?? mark['entered_by_name'] ?? '-').toString();
-        final changedAt = DateTime.tryParse((mark['updated_at'] ?? mark['entered_at'] ?? '').toString())?.toLocal();
-        final changedAtText = changedAt == null ? '-' : DateFormat('dd/MM/yy hh:mm a').format(changedAt);
+        final portion = mark['portion']?.toString().trim();
 
         return DataRow(
           cells: [
             DataCell(
-              Text(
-                mark['test_code']?.toString() ?? '-',
-              ),
-            ),
-            DataCell(
-              Text(
-                formatDate(mark['test_date']),
+              SizedBox(
+                width: 190,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(portion == null || portion.isEmpty ? '-' : portion),
+                    const SizedBox(height: 4),
+                    Text(
+                      formatDate(mark['test_date']),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF6B7280),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             DataCell(
@@ -355,9 +357,6 @@ class _MarksTable extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-            ),
-            DataCell(
-              SizedBox(width: 150, child: Text('$updater\n$changedAtText', style: const TextStyle(fontSize: 11))),
             ),
           ],
         );

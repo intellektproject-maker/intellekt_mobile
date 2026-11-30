@@ -163,6 +163,18 @@ class _TestBatchRegistrationScreenState
       selectedDate = firstDate;
     }
 
+    final testCode = test['test_code']?.toString() ?? '';
+    if (_registeredTestForDate(selectedDate, testCode) != null) {
+      selectedDate = _nextDateWithSlots(firstDate, lastDate, 0, testCode);
+      if (selectedDate == null) {
+        _showMessage(
+          'You have already registered for another test on every available date. Please contact your faculty.',
+          isError: true,
+        );
+        return;
+      }
+    }
+
     final durationValue =
         int.tryParse(test['duration_minutes']?.toString() ?? '');
     if (durationValue != 90 && durationValue != 180) {
@@ -246,6 +258,14 @@ class _TestBatchRegistrationScreenState
 
                           final normalized =
                               DateTime(picked.year, picked.month, picked.day);
+                          final alreadyRegisteredCode =
+                              _registeredTestForDate(normalized, testCode);
+                          if (alreadyRegisteredCode != null) {
+                            await _showAlreadyRegisteredDialog(
+                              alreadyRegisteredCode,
+                            );
+                            return;
+                          }
                           final newSlots =
                               _availableSlotsForStudent(normalized, duration);
                           if (newSlots.isEmpty) {
@@ -302,6 +322,14 @@ class _TestBatchRegistrationScreenState
                           onPressed: selectedSlot == null
                               ? null
                               : () async {
+                                  final alreadyRegisteredCode =
+                                      _registeredTestForDate(dialogDate, testCode);
+                                  if (alreadyRegisteredCode != null) {
+                                    await _showAlreadyRegisteredDialog(
+                                      alreadyRegisteredCode,
+                                    );
+                                    return;
+                                  }
                                   final parts = selectedSlot!.split('|');
                                   Navigator.of(sheetContext).pop();
                                   await _register(
@@ -374,14 +402,55 @@ class _TestBatchRegistrationScreenState
     }).toList();
   }
 
+  String? _registeredTestForDate(DateTime date, String currentTestCode) {
+    final dateKey = DateFormat('yyyy-MM-dd').format(date);
+    for (final test in _tests) {
+      if (!_isRegistered(test)) continue;
+      final registeredCode = test['test_code']?.toString().trim() ?? '';
+      if (registeredCode.isEmpty ||
+          registeredCode.toUpperCase() == currentTestCode.trim().toUpperCase()) {
+        continue;
+      }
+      final registeredDate = _dateOnly(test['registered_writing_date']);
+      if (registeredDate != null &&
+          DateFormat('yyyy-MM-dd').format(registeredDate) == dateKey) {
+        return registeredCode;
+      }
+    }
+    return null;
+  }
+
+  Future<void> _showAlreadyRegisteredDialog(String testCode) async {
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Already registered on this day'),
+        content: Text(
+          '$testCode has been registered on this day already. Please pick a different date.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
   DateTime? _nextDateWithSlots(
     DateTime firstDate,
     DateTime lastDate,
     int duration,
+    String currentTestCode,
   ) {
     var date = firstDate;
     while (!date.isAfter(lastDate)) {
-      if (_availableSlotsForStudent(date, duration).isNotEmpty) return date;
+      if (_registeredTestForDate(date, currentTestCode) == null &&
+          _availableSlotsForStudent(date, duration == 0 ? 90 : duration).isNotEmpty) {
+        return date;
+      }
       date = date.add(const Duration(days: 1));
     }
     return null;
@@ -447,10 +516,16 @@ class _TestBatchRegistrationScreenState
       await _loadTests();
     } catch (error) {
       if (!mounted) return;
-      _showMessage(
-        error.toString().replaceFirst('Exception: ', ''),
-        isError: true,
-      );
+      final errorMessage = error.toString().replaceFirst('Exception: ', '');
+      final conflictMatch = RegExp(
+        r'^([A-Z0-9]+) has been registered on this day already',
+        caseSensitive: false,
+      ).firstMatch(errorMessage);
+      if (conflictMatch != null) {
+        await _showAlreadyRegisteredDialog(conflictMatch.group(1)!);
+      } else {
+        _showMessage(errorMessage, isError: true);
+      }
     } finally {
       if (mounted) setState(() => _registeringCode = null);
     }

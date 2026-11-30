@@ -47,6 +47,7 @@ class TestBatchAttendanceScreen extends StatelessWidget {
               icon: Icons.calculate_outlined,
               records: _subjectRecords(records, 'Mathematics'),
               formatDate: _formatDate,
+              formatDateTime: _formatDateTime,
             ),
           if (provider.isMathematicsRegistered && provider.isPhysicsRegistered)
             const SizedBox(height: 14),
@@ -76,8 +77,9 @@ class _SubjectCard extends StatelessWidget {
   final IconData icon;
   final List<Map<String, dynamic>> records;
   final String Function(dynamic) formatDate;
+  final String Function(dynamic) formatDateTime;
 
-  const _SubjectCard({required this.subject, required this.icon, required this.records, required this.formatDate});
+  const _SubjectCard({required this.subject, required this.icon, required this.records, required this.formatDate, required this.formatDateTime});
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +94,7 @@ class _SubjectCard extends StatelessWidget {
       child: InkWell(
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => _SubjectAttendanceScreen(subject: subject, records: records, formatDate: formatDate),
+            builder: (_) => _SubjectAttendanceScreen(subject: subject, records: records, formatDate: formatDate, formatDateTime: formatDateTime),
           ),
         ),
         mouseCursor: SystemMouseCursors.click,
@@ -135,8 +137,9 @@ class _SubjectAttendanceScreen extends StatelessWidget {
   final String subject;
   final List<Map<String, dynamic>> records;
   final String Function(dynamic) formatDate;
+  final String Function(dynamic) formatDateTime;
 
-  const _SubjectAttendanceScreen({required this.subject, required this.records, required this.formatDate});
+  const _SubjectAttendanceScreen({required this.subject, required this.records, required this.formatDate, required this.formatDateTime});
 
   @override
   Widget build(BuildContext context) {
@@ -176,7 +179,7 @@ class _SubjectAttendanceScreen extends StatelessWidget {
                   title: Text(item['test_code']?.toString() ?? '-', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
                   subtitle: Text(
                     'Writing Date: ' + formatDate(item['attendance_date']) +
-                    '\nDate/Time: ' + _formatDateTime(item['edited_at'] ?? item['marked_at']),
+                    '\nDate/Time: ' + formatDateTime(item['edited_at'] ?? item['marked_at']),
                   ),
                   trailing: Text(item['status']?.toString() ?? '-', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: isPresent ? Colors.green.shade700 : Colors.red.shade700)),
                 ),

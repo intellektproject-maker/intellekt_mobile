@@ -165,7 +165,7 @@ function registerIntegrationRoutes(app, pool) {
     if (!id && !mob) return res.status(400).json({ error:'student_id or mobile is required' });
     try {
       const r = await pool.query(
-        'SELECT s.roll_no AS student_id,s.name,s.phone AS student_mobile,s.class,s.board,s.email,s.school_name,TRUE AS is_admitted,COALESCE(f.total_fee,0) AS total_agreed_fee,COALESCE(f.fee_paid,0) AS paid_amount,GREATEST(COALESCE(f.total_fee,0)-COALESCE(f.fee_paid,0),0) AS balance_amount,f.next_due FROM students s LEFT JOIN fees f ON f.roll_no=s.roll_no WHERE ($1::text IS NULL OR UPPER(TRIM(s.roll_no))=UPPER(TRIM($1))) AND ($2::text IS NULL OR RIGHT(COALESCE(s.phone,CHR(32)),10)=$2) LIMIT 2',
+        'SELECT s.roll_no AS student_id,s.name,s.phone AS student_mobile,s.class,s.board,s.email,s.school_name,NULL::text AS admission_status,s.must_reset_password AS password_reset_required,COALESCE(f.total_fee,0) AS total_agreed_fee,COALESCE(f.fee_paid,0) AS paid_amount,GREATEST(COALESCE(f.total_fee,0)-COALESCE(f.fee_paid,0),0) AS balance_amount,f.next_due FROM students s LEFT JOIN fees f ON f.roll_no=s.roll_no WHERE ($1::text IS NULL OR UPPER(TRIM(s.roll_no))=UPPER(TRIM($1))) AND ($2::text IS NULL OR RIGHT(COALESCE(s.phone,CHR(32)),10)=$2) LIMIT 2',
         [id,mob || null]);
       if (!r.rowCount) return res.status(404).json({ error:'Student not found' });
       if (r.rowCount > 1) return res.status(409).json({ error:'Mobile matches multiple students; use student_id' });
@@ -175,6 +175,26 @@ function registerIntegrationRoutes(app, pool) {
       s.subjects = subs.rows.map(x => x.subject_name); s.parent_name = par.rows[0] ? par.rows[0].parent_name : null; s.parent_mobile = par.rows[0] ? par.rows[0].mobile_number : null;
       res.json({ student:s });
     } catch (e) { console.error('Integration student lookup:',e.message); res.status(500).json({ error:'Could not retrieve student' }); }
+  });
+
+
+  app.get(PREFIX + '/students/:id/activation-status', async (req,res) => {
+    try {
+      const r = await pool.query(
+        'SELECT roll_no AS student_id,must_reset_password AS password_reset_required FROM students WHERE roll_no=$1',
+        [req.params.id]
+      );
+      if (!r.rowCount) return res.status(404).json({ error:'Student not found' });
+      res.json({
+        student_id: r.rows[0].student_id,
+        account_status: r.rows[0].password_reset_required === true ? 'requires_password_reset' : 'active',
+        password_reset_required: r.rows[0].password_reset_required === true,
+        status_source: 'students.must_reset_password'
+      });
+    } catch(e) {
+      console.error('Integration activation status:',e.message);
+      res.status(500).json({ error:'Could not retrieve account status' });
+    }
   });
 
   app.get(PREFIX + '/students/:id/fees', async (req,res) => {

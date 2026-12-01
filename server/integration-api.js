@@ -103,7 +103,7 @@ function registerIntegrationRoutes(app, pool) {
     if (!id && !mob) return res.status(400).json({ error:'student_id or mobile is required' });
     try {
       const r = await pool.query(
-        'SELECT s.roll_no AS student_id,s.name,s.phone AS student_mobile,s.class,s.board,s.mode_of_education,s.email,s.school_name,'admitted' AS admission_status,COALESCE(f.total_fee,0) AS total_agreed_fee,COALESCE(f.fee_paid,0) AS paid_amount,GREATEST(COALESCE(f.total_fee,0)-COALESCE(f.fee_paid,0),0) AS balance_amount,f.next_due FROM students s LEFT JOIN fees f ON f.roll_no=s.roll_no WHERE ($1::text IS NULL OR UPPER(TRIM(s.roll_no))=UPPER(TRIM($1))) AND ($2::text IS NULL OR RIGHT(COALESCE(s.phone,CHR(0)),10)=$2) LIMIT 2',
+        'SELECT s.roll_no AS student_id,s.name,s.phone AS student_mobile,s.class,s.board,s.mode_of_education,s.email,s.school_name,TRUE AS is_admitted,COALESCE(f.total_fee,0) AS total_agreed_fee,COALESCE(f.fee_paid,0) AS paid_amount,GREATEST(COALESCE(f.total_fee,0)-COALESCE(f.fee_paid,0),0) AS balance_amount,f.next_due FROM students s LEFT JOIN fees f ON f.roll_no=s.roll_no WHERE ($1::text IS NULL OR UPPER(TRIM(s.roll_no))=UPPER(TRIM($1))) AND ($2::text IS NULL OR RIGHT(COALESCE(s.phone,CHR(0)),10)=$2) LIMIT 2',
         [id,mob || null]);
       if (!r.rowCount) return res.status(404).json({ error:'Student not found' });
       if (r.rowCount > 1) return res.status(409).json({ error:'Mobile matches multiple students; use student_id' });

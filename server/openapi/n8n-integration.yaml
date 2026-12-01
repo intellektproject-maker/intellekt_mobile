@@ -35,7 +35,6 @@ paths:
                 academic_year_to: { type: string, pattern: '^[0-9]{4}$' }
                 parent_name: { type: string }
                 area: { type: string }
-                mode_of_education: { type: string }
                 reference: { type: string }
       responses:
         '201': { description: Enquiry created }
@@ -101,7 +100,7 @@ paths:
           application/json:
             schema:
               type: object
-              required: [name, class, board, mode_of_education, phone, email, school_name, subject_ids, total_fee]
+              required: [name, class, board, phone, email, school_name, subject_ids, total_fee]
               properties:
                 name: { type: string, maxLength: 150 }
                 class: { type: string }

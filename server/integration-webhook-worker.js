@@ -8,10 +8,10 @@ function createIntegrationWebhookWorker(pool) {
   async function dispatchOne() {
     const target = process.env.N8N_WEBHOOK_URL;
     const secret = process.env.N8N_WEBHOOK_SECRET;
-    if (!target || !secret || running || stopped) return;
+    if (!target || !secret || secret.length < 32 || running || stopped) return;
     let parsed;
     try { parsed = new URL(target); } catch (_) { console.error('N8N_WEBHOOK_URL is invalid'); return; }
-    if (process.env.NODE_ENV === 'production' && parsed.protocol !== 'https:') {
+    if (parsed.protocol !== 'https:') {
       console.error('N8N_WEBHOOK_URL must use HTTPS in production'); return;
     }
     running = true;

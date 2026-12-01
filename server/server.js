@@ -146,7 +146,7 @@ async function cleanupCompletedTasks() {
 	REQUEST LOGGER
 	========================================================= */
 app.use((req, res, next) => {
-	console.log('API CALL:', req.method, req.url);
+	console.log('API CALL:', req.method, req.path);
 	next();
 });
 
@@ -4675,6 +4675,7 @@ startServer().catch((error) => {
 async function shutdown(signal) {
 	console.log(`${signal} received; shutting down`);
 	if (notificationWorker) notificationWorker.stop();
+	if (app.locals.integrationWebhookWorker) app.locals.integrationWebhookWorker.stop();
 	if (!server) return process.exit(0);
 	server.close(async () => {
 		await pool.end();

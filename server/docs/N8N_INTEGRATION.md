@@ -22,6 +22,7 @@ Migration adds:
 - integration_webhook_outbox: durable events and retry state.
 - integration_activation_tokens: hashed, expiring, one-use activation tokens.
 - An enquiry database trigger for enquiry.created and enquiry.status_updated.
+- Student creation queues student.created; first confirmed payment queues admission.first_payment_confirmed.
 
 ## Authentication
 
@@ -36,6 +37,7 @@ POST /student-activation/activate is token-only. It accepts a one-time token and
 | GET | /api/integration/v1/enquiries?q=&status=&mobile=&limit= | Search enquiries |
 | GET | /api/integration/v1/enquiries/:id | Retrieve enquiry |
 | PATCH | /api/integration/v1/enquiries/:id | Update supported fields |
+| POST | /api/integration/v1/students | Create Regular Student, assign IA number, create fee record and activation link |
 | GET | /api/integration/v1/students?student_id=IA... | Retrieve student |
 | GET | /api/integration/v1/students?mobile=10digits | Retrieve by mobile; ambiguous matches return 409 |
 | GET | /api/integration/v1/students/:id/fees | Fee summary and installment ledger |
@@ -46,6 +48,8 @@ POST /student-activation/activate is token-only. It accepts a one-time token and
 | POST | /student-activation/activate | Activate using token and new password |
 
 ## Payment recording
+
+Create a Regular Student through POST /api/integration/v1/students after admission is approved. The endpoint generates a unique IA number under a transaction lock, creates subject and fee records, and returns a one-time activation link. Use dummy data in TEST first.
 
 Call the payment endpoint only after the payment provider confirms success. payment_id must be the provider's stable unique transaction ID. Duplicate IDs return HTTP 409 and do not update fees again. Payments above the outstanding balance are rejected.
 

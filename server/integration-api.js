@@ -1,5 +1,6 @@
 'use strict';
 const crypto = require('node:crypto');
+const { createIntegrationWebhookWorker } = require('./integration-webhook-worker');
 
 const PREFIX = '/api/integration/v1';
 
@@ -48,7 +49,6 @@ function registerIntegrationRoutes(app, pool) {
       const r = await pool.query(
         'INSERT INTO enquiries(student_name,mobile_number,class_board,school_name,subjects,academic_year_from,academic_year_to,parent_name,secondary_contact,area,mode_of_education,reference) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id,enq_id,student_name,mobile_number,class_board,status,created_at',
         [text(b.student_name,150),mob,text(b.class_board,100),text(b.school_name,255),b.subjects || null,y1,y2,text(b.parent_name,150),sec,text(b.area,150),text(b.mode_of_education,100),text(b.reference,150)]);
-      await enqueue(pool, 'enquiry.created', { enquiry: r.rows[0] });
       res.status(201).json({ enquiry: r.rows[0] });
     } catch (e) { console.error('Integration enquiry create:', e.message); res.status(500).json({ error: 'Could not create enquiry' }); }
   });
@@ -86,7 +86,6 @@ function registerIntegrationRoutes(app, pool) {
     try {
       const r = await pool.query('UPDATE enquiries SET ' + sets.join(',') + ' WHERE id=$' + vals.length + ' RETURNING id,enq_id,student_name,mobile_number,class_board,status,comment,reason,created_at', vals);
       if (!r.rowCount) return res.status(404).json({ error:'Enquiry not found' });
-      await enqueue(pool,'enquiry.updated',{ enquiry:r.rows[0], changed_fields:all });
       res.json({ enquiry:r.rows[0] });
     } catch (e) { console.error('Integration enquiry update:',e.message); res.status(500).json({ error:'Could not update enquiry' }); }
   });
@@ -150,6 +149,70 @@ function registerIntegrationRoutes(app, pool) {
       res.json({ payments:r.rows });
     } catch(e) { console.error('Integration payments lookup:',e.message); res.status(500).json({ error:'Could not retrieve payments' }); }
   });
+
+  app.post(PREFIX + '/students/:id/activation', async (req,res) => {
+    const base = process.env.STUDENT_ACTIVATION_BASE_URL;
+    if (!base) return res.status(503).json({ error:'Student activation URL is not configured' });
+    try {
+      const student = await pool.query('SELECT roll_no,name FROM students WHERE roll_no=$1',[req.params.id]);
+      if (!student.rowCount) return res.status(404).json({ error:'Student not found' });
+      const token = crypto.randomBytes(32).toString('base64url');
+      const digest = crypto.createHash('sha256').update(token).digest('hex');
+      const expiry = new Date(Date.now()+24*60*60*1000);
+      await pool.query('INSERT INTO integration_activation_tokens(roll_no,token_hash,expires_at) VALUES($1,$2,$3)',[student.rows[0].roll_no,digest,expiry]);
+      const link = new URL(base); link.searchParams.set('token',token);
+      res.status(201).json({ student_id:student.rows[0].roll_no,activation_url:link.toString(),expires_at:expiry.toISOString() });
+    } catch(e) { console.error('Integration activation link:',e.message); res.status(500).json({ error:'Could not create activation link' }); }
+  });
+
+  app.patch(PREFIX + '/students/:id/ia-number', async (req,res) => {
+    const next = String(req.body && req.body.ia_number || '').trim().toUpperCase();
+    if (!/^IA[0-9]{3,}$/.test(next)) return res.status(400).json({ error:'IA number must be IA followed by at least 3 digits' });
+    const c = await pool.connect();
+    try {
+      await c.query('BEGIN');
+      const current = await c.query('SELECT roll_no,name FROM students WHERE roll_no=$1 FOR UPDATE',[req.params.id]);
+      if (!current.rowCount) { await c.query('ROLLBACK'); return res.status(404).json({ error:'Student not found' }); }
+      const old = current.rows[0].roll_no;
+      if (old === next) { await c.query('COMMIT'); return res.json({ student_id:next,unchanged:true }); }
+      const duplicate = await c.query('SELECT 1 FROM students WHERE roll_no=$1',[next]);
+      if (duplicate.rowCount) { await c.query('ROLLBACK'); return res.status(409).json({ error:'IA number already assigned' }); }
+      const related = ['student_subjects','fees','marks','attendance','test_registrations','answer_sheet_requests','integration_payments'];
+      for (const table of related) await c.query('UPDATE ' + table + ' SET roll_no=$1 WHERE roll_no=$2',[next,old]);
+      await c.query('UPDATE students SET roll_no=$1 WHERE roll_no=$2',[next,old]);
+      await enqueue(pool,'student.ia_number_updated',{ previous_student_id:old,student_id:next,student_name:current.rows[0].name });
+      await c.query('COMMIT');
+      res.json({ previous_student_id:old,student_id:next });
+    } catch(e) { await c.query('ROLLBACK').catch(()=>{}); if (e.code==='23505') return res.status(409).json({ error:'IA number or related record already exists' }); console.error('Integration IA update:',e.message); res.status(500).json({ error:'Could not update IA number' }); }
+    finally { c.release(); }
+  });
+
+  // Token-only public activation route. This is deliberately outside API-key middleware.
+  app.post('/student-activation/activate', async (req,res) => {
+    const token = String(req.body && req.body.token || '');
+    const password = String(req.body && req.body.password || '');
+    if (token.length < 32 || password.length < 12 || password.length > 200) return res.status(400).json({ error:'Valid token and password (12-200 characters) required' });
+    const digest = crypto.createHash('sha256').update(token).digest('hex');
+    const c = await pool.connect();
+    try {
+      await c.query('BEGIN');
+      const found = await c.query('SELECT id,roll_no FROM integration_activation_tokens WHERE token_hash=$1 AND used_at IS NULL AND expires_at>NOW() FOR UPDATE',[digest]);
+      if (!found.rowCount) { await c.query('ROLLBACK'); return res.status(400).json({ error:'Activation token invalid or expired' }); }
+      const salt = crypto.randomBytes(16);
+      const derived = await new Promise((resolve,reject)=>crypto.scrypt(password,salt,64,(err,key)=>err?reject(err):resolve(key)));
+      const stored = 'scrypt
+ + salt.toString('hex') + '
+ + Buffer.from(derived).toString('hex');
+      await c.query('UPDATE students SET password=$1,must_reset_password=false WHERE roll_no=$2',[stored,found.rows[0].roll_no]);
+      await c.query('UPDATE integration_activation_tokens SET used_at=NOW() WHERE id=$1',[found.rows[0].id]);
+      await c.query('COMMIT');
+      res.json({ success:true,student_id:found.rows[0].roll_no });
+    } catch(e) { await c.query('ROLLBACK').catch(()=>{}); console.error('Student activation:',e.message); res.status(500).json({ error:'Could not activate account' }); }
+    finally { c.release(); }
+  });
+
+  const worker = createIntegrationWebhookWorker(pool);
+  app.locals.integrationWebhookWorker = worker;
 }
 
 module.exports = { registerIntegrationRoutes, enqueue };

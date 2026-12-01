@@ -67,6 +67,14 @@ function registerIntegrationRoutes(app, pool) {
     } catch (e) { console.error('Integration enquiry search:', e.message); res.status(500).json({ error: 'Could not search enquiries' }); }
   });
 
+  app.get(PREFIX + '/enquiries/:id', async (req,res) => {
+    try {
+      const r = await pool.query('SELECT id,enq_id,student_name,mobile_number,class_board,school_name,subjects,academic_year_from,academic_year_to,parent_name,secondary_contact,area,mode_of_education,reference,status,comment,reason,created_at FROM enquiries WHERE id=$1',[req.params.id]);
+      if (!r.rowCount) return res.status(404).json({ error:'Enquiry not found' });
+      res.json({ enquiry:r.rows[0] });
+    } catch(e) { console.error('Integration enquiry detail:',e.message); res.status(500).json({ error:'Could not retrieve enquiry' }); }
+  });
+
   app.patch(PREFIX + '/enquiries/:id', async (req, res) => {
     const allow = { student_name:150, class_board:100, school_name:255, parent_name:150, area:150, mode_of_education:100, reference:150, comment:2000, reason:1000, status:40 };
     const fields = Object.keys(req.body || {}).filter(k => Object.prototype.hasOwnProperty.call(allow,k));
@@ -135,8 +143,8 @@ function registerIntegrationRoutes(app, pool) {
       const subs = await c.query('SELECT sub.subject_name FROM student_subjects ss JOIN subjects sub ON sub.subject_id=ss.subject_id WHERE ss.roll_no=$1 ORDER BY ss.subject_id',[row.roll_no]);
       const parent = await c.query('SELECT parent_name,mobile_number FROM enquiries WHERE RIGHT(COALESCE(mobile_number,CHR(0)),10)=$1 ORDER BY created_at DESC LIMIT 1',[mobile(row.phone)]);
       const data = { student_id:row.roll_no,student_name:row.name,parent_name:parent.rows[0] ? parent.rows[0].parent_name : null,parent_mobile:parent.rows[0] ? parent.rows[0].mobile_number : null,student_mobile:row.phone,class:row.class,board:row.board,subjects:subs.rows.map(x=>x.subject_name),total_agreed_fee:Number(f.total_fee || 0),paid_amount:Number(f.fee_paid || 0),balance_amount:balanceNow,payment:p.rows[0],payment_id:paymentId,installment_count:installment,next_payment_due_date:f.next_due,admission_status:balanceNow===0 ? 'fee_paid' : 'admitted' };
-      await enqueue(pool,'payment.installment_received',data);
-      if (Number(row.fee_paid || 0) <= 0) await enqueue(pool,'admission.first_payment_confirmed',data);
+      await enqueue(c,'payment.installment_received',data);
+      if (Number(row.fee_paid || 0) <= 0) await enqueue(c,'admission.first_payment_confirmed',data);
       await c.query('COMMIT');
       res.status(201).json({ payment:p.rows[0], fee:{ total_agreed_fee:Number(f.total_fee || 0),paid_amount:Number(f.fee_paid || 0),balance_amount:balanceNow,next_due:f.next_due } });
     } catch(e) { await c.query('ROLLBACK').catch(()=>{}); if (e.code==='23505') return res.status(409).json({ error:'Duplicate payment_id' }); console.error('Integration payment record:',e.message); res.status(500).json({ error:'Could not record payment' }); }
@@ -180,7 +188,7 @@ function registerIntegrationRoutes(app, pool) {
       const related = ['student_subjects','fees','marks','attendance','test_registrations','answer_sheet_requests','integration_payments'];
       for (const table of related) await c.query('UPDATE ' + table + ' SET roll_no=$1 WHERE roll_no=$2',[next,old]);
       await c.query('UPDATE students SET roll_no=$1 WHERE roll_no=$2',[next,old]);
-      await enqueue(pool,'student.ia_number_updated',{ previous_student_id:old,student_id:next,student_name:current.rows[0].name });
+      await enqueue(c,'student.ia_number_updated',{ previous_student_id:old,student_id:next,student_name:current.rows[0].name });
       await c.query('COMMIT');
       res.json({ previous_student_id:old,student_id:next });
     } catch(e) { await c.query('ROLLBACK').catch(()=>{}); if (e.code==='23505') return res.status(409).json({ error:'IA number or related record already exists' }); console.error('Integration IA update:',e.message); res.status(500).json({ error:'Could not update IA number' }); }

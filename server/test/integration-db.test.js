@@ -27,11 +27,14 @@ test('isolated PostgreSQL migration, lifecycle outbox, payment idempotency and A
       secondary_contact TEXT,class_board TEXT,school_name TEXT,subjects JSONB,status TEXT,comment TEXT,reason TEXT,
       created_at TIMESTAMPTZ DEFAULT NOW())`);
     await client.query(`CREATE TABLE students(
-      roll_no TEXT PRIMARY KEY,name TEXT,class TEXT,board TEXT,must_reset_password BOOLEAN DEFAULT TRUE)`);
+      roll_no TEXT PRIMARY KEY,name TEXT,class TEXT,board TEXT,phone TEXT,must_reset_password BOOLEAN DEFAULT TRUE)`);
     await client.query(`CREATE TABLE fees(
       roll_no TEXT PRIMARY KEY,total_fee NUMERIC(12,2),fee_paid NUMERIC(12,2),next_due DATE)`);
     const migration = fs.readFileSync(path.join(__dirname,'..','migrations','20261202_n8n_integration.sql'),'utf8');
     await client.query(migration);
+    await client.query('CREATE TABLE subjects(subject_id INTEGER PRIMARY KEY,subject_name TEXT)');
+    await client.query('CREATE TABLE student_subjects(roll_no TEXT,subject_id INTEGER)');
+    await client.query("INSERT INTO subjects(subject_id,subject_name) VALUES(1,'Maths'),(2,'Physics')");
 
     await client.query(`INSERT INTO enquiries(enq_id,student_name,mobile_number,parent_name,secondary_contact,
       class_board,school_name,subjects,status) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
@@ -49,8 +52,9 @@ test('isolated PostgreSQL migration, lifecycle outbox, payment idempotency and A
     assert(events.includes('enquiry.status_updated'));
     assert(events.includes('admission.confirmed'));
 
-    await client.query("INSERT INTO students(roll_no,name,class,board,must_reset_password) VALUES('IA999','Dummy Student','12','CBSE',true)");
+    await client.query("INSERT INTO students(roll_no,name,class,board,phone,must_reset_password) VALUES('IA999','Dummy Student','12','CBSE','9000000001',true)");
     await client.query("INSERT INTO fees(roll_no,total_fee,fee_paid) VALUES('IA999',50000,0)");
+    await client.query("INSERT INTO student_subjects(roll_no,subject_id) VALUES('IA999',1),('IA999',2)");
     await client.query("UPDATE students SET must_reset_password=false WHERE roll_no='IA999'");
     await client.query("UPDATE fees SET roll_no='IA1000' WHERE roll_no='IA999'");
     await client.query("UPDATE students SET roll_no='IA1000' WHERE roll_no='IA999'");
@@ -60,14 +64,21 @@ test('isolated PostgreSQL migration, lifecycle outbox, payment idempotency and A
     assert(events.includes('student.account_activated'));
     assert(events.includes('student.ia_number_updated'));
 
-    await client.query("INSERT INTO integration_payments(payment_id,roll_no,amount,installment_number) VALUES('DUMMY-PAY-1','IA1000',1000,1)");
-    await assert.rejects(
-      client.query("INSERT INTO integration_payments(payment_id,roll_no,amount,installment_number) VALUES('DUMMY-PAY-1','IA1000',1000,1)"),
-      { code:'23505' }
-    );
-    const fee=(await client.query("SELECT fee_paid FROM fees WHERE roll_no='IA1000'")).rows[0];
-    assert.equal(Number(fee.fee_paid),0,'ledger insert must not increment aggregate fee_paid');
-
+    await client.query('BEGIN');
+    await client.query("UPDATE fees SET fee_paid=1000 WHERE roll_no='IA1000'");
+    await client.query("SELECT integration_record_confirmed_payment('DUMMY-PAY-1','IA1000',1000,1,NOW(),'TEST','dummy-ref')");
+    await client.query('COMMIT');
+    let fee=(await client.query("SELECT fee_paid FROM fees WHERE roll_no='IA1000'")).rows[0];
+    assert.equal(Number(fee.fee_paid),1000,'ledger function must not increment existing fee_paid');
+    let paymentEvents=(await client.query("SELECT event_type,payload FROM integration_webhook_outbox WHERE event_type='payment.installment_received'")).rows;
+    assert.equal(paymentEvents.length,1);
+    assert.equal(paymentEvents[0].payload.data.payment_transaction_id,'DUMMY-PAY-1');
+    await client.query('BEGIN');
+    await client.query("UPDATE fees SET fee_paid=fee_paid+1000 WHERE roll_no='IA1000'");
+    await assert.rejects(client.query("SELECT integration_record_confirmed_payment('DUMMY-PAY-1','IA1000',1000,1,NOW(),'TEST','dummy-ref')"),{code:'23505'});
+    await client.query('ROLLBACK');
+    fee=(await client.query("SELECT fee_paid FROM fees WHERE roll_no='IA1000'")).rows[0];
+    assert.equal(Number(fee.fee_paid),1000,'duplicate transaction failure must roll back aggregate fee change');
     process.env.N8N_READONLY_API_KEY='test-only-readonly-key-0123456789abcdef';
     const app=express(); app.use(express.json()); registerIntegrationRoutes(app,client);
     app.locals.integrationWebhookWorker.stop();

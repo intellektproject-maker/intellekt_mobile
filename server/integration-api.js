@@ -161,16 +161,25 @@ function registerIntegrationRoutes(app, pool) {
   app.post(PREFIX + '/students/:id/activation', async (req,res) => {
     const base = process.env.STUDENT_ACTIVATION_BASE_URL;
     if (!base) return res.status(503).json({ error:'Student activation URL is not configured' });
+    const c = await pool.connect();
     try {
-      const student = await pool.query('SELECT roll_no,name FROM students WHERE roll_no=$1',[req.params.id]);
-      if (!student.rowCount) return res.status(404).json({ error:'Student not found' });
+      await c.query('BEGIN');
+      const student = await c.query('SELECT roll_no,name FROM students WHERE roll_no=$1 FOR UPDATE',[req.params.id]);
+      if (!student.rowCount) { await c.query('ROLLBACK'); return res.status(404).json({ error:'Student not found' }); }
       const token = crypto.randomBytes(32).toString('base64url');
       const digest = crypto.createHash('sha256').update(token).digest('hex');
       const expiry = new Date(Date.now()+24*60*60*1000);
-      await pool.query('INSERT INTO integration_activation_tokens(roll_no,token_hash,expires_at) VALUES($1,$2,$3)',[student.rows[0].roll_no,digest,expiry]);
+      const temporary = crypto.randomBytes(32);
+      const salt = crypto.randomBytes(16);
+      const derived = await new Promise((resolve,reject)=>crypto.scrypt(temporary.toString('hex'),salt,64,(err,key)=>err?reject(err):resolve(key)));
+      const encoded = 'scrypt:' + salt.toString('hex') + ':' + Buffer.from(derived).toString('hex');
+      await c.query('UPDATE students SET password=$1,must_reset_password=true WHERE roll_no=$2',[encoded,student.rows[0].roll_no]);
+      await c.query('INSERT INTO integration_activation_tokens(roll_no,token_hash,expires_at) VALUES($1,$2,$3)',[student.rows[0].roll_no,digest,expiry]);
+      await c.query('COMMIT');
       const link = new URL(base); link.searchParams.set('token',token);
       res.status(201).json({ student_id:student.rows[0].roll_no,activation_url:link.toString(),expires_at:expiry.toISOString() });
-    } catch(e) { console.error('Integration activation link:',e.message); res.status(500).json({ error:'Could not create activation link' }); }
+    } catch(e) { await c.query('ROLLBACK').catch(()=>{}); console.error('Integration activation link:',e.message); res.status(500).json({ error:'Could not create activation link' }); }
+    finally { c.release(); }
   });
 
   app.patch(PREFIX + '/students/:id/ia-number', async (req,res) => {

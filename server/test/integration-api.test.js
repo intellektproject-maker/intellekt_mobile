@@ -70,13 +70,13 @@ test('student lookup requires student ID or mobile', async () => {
   assert.equal(response.status, 400);
 });
 
-test('public activation rejects malformed token without API key', async () => {
+test('integration-managed public activation route is removed', async () => {
   const response = await fetch(baseUrl + '/student-activation/activate', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ token: 'short', password: 'not-a-long-enough-password' })
   });
-  assert.equal(response.status, 400);
+  assert.equal(response.status, 404);
 });
 
 test('student creation validates admission data before database write', async () => {

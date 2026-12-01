@@ -1,0 +1,74 @@
+openapi: 3.0.3
+info:
+  title: GenieCampus Read-only Integration API
+  version: 1.0.0
+  description: Downstream read-only API for authorized automation. Only GET is permitted.
+servers:
+  - url: https://TEST-BACKEND-URL
+security:
+  - IntegrationReadOnlyKey: []
+paths:
+  /api/integration/v1/health:
+    get:
+      summary: Health check
+      responses:
+        '200': { description: API and database available }
+        '401': { description: Invalid or missing key }
+        '503': { description: Integration key or database unavailable }
+  /api/integration/v1/enquiries:
+    get:
+      summary: Search enquiries
+      parameters:
+        - { in: query, name: q, schema: { type: string } }
+        - { in: query, name: status, schema: { type: string } }
+        - { in: query, name: mobile, schema: { type: string } }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        '200': { description: Enquiry list }
+        '400': { description: Invalid query }
+  /api/integration/v1/enquiries/{id}:
+    get:
+      summary: Retrieve one enquiry
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Enquiry details }
+        '404': { description: Not found }
+  /api/integration/v1/students:
+    get:
+      summary: Retrieve student by IA number or mobile
+      parameters:
+        - { in: query, name: student_id, schema: { type: string, pattern: '^IA[0-9]+$' } }
+        - { in: query, name: mobile, schema: { type: string } }
+      responses:
+        '200': { description: Student details, fee summary and subjects; admission_status currently null because no authoritative status column is mapped }
+        '404': { description: Student not found }
+        '409': { description: Mobile matches multiple students }
+  /api/integration/v1/students/{id}/activation-status:
+    get:
+      summary: Read account password-reset status
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: active or requires_password_reset based on students.must_reset_password }
+        '404': { description: Student not found }
+  /api/integration/v1/students/{id}/fees:
+    get:
+      summary: Read aggregate fee summary and integration ledger entries
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Fee summary; ledger incomplete until existing staff workflow integration }
+  /api/integration/v1/students/{id}/payments:
+    get:
+      summary: Read confirmed transactions recorded in integration_payments
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Payment list; currently integration ledger only }
+components:
+  securitySchemes:
+    IntegrationReadOnlyKey:
+      type: apiKey
+      in: header
+      name: X-Integration-Key

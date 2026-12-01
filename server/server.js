@@ -39,6 +39,34 @@ if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
 app.use(cors());
 app.use(express.json());
 
+const { registerIntegrationRoutes } = require('./integration-api');
+registerIntegrationRoutes(app, pool);
+
+function hashStudentPassword(password) {
+  return new Promise((resolve, reject) => {
+    const salt = crypto.randomBytes(16);
+    crypto.scrypt(String(password), salt, 64, (error, key) => {
+      if (error) return reject(error);
+      resolve('scrypt:' + salt.toString('hex') + ':' + Buffer.from(key).toString('hex'));
+    });
+  });
+}
+
+async function verifyStudentPassword(stored, supplied) {
+  const value = String(stored || '');
+  if (value.startsWith('scrypt:')) {
+    const parts = value.split(':');
+    if (parts.length !== 3 || !/^[a-f0-9]{32}$/i.test(parts[1]) || !/^[a-f0-9]{128}$/i.test(parts[2])) return false;
+    const salt = Buffer.from(parts[1], 'hex');
+    const expected = Buffer.from(parts[2], 'hex');
+    const actual = await new Promise((resolve, reject) => crypto.scrypt(String(supplied), salt, expected.length, (error, key) => error ? reject(error) : resolve(Buffer.from(key))));
+    return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+  }
+  const a = Buffer.from(value, 'utf8');
+  const b = Buffer.from(String(supplied || ''), 'utf8');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 /* =========================================================
 	HELPERS
 ========================================================= */
@@ -118,7 +146,7 @@ async function cleanupCompletedTasks() {
 	REQUEST LOGGER
 	========================================================= */
 app.use((req, res, next) => {
-	console.log('API CALL:', req.method, req.url);
+	console.log('API CALL:', req.method, req.path);
 	next();
 });
 
@@ -222,7 +250,7 @@ app.post('/login', async (req, res) => {
 
 			const user = result.rows[0];
 
-			if (String(user.password) !== String(password)) {
+			if (!(await verifyStudentPassword(user.password, password))) {
 				return res.status(401).json({ error: 'Invalid credentials' });
 			}
 
@@ -254,7 +282,7 @@ app.post('/mobile/login', async (req, res) => {
 			`SELECT roll_no, password, must_reset_password FROM students WHERE roll_no = $1`,
 			[ rollNo ]
 		);
-		if (result.rows.length === 0 || String(result.rows[0].password) !== String(password)) {
+		if (result.rows.length === 0 || !(await verifyStudentPassword(result.rows[0].password, password))) {
 			return res.status(401).json({ error: 'Invalid student ID or password' });
 		}
 		return res.json({ success: true, role: 'student', id: rollNo, mustResetPassword: result.rows[0].must_reset_password === true });
@@ -367,7 +395,7 @@ app.put('/reset-password', async (req, res) => {
 					must_reset_password = false
 				WHERE roll_no = $2
 				`,
-				[ newPassword, id ]
+				[ await hashStudentPassword(newPassword), id ]
 			);
 		} else {
 			await pool.query(
@@ -408,7 +436,7 @@ app.put('/mobile/reset-password', async (req, res) => {
 
 		const result = await pool.query(
 			`UPDATE ${table} SET password = $1, must_reset_password = false WHERE roll_no = $2 RETURNING roll_no`,
-			[ newPassword, rollNo ]
+			[ isTestBatch ? newPassword : await hashStudentPassword(newPassword), rollNo ]
 		);
 		if (result.rowCount === 0) return res.status(404).json({ error: 'Student not found' });
 		return res.json({ success: true, message: 'Password updated successfully' });
@@ -4647,6 +4675,7 @@ startServer().catch((error) => {
 async function shutdown(signal) {
 	console.log(`${signal} received; shutting down`);
 	if (notificationWorker) notificationWorker.stop();
+	if (app.locals.integrationWebhookWorker) app.locals.integrationWebhookWorker.stop();
 	if (!server) return process.exit(0);
 	server.close(async () => {
 		await pool.end();

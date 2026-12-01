@@ -1,0 +1,133 @@
+{
+  "info": {
+    "name": "GenieCampus - Read-only Integration API",
+    "description": "TEST only. This collection contains GET-only requests. Store apiKey in a private local environment, never export it.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://TEST-BACKEND-URL"
+    },
+    {
+      "key": "apiKey",
+      "value": ""
+    },
+    {
+      "key": "enquiryId",
+      "value": "1001"
+    },
+    {
+      "key": "studentId",
+      "value": "IA999"
+    }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-Integration-Key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/integration/v1/health"
+      }
+    },
+    {
+      "name": "Search enquiries",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/integration/v1/enquiries?q=Dummy&limit=10"
+      }
+    },
+    {
+      "name": "Get enquiry",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/integration/v1/enquiries/{{enquiryId}}"
+      }
+    },
+    {
+      "name": "Find student by IA number",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/integration/v1/students?student_id={{studentId}}"
+      }
+    },
+    {
+      "name": "Find student by mobile (dummy only)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/integration/v1/students?mobile=9000000001"
+      }
+    },
+    {
+      "name": "Get account status",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/integration/v1/students/{{studentId}}/activation-status"
+      }
+    },
+    {
+      "name": "Get fee summary",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/integration/v1/students/{{studentId}}/fees"
+      }
+    },
+    {
+      "name": "Get payment history",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/integration/v1/students/{{studentId}}/payments"
+      }
+    },
+    {
+      "name": "Security check - write method must be rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": "{{baseUrl}}/api/integration/v1/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('read-only API rejects write method', function () {",
+              "  pm.response.to.have.status(405);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

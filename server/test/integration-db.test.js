@@ -24,7 +24,7 @@ test('isolated PostgreSQL migration, lifecycle outbox, payment idempotency and A
     await client.query('DROP TABLE IF EXISTS fees CASCADE');
     await client.query(`CREATE TABLE enquiries(
       id BIGSERIAL PRIMARY KEY,enq_id TEXT,student_name TEXT,mobile_number TEXT,parent_name TEXT,
-      secondary_contact TEXT,class_board TEXT,school_name TEXT,subjects JSONB,status TEXT,
+      secondary_contact TEXT,class_board TEXT,school_name TEXT,subjects JSONB,status TEXT,comment TEXT,reason TEXT,
       created_at TIMESTAMPTZ DEFAULT NOW())`);
     await client.query(`CREATE TABLE students(
       roll_no TEXT PRIMARY KEY,name TEXT,class TEXT,board TEXT,must_reset_password BOOLEAN DEFAULT TRUE)`);
@@ -69,6 +69,7 @@ test('isolated PostgreSQL migration, lifecycle outbox, payment idempotency and A
 
     process.env.N8N_READONLY_API_KEY='test-only-readonly-key-0123456789abcdef';
     const app=express(); app.use(express.json()); registerIntegrationRoutes(app,client);
+    app.locals.integrationWebhookWorker.stop();
     server=await new Promise(resolve=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s));});
     const base='http://127.0.0.1:'+server.address().port;
     const denied=await fetch(base+'/api/integration/v1/enquiries',{method:'POST',

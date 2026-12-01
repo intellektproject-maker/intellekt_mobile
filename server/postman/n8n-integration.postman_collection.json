@@ -117,7 +117,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Sample Student\",\n  \"class\": \"12\",\n  \"board\": \"CBSE\",\n  \"mode_of_education\": \"Regular\",\n  \"phone\": \"9000000003\",\n  \"email\": \"sample.student@example.test\",\n  \"school_name\": \"Sample School\",\n  \"subject_ids\": [\n    1,\n    2\n  ],\n  \"total_fee\": 50000,\n  \"next_due\": \"2027-01-10\",\n  \"test_writing_day\": \"Sunday\"\n}"
+          "raw": "{\n  \"name\": \"Sample Student\",\n  \"class\": \"12\",\n  \"board\": \"CBSE\",\n  \"phone\": \"9000000003\",\n  \"email\": \"sample.student@example.test\",\n  \"school_name\": \"Sample School\",\n  \"subject_ids\": [\n    1,\n    2\n  ],\n  \"total_fee\": 50000,\n  \"next_due\": \"2027-01-10\",\n  \"test_writing_day\": \"Sunday\"\n}"
         },
         "url": "{{baseUrl}}/api/integration/v1/students"
       }

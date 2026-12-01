@@ -123,9 +123,10 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
               TextField(controller: _name, decoration: const InputDecoration(labelText: 'Student name', border: OutlineInputBorder())),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
-                value: const ['11', '12'].contains(_className.text) ? _className.text : null,
+                value: const ['10', '11', '12'].contains(_className.text) ? _className.text : null,
                 decoration: const InputDecoration(labelText: 'Class', border: OutlineInputBorder()),
                 items: const [
+                  DropdownMenuItem(value: '10', child: Text('Class 10')),
                   DropdownMenuItem(value: '11', child: Text('Class 11')),
                   DropdownMenuItem(value: '12', child: Text('Class 12')),
                 ],
@@ -172,23 +173,15 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
                 },
               ),
               const SizedBox(height: 10),
-              DropdownButtonFormField<String>(
-                value: _series.any((s) => s['id'].toString() == _seriesId) ? _seriesId : null,
-                decoration: const InputDecoration(labelText: 'Test Series', border: OutlineInputBorder()),
-                items: _series.map((s) => DropdownMenuItem(
-                  value: s['id'].toString(), child: Text(s['name']?.toString() ?? 'Series'))).toList(),
-                onChanged: (v) => setSheetState(() => _seriesId = v),
-              ),
-              const SizedBox(height: 10),
               TextField(controller: _password, obscureText: true,
                 decoration: const InputDecoration(labelText: 'Password (optional)', border: OutlineInputBorder())),
               const SizedBox(height: 14),
               FilledButton(
                 onPressed: _saving ? null : () async {
                   if (_roll.text.trim().isEmpty || _name.text.trim().isEmpty ||
-                      _className.text.trim().isEmpty || _subjects.text.trim().isEmpty || _seriesId == null) {
+                      _className.text.trim().isEmpty || _subjects.text.trim().isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Roll, name, class, subjects and test series are required.')));
+                      const SnackBar(content: Text('Roll, name, class and subjects are required.')));
                     return;
                   }
                   setSheetState(() {});
@@ -300,7 +293,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
             child: ListTile(
               title: Text(student['name']?.toString() ?? '-',
                 style: const TextStyle(fontWeight: FontWeight.w800)),
-              subtitle: Text('Roll: ${student['roll_no'] ?? '-'} · Class: ${student['class'] ?? '-'}\nBoard: ${student['board'] ?? '-'} · ${student['test_series_name'] ?? '-'}'),
+              subtitle: Text('Roll: ${student['roll_no'] ?? '-'} · Class: ${student['class'] ?? '-'}\nBoard: ${student['board'] ?? '-'}'),
               isThreeLine: true,
               trailing: PopupMenuButton<String>(
                 onSelected: (value) {

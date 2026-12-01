@@ -1,13 +1,13 @@
 {
   "info": {
-    "name": "Intellekt Academy - n8n Integration API",
-    "description": "Test environment collection. Set baseUrl and apiKey variables. Keep apiKey secret; do not export it in shared collections.",
+    "name": "GenieCampus - Read-only Integration API",
+    "description": "TEST only. This collection contains GET-only requests. Store apiKey in a private local environment, never export it.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "https://YOUR-TEST-API-HOST"
+      "value": "https://TEST-BACKEND-URL"
     },
     {
       "key": "apiKey",
@@ -15,11 +15,11 @@
     },
     {
       "key": "enquiryId",
-      "value": ""
+      "value": "1001"
     },
     {
       "key": "studentId",
-      "value": "IA001"
+      "value": "IA999"
     }
   ],
   "auth": {
@@ -51,93 +51,56 @@
       }
     },
     {
-      "name": "Create Enquiry",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"student_name\": \"Sample Student\",\n  \"mobile_number\": \"9000000001\",\n  \"secondary_contact\": \"9000000002\",\n  \"class_board\": \"Class 12 - CBSE\",\n  \"school_name\": \"Sample School\",\n  \"subjects\": [\"Maths\", \"Physics\"],\n  \"academic_year_from\": \"2026\",\n  \"academic_year_to\": \"2027\",\n  \"parent_name\": \"Sample Parent\",\n  \"area\": \"Coimbatore\",\n  \"mode_of_education\": \"Regular\",\n  \"reference\": \"n8n test\"\n}"
-        },
-        "url": "{{baseUrl}}/api/integration/v1/enquiries"
-      }
-    },
-    {
-      "name": "Search Enquiries",
+      "name": "Search enquiries",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/api/integration/v1/enquiries?q=Sample&limit=10"
+        "url": "{{baseUrl}}/api/integration/v1/enquiries?q=Dummy&limit=10"
       }
     },
     {
-      "name": "Get Enquiry",
+      "name": "Get enquiry",
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/api/integration/v1/enquiries/{{enquiryId}}"
       }
     },
     {
-      "name": "Update Enquiry Status",
-      "request": {
-        "method": "PATCH",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"status\": \"Follow Up\",\n  \"comment\": \"Contacted through automation\"\n}"
-        },
-        "url": "{{baseUrl}}/api/integration/v1/enquiries/{{enquiryId}}"
-      }
-    },
-    {
-      "name": "Find Student by ID",
+      "name": "Find student by IA number",
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/api/integration/v1/students?student_id={{studentId}}"
       }
     },
     {
-      "name": "Create Regular Student and Activation Link",
+      "name": "Find student by mobile (dummy only)",
       "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Sample Student\",\n  \"class\": \"12\",\n  \"board\": \"CBSE\",\n  \"phone\": \"9000000003\",\n  \"email\": \"sample.student@example.test\",\n  \"school_name\": \"Sample School\",\n  \"subject_ids\": [\n    1,\n    2\n  ],\n  \"total_fee\": 50000,\n  \"next_due\": \"2027-01-10\",\n  \"test_writing_day\": \"Sunday\"\n}"
-        },
-        "url": "{{baseUrl}}/api/integration/v1/students"
+        "method": "GET",
+        "url": "{{baseUrl}}/api/integration/v1/students?mobile=9000000001"
       }
     },
     {
-      "name": "Get Fee Summary and Installments",
+      "name": "Get account status",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/integration/v1/students/{{studentId}}/activation-status"
+      }
+    },
+    {
+      "name": "Get fee summary",
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/api/integration/v1/students/{{studentId}}/fees"
       }
     },
     {
-      "name": "Get Payment Ledger",
+      "name": "Get payment history",
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/api/integration/v1/students/{{studentId}}/payments"
       }
     },
     {
-      "name": "Record Confirmed Payment (use dummy test data only)",
+      "name": "Security check - write method must be rejected",
       "request": {
         "method": "POST",
         "header": [
@@ -148,34 +111,23 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"payment_id\": \"PAY-TEST-0001\",\n  \"amount\": 1000,\n  \"installment_number\": 1,\n  \"paid_at\": \"2026-12-01T12:00:00Z\",\n  \"payment_method\": \"test\",\n  \"reference\": \"sandbox-payment\"\n}"
+          "raw": "{}"
         },
-        "url": "{{baseUrl}}/api/integration/v1/students/{{studentId}}/payments"
-      }
-    },
-    {
-      "name": "Create Student Activation Link",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/api/integration/v1/students/{{studentId}}/activation"
-      }
-    },
-    {
-      "name": "Update IA Number (test data only)",
-      "request": {
-        "method": "PATCH",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+        "url": "{{baseUrl}}/api/integration/v1/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('read-only API rejects write method', function () {",
+              "  pm.response.to.have.status(405);",
+              "});"
+            ]
           }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"ia_number\": \"IA999\"\n}"
-        },
-        "url": "{{baseUrl}}/api/integration/v1/students/{{studentId}}/ia-number"
-      }
+        }
+      ]
     }
   ]
 }

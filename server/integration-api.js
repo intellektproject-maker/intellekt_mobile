@@ -263,6 +263,27 @@ function registerIntegrationRoutes(app, pool) {
     finally { c.release(); }
   });
 
+  app.get('/student-activation', (req,res) => {
+    const html = [
+      '<!doctype html><html lang="en"><head><meta charset="utf-8">',
+      '<meta name="viewport" content="width=device-width,initial-scale=1">',
+      '<title>Activate Intellekt Academy Account</title>',
+      '<style>body{font-family:Arial,sans-serif;background:#f4f6fb;color:#111;margin:0;display:grid;min-height:100vh;place-items:center}.card{background:#fff;padding:28px;border-radius:16px;max-width:420px;width:calc(100% - 40px);box-shadow:0 8px 30px #0001}h1{color:#000351;font-size:22px}label{display:block;margin:16px 0 6px}input{box-sizing:border-box;width:100%;padding:12px;border:1px solid #ccd1df;border-radius:8px}button{margin-top:20px;width:100%;padding:12px;background:#000351;color:#fff;border:0;border-radius:8px;font-weight:bold}#message{margin-top:14px}</style></head><body>',
+      '<main class="card"><h1>Activate your student account</h1><p>Choose a new password of at least 12 characters.</p>',
+      '<form id="activation"><label for="password">New password</label><input id="password" type="password" minlength="12" maxlength="200" autocomplete="new-password" required>',
+      '<label for="confirm">Confirm password</label><input id="confirm" type="password" minlength="12" maxlength="200" autocomplete="new-password" required>',
+      '<button type="submit">Activate account</button></form><p id="message" role="status"></p></main>',
+      '<script>const token=decodeURIComponent(location.hash.slice(7));history.replaceState(null,"",location.pathname+location.search);',
+      'const form=document.getElementById("activation"),message=document.getElementById("message");',
+      'form.addEventListener("submit",async function(event){event.preventDefault();const password=document.getElementById("password").value,confirm=document.getElementById("confirm").value;',
+      'if(!token){message.textContent="This activation link is invalid or missing.";return;}if(password!==confirm){message.textContent="Passwords do not match.";return;}',
+      'message.textContent="Activating...";try{const response=await fetch("/student-activation/activate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:token,password:password})});',
+      'const result=await response.json();if(!response.ok)throw new Error(result.error||"Activation failed");form.reset();message.textContent="Account activated. You can now sign in with your student ID and new password.";',
+      '}catch(error){message.textContent=error.message;}});</script></body></html>'
+    ].join('');
+    res.status(200).type('html').send(html);
+  });
+
   // Token-only public activation route. This is deliberately outside API-key middleware.
   app.post('/student-activation/activate', async (req,res) => {
     const token = String(req.body && req.body.token || '');

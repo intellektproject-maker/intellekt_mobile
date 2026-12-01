@@ -169,6 +169,12 @@ paths:
         - { in: path, name: id, required: true, schema: { type: string } }
       responses:
         '201': { description: Activation link, expires after 24 hours }
+  /student-activation:
+    get:
+      security: []
+      summary: Serve the student password activation page
+      responses:
+        '200': { description: Activation form HTML }
   /student-activation/activate:
     post:
       security: []

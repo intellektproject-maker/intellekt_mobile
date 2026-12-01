@@ -28,17 +28,6 @@ CREATE INDEX IF NOT EXISTS idx_integration_outbox_pending
   ON integration_webhook_outbox(next_attempt_at, created_at)
   WHERE delivered_at IS NULL;
 
-CREATE TABLE IF NOT EXISTS integration_activation_tokens (
-  id BIGSERIAL PRIMARY KEY,
-  roll_no VARCHAR(30) NOT NULL,
-  token_hash CHAR(64) NOT NULL UNIQUE,
-  expires_at TIMESTAMPTZ NOT NULL,
-  used_at TIMESTAMPTZ,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-CREATE INDEX IF NOT EXISTS idx_integration_activation_roll
-  ON integration_activation_tokens(roll_no, expires_at);
-
 CREATE OR REPLACE FUNCTION integration_enqueue_enquiry_event()
 RETURNS TRIGGER AS $$
 DECLARE

@@ -19,7 +19,7 @@ function createIntegrationWebhookWorker(pool) {
     try {
       await client.query('BEGIN');
       const result = await client.query(
-        'SELECT id,event_id,payload,attempts FROM integration_webhook_outbox WHERE delivered_at IS NULL AND next_attempt_at <= NOW() ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1'
+        'SELECT id,event_id,payload,attempts FROM integration_webhook_outbox WHERE delivered_at IS NULL AND next_attempt_at <= NOW() ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED'
       );
       if (!result.rowCount) { await client.query('COMMIT'); return; }
       const row = result.rows[0];

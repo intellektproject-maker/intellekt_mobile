@@ -173,15 +173,24 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
                 },
               ),
               const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                value: _series.any((s) => s['id'].toString() == _seriesId) ? _seriesId : null,
+                decoration: const InputDecoration(labelText: 'Test Series', border: OutlineInputBorder()),
+                items: _series.map((s) => DropdownMenuItem(
+                  value: s['id'].toString(), child: Text(s['name']?.toString() ?? 'Series'))).toList(),
+                validator: (value) => value == null ? 'Select a test series' : null,
+                onChanged: (value) => setSheetState(() => _seriesId = value),
+              ),
+              const SizedBox(height: 10),
               TextField(controller: _password, obscureText: true,
                 decoration: const InputDecoration(labelText: 'Password (optional)', border: OutlineInputBorder())),
               const SizedBox(height: 14),
               FilledButton(
                 onPressed: _saving ? null : () async {
                   if (_roll.text.trim().isEmpty || _name.text.trim().isEmpty ||
-                      _className.text.trim().isEmpty || _subjects.text.trim().isEmpty) {
+                      _className.text.trim().isEmpty || _subjects.text.trim().isEmpty || _seriesId == null) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Roll, name, class and subjects are required.')));
+                      const SnackBar(content: Text('Roll, name, class, subjects and test series are required.')));
                     return;
                   }
                   setSheetState(() {});
@@ -293,7 +302,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
             child: ListTile(
               title: Text(student['name']?.toString() ?? '-',
                 style: const TextStyle(fontWeight: FontWeight.w800)),
-              subtitle: Text('Roll: ${student['roll_no'] ?? '-'} · Class: ${student['class'] ?? '-'}\nBoard: ${student['board'] ?? '-'}'),
+              subtitle: Text('Roll: ${student['roll_no'] ?? '-'} · Class: ${student['class'] ?? '-'}\nBoard: ${student['board'] ?? '-'} · Test Series: ${student['test_series_name'] ?? '-'}'),
               isThreeLine: true,
               trailing: PopupMenuButton<String>(
                 onSelected: (value) {

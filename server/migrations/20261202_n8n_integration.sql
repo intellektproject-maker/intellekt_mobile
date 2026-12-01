@@ -43,7 +43,9 @@ CREATE OR REPLACE FUNCTION integration_record_confirmed_payment(
 RETURNS VOID AS $$
 DECLARE
   student_row RECORD;
-  parent_row RECORD;
+  parent_enquiry_id BIGINT;
+  parent_name_value TEXT;
+  parent_mobile_value TEXT;
   subjects_value JSONB;
   payment_count INTEGER;
   event_id_value UUID;
@@ -79,7 +81,7 @@ BEGIN
   WHERE ss.roll_no=student_row.roll_no;
 
   SELECT e.id,e.parent_name,e.secondary_contact
-  INTO parent_row
+  INTO parent_enquiry_id,parent_name_value,parent_mobile_value
   FROM enquiries e
   WHERE RIGHT(REGEXP_REPLACE(COALESCE(e.mobile_number,''),'[^0-9]','','g'),10)
         = RIGHT(REGEXP_REPLACE(COALESCE(student_row.phone,''),'[^0-9]','','g'),10)
@@ -91,13 +93,13 @@ BEGIN
   WHERE roll_no=student_row.roll_no;
 
   event_data := jsonb_build_object(
-    'enquiry_id',parent_row.id,
+    'enquiry_id',parent_enquiry_id,
     'student_id',student_row.roll_no,
     'ia_number',student_row.roll_no,
     'student_name',student_row.name,
     'student_mobile',student_row.phone,
-    'parent_name',parent_row.parent_name,
-    'parent_mobile',parent_row.secondary_contact,
+    'parent_name',parent_name_value,
+    'parent_mobile',parent_mobile_value,
     'class',student_row.class,
     'board',student_row.board,
     'subjects',subjects_value,

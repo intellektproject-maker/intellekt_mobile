@@ -1,0 +1,89 @@
+{
+  "enquiry_create_request": {
+    "student_name": "Sample Student",
+    "mobile_number": "9000000001",
+    "secondary_contact": "9000000002",
+    "class_board": "Class 12 - CBSE",
+    "school_name": "Sample School",
+    "subjects": ["Maths", "Physics"],
+    "academic_year_from": "2026",
+    "academic_year_to": "2027",
+    "parent_name": "Sample Parent",
+    "area": "Coimbatore",
+    "mode_of_education": "Regular",
+    "reference": "n8n-test"
+  },
+  "enquiry_create_response": {
+    "enquiry": {
+      "id": 123,
+      "enq_id": "ENQ-123",
+      "student_name": "Sample Student",
+      "mobile_number": "9000000001",
+      "class_board": "Class 12 - CBSE",
+      "status": "Pending",
+      "created_at": "2026-12-01T12:00:00.000Z"
+    }
+  },
+  "student_lookup_response": {
+    "student": {
+      "student_id": "IA123",
+      "name": "Sample Student",
+      "student_mobile": "9000000003",
+      "class": "12",
+      "board": "CBSE",
+      "subjects": ["Maths", "Physics"],
+      "parent_name": "Sample Parent",
+      "parent_mobile": "9000000001",
+      "total_agreed_fee": 50000,
+      "paid_amount": 10000,
+      "balance_amount": 40000,
+      "next_due": "2027-01-10"
+    }
+  },
+  "payment_create_request": {
+    "payment_id": "gateway-unique-transaction-id",
+    "amount": 10000,
+    "installment_number": 1,
+    "paid_at": "2026-12-01T12:00:00.000Z",
+    "payment_method": "UPI",
+    "reference": "gateway-order-id"
+  },
+  "payment_create_response": {
+    "payment": {
+      "payment_id": "gateway-unique-transaction-id",
+      "amount": 10000,
+      "installment_number": 1,
+      "paid_at": "2026-12-01T12:00:00.000Z",
+      "payment_method": "UPI",
+      "reference": "gateway-order-id"
+    },
+    "fee": {
+      "total_agreed_fee": 50000,
+      "paid_amount": 10000,
+      "balance_amount": 40000,
+      "next_due": "2027-01-10"
+    }
+  },
+  "first_payment_webhook": {
+    "event_id": "6f1f92c4-4d0d-4e3c-8d45-9d1d7d1a0001",
+    "event_type": "admission.first_payment_confirmed",
+    "occurred_at": "2026-12-01T12:00:01.000Z",
+    "data": {
+      "student_id": "IA123",
+      "student_name": "Sample Student",
+      "parent_name": "Sample Parent",
+      "parent_mobile": "9000000001",
+      "student_mobile": "9000000003",
+      "class": "12",
+      "board": "CBSE",
+      "subjects": ["Maths", "Physics"],
+      "total_agreed_fee": 50000,
+      "paid_amount": 10000,
+      "balance_amount": 40000,
+      "payment_id": "gateway-unique-transaction-id",
+      "installment_count": 1,
+      "next_payment_due_date": "2027-01-10",
+      "admission_status": "admitted"
+    }
+  }
+}

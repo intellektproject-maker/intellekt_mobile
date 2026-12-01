@@ -436,7 +436,7 @@ app.put('/mobile/reset-password', async (req, res) => {
 
 		const result = await pool.query(
 			`UPDATE ${table} SET password = $1, must_reset_password = false WHERE roll_no = $2 RETURNING roll_no`,
-			[ newPassword, rollNo ]
+			[ isTestBatch ? newPassword : await hashStudentPassword(newPassword), rollNo ]
 		);
 		if (result.rowCount === 0) return res.status(404).json({ error: 'Student not found' });
 		return res.json({ success: true, message: 'Password updated successfully' });

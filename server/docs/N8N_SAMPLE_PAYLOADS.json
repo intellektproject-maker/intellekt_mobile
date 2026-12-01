@@ -5,7 +5,10 @@
     "secondary_contact": "9000000002",
     "class_board": "Class 12 - CBSE",
     "school_name": "Sample School",
-    "subjects": ["Maths", "Physics"],
+    "subjects": [
+      "Maths",
+      "Physics"
+    ],
     "academic_year_from": "2026",
     "academic_year_to": "2027",
     "parent_name": "Sample Parent",
@@ -31,7 +34,10 @@
       "student_mobile": "9000000003",
       "class": "12",
       "board": "CBSE",
-      "subjects": ["Maths", "Physics"],
+      "subjects": [
+        "Maths",
+        "Physics"
+      ],
       "parent_name": "Sample Parent",
       "parent_mobile": "9000000001",
       "total_agreed_fee": 50000,
@@ -76,7 +82,10 @@
       "student_mobile": "9000000003",
       "class": "12",
       "board": "CBSE",
-      "subjects": ["Maths", "Physics"],
+      "subjects": [
+        "Maths",
+        "Physics"
+      ],
       "total_agreed_fee": 50000,
       "paid_amount": 10000,
       "balance_amount": 40000,
@@ -84,6 +93,34 @@
       "installment_count": 1,
       "next_payment_due_date": "2027-01-10",
       "admission_status": "admitted"
+    }
+  },
+  "student_create_request": {
+    "name": "Sample Student",
+    "class": "12",
+    "board": "CBSE",
+    "mode_of_education": "Regular",
+    "phone": "9000000003",
+    "email": "sample.student@example.test",
+    "school_name": "Sample School",
+    "subject_ids": [
+      1,
+      2
+    ],
+    "total_fee": 50000,
+    "next_due": "2027-01-10",
+    "test_writing_day": "Sunday"
+  },
+  "student_create_response": {
+    "student_id": "IA124",
+    "activation_url": "https://activation.example.test/activate#token=one-time-token",
+    "activation_expires_at": "2026-12-02T12:00:00.000Z",
+    "admission_status": "created_pending_activation",
+    "fee": {
+      "total_agreed_fee": 50000,
+      "paid_amount": 0,
+      "balance_amount": 50000,
+      "next_due": "2027-01-10"
     }
   }
 }

@@ -29,6 +29,110 @@ CREATE INDEX IF NOT EXISTS idx_integration_outbox_pending
   ON integration_webhook_outbox(next_attempt_at, created_at)
   WHERE delivered_at IS NULL;
 
+-- Called by the existing staff payment-confirmation code inside the SAME transaction
+-- after it updates fees.fee_paid. This function never updates fee_paid itself.
+CREATE OR REPLACE FUNCTION integration_record_confirmed_payment(
+  p_payment_id VARCHAR(120),
+  p_roll_no VARCHAR(30),
+  p_amount NUMERIC(12,2),
+  p_installment_number INTEGER,
+  p_paid_at TIMESTAMPTZ,
+  p_payment_method VARCHAR(40),
+  p_reference VARCHAR(120)
+)
+RETURNS VOID AS $$
+DECLARE
+  student_row RECORD;
+  parent_row RECORD;
+  subjects_value JSONB;
+  payment_count INTEGER;
+  event_id_value UUID;
+  event_data JSONB;
+BEGIN
+  IF COALESCE(TRIM(p_payment_id),'') = '' OR p_amount IS NULL OR p_amount <= 0
+     OR p_installment_number IS NULL OR p_installment_number < 1 THEN
+    RAISE EXCEPTION 'Invalid confirmed payment details';
+  END IF;
+
+  SELECT s.roll_no,s.name,s.phone,s.class,s.board,s.must_reset_password,
+         f.total_fee,f.fee_paid,f.next_due
+  INTO student_row
+  FROM students s
+  JOIN fees f ON f.roll_no=s.roll_no
+  WHERE s.roll_no=p_roll_no
+  FOR UPDATE OF f;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Student or fee record not found for payment';
+  END IF;
+
+  -- Unique payment_id is the stable source transaction ID. A duplicate raises
+  -- a unique violation, causing the caller's whole transaction to roll back.
+  INSERT INTO integration_payments(payment_id,roll_no,amount,installment_number,paid_at,payment_method,reference)
+  VALUES(p_payment_id,student_row.roll_no,p_amount,p_installment_number,
+         COALESCE(p_paid_at,CURRENT_TIMESTAMP),p_payment_method,p_reference);
+
+  SELECT COALESCE(jsonb_agg(sub.subject_name ORDER BY sub.subject_id),'[]'::jsonb)
+  INTO subjects_value
+  FROM student_subjects ss
+  JOIN subjects sub ON sub.subject_id=ss.subject_id
+  WHERE ss.roll_no=student_row.roll_no;
+
+  SELECT e.id,e.parent_name,e.secondary_contact
+  INTO parent_row
+  FROM enquiries e
+  WHERE RIGHT(REGEXP_REPLACE(COALESCE(e.mobile_number,''),'[^0-9]','','g'),10)
+        = RIGHT(REGEXP_REPLACE(COALESCE(student_row.phone,''),'[^0-9]','','g'),10)
+  ORDER BY e.created_at DESC
+  LIMIT 1;
+
+  SELECT COUNT(*)::INTEGER INTO payment_count
+  FROM integration_payments
+  WHERE roll_no=student_row.roll_no;
+
+  event_data := jsonb_build_object(
+    'enquiry_id',parent_row.id,
+    'student_id',student_row.roll_no,
+    'ia_number',student_row.roll_no,
+    'student_name',student_row.name,
+    'student_mobile',student_row.phone,
+    'parent_name',parent_row.parent_name,
+    'parent_mobile',parent_row.secondary_contact,
+    'class',student_row.class,
+    'board',student_row.board,
+    'subjects',subjects_value,
+    'admission_status',NULL,
+    'total_agreed_fee',student_row.total_fee,
+    'current_payment_amount',p_amount,
+    'cumulative_paid_amount',student_row.fee_paid,
+    'remaining_balance',GREATEST(COALESCE(student_row.total_fee,0)-COALESCE(student_row.fee_paid,0),0),
+    'installment_number',p_installment_number,
+    'total_installments',NULL,
+    'payment_transaction_id',p_payment_id,
+    'payment_method',p_payment_method,
+    'payment_date',COALESCE(p_paid_at,CURRENT_TIMESTAMP),
+    'next_payment_due_date',student_row.next_due,
+    'account_activation_status',CASE WHEN student_row.must_reset_password IS TRUE THEN 'requires_password_reset' ELSE 'active' END,
+    'whatsapp_messaging_consent',NULL,
+    'recorded_installment_count',payment_count
+  );
+
+  event_id_value := gen_random_uuid();
+  INSERT INTO integration_webhook_outbox(event_id,event_type,payload)
+  VALUES(event_id_value,'payment.installment_received',
+    jsonb_build_object('event_id',event_id_value,'event_type','payment.installment_received',
+      'occurred_at',CURRENT_TIMESTAMP,'data',event_data));
+
+  IF GREATEST(COALESCE(student_row.total_fee,0)-COALESCE(student_row.fee_paid,0),0)=0 THEN
+    event_id_value := gen_random_uuid();
+    INSERT INTO integration_webhook_outbox(event_id,event_type,payload)
+    VALUES(event_id_value,'payment.full_payment_completed',
+      jsonb_build_object('event_id',event_id_value,'event_type','payment.full_payment_completed',
+        'occurred_at',CURRENT_TIMESTAMP,'data',event_data));
+  END IF;
+END;
+$$ LANGUAGE plpgsql;
+
 CREATE OR REPLACE FUNCTION integration_enqueue_enquiry_event()
 RETURNS TRIGGER AS $$
 DECLARE

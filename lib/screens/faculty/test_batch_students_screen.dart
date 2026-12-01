@@ -42,7 +42,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
         seriesName = matchedSeries.first['name']?.toString() ?? '';
       }
     }
-    final match = RegExp(r'\\d+').firstMatch(seriesName);
+    final match = RegExp(r'\d+').firstMatch(seriesName);
     return match?.group(0) ?? '-';
   }
   static const int _pageSize = 10;

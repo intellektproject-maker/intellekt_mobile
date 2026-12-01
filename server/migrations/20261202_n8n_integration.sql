@@ -54,7 +54,6 @@ BEGIN
     'parent_name', NEW.parent_name,
     'secondary_contact', NEW.secondary_contact,
     'class_board', NEW.class_board,
-    'school_name', NEW.school_name,
     'subjects', NEW.subjects,
     'status', NEW.status,
     'created_at', NEW.created_at

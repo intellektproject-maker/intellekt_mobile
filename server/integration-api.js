@@ -103,7 +103,7 @@ function registerIntegrationRoutes(app, pool) {
     if (!id && !mob) return res.status(400).json({ error:'student_id or mobile is required' });
     try {
       const r = await pool.query(
-        'SELECT s.roll_no AS student_id,s.name,s.phone AS student_mobile,s.class,s.board,s.mode_of_education,s.email,s.school_name,COALESCE(f.total_fee,0) AS total_agreed_fee,COALESCE(f.fee_paid,0) AS paid_amount,GREATEST(COALESCE(f.total_fee,0)-COALESCE(f.fee_paid,0),0) AS balance_amount,f.next_due FROM students s LEFT JOIN fees f ON f.roll_no=s.roll_no WHERE ($1::text IS NULL OR UPPER(TRIM(s.roll_no))=UPPER(TRIM($1))) AND ($2::text IS NULL OR RIGHT(COALESCE(s.phone,CHR(0)),10)=$2) LIMIT 2',
+        'SELECT s.roll_no AS student_id,s.name,s.phone AS student_mobile,s.class,s.board,s.mode_of_education,s.email,s.school_name,'admitted' AS admission_status,COALESCE(f.total_fee,0) AS total_agreed_fee,COALESCE(f.fee_paid,0) AS paid_amount,GREATEST(COALESCE(f.total_fee,0)-COALESCE(f.fee_paid,0),0) AS balance_amount,f.next_due FROM students s LEFT JOIN fees f ON f.roll_no=s.roll_no WHERE ($1::text IS NULL OR UPPER(TRIM(s.roll_no))=UPPER(TRIM($1))) AND ($2::text IS NULL OR RIGHT(COALESCE(s.phone,CHR(0)),10)=$2) LIMIT 2',
         [id,mob || null]);
       if (!r.rowCount) return res.status(404).json({ error:'Student not found' });
       if (r.rowCount > 1) return res.status(409).json({ error:'Mobile matches multiple students; use student_id' });
@@ -173,10 +173,11 @@ function registerIntegrationRoutes(app, pool) {
       const salt = crypto.randomBytes(16);
       const derived = await new Promise((resolve,reject)=>crypto.scrypt(temporary.toString('hex'),salt,64,(err,key)=>err?reject(err):resolve(key)));
       const encoded = 'scrypt:' + salt.toString('hex') + ':' + Buffer.from(derived).toString('hex');
+      await c.query('UPDATE integration_activation_tokens SET used_at=NOW() WHERE roll_no=$1 AND used_at IS NULL',[student.rows[0].roll_no]);
       await c.query('UPDATE students SET password=$1,must_reset_password=true WHERE roll_no=$2',[encoded,student.rows[0].roll_no]);
       await c.query('INSERT INTO integration_activation_tokens(roll_no,token_hash,expires_at) VALUES($1,$2,$3)',[student.rows[0].roll_no,digest,expiry]);
       await c.query('COMMIT');
-      const link = new URL(base); link.searchParams.set('token',token);
+      const link = new URL(base); link.hash = 'token=' + encodeURIComponent(token);
       res.status(201).json({ student_id:student.rows[0].roll_no,activation_url:link.toString(),expires_at:expiry.toISOString() });
     } catch(e) { await c.query('ROLLBACK').catch(()=>{}); console.error('Integration activation link:',e.message); res.status(500).json({ error:'Could not create activation link' }); }
     finally { c.release(); }

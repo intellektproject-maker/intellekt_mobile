@@ -9,7 +9,7 @@ let server;
 let baseUrl;
 
 test.before(async () => {
-  process.env.N8N_INTEGRATION_API_KEY = KEY;
+  process.env.N8N_READONLY_API_KEY = KEY;
   delete process.env.N8N_WEBHOOK_URL;
   delete process.env.N8N_WEBHOOK_SECRET;
   const pool = {
@@ -60,7 +60,7 @@ test('enquiry create validates required fields before database write', async () 
     headers: { 'X-Integration-Key': KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({ student_name: 'Missing data' })
   });
-  assert.equal(response.status, 400);
+  assert.equal(response.status, 405);
 });
 
 test('student lookup requires student ID or mobile', async () => {
@@ -104,4 +104,27 @@ test('IA number update validates format before database write', async () => {
     body: JSON.stringify({ ia_number: 'BAD-ID' })
   });
   assert.equal(response.status, 400);
+});
+
+test('read-only key rejects POST, PUT, PATCH and DELETE before database access', async () => {
+  for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+    const response = await fetch(baseUrl + '/api/integration/v1/health', {
+      method,
+      headers: { 'X-Integration-Key': KEY, 'Content-Type': 'application/json' },
+      body: method === 'DELETE' ? undefined : JSON.stringify({ attempted_write: true })
+    });
+    assert.equal(response.status, 405, method + ' must be rejected');
+    assert.equal(response.headers.get('allow'), 'GET, HEAD, OPTIONS');
+  }
+});
+
+test('legacy integration API key is not accepted as read-only key', async () => {
+  delete process.env.N8N_READONLY_API_KEY;
+  process.env.N8N_INTEGRATION_API_KEY = KEY;
+  const response = await fetch(baseUrl + '/api/integration/v1/health', {
+    headers: { 'X-Integration-Key': KEY }
+  });
+  assert.equal(response.status, 503);
+  process.env.N8N_READONLY_API_KEY = KEY;
+  delete process.env.N8N_INTEGRATION_API_KEY;
 });

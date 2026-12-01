@@ -103,13 +103,13 @@ function registerIntegrationRoutes(app, pool) {
     if (!id && !mob) return res.status(400).json({ error:'student_id or mobile is required' });
     try {
       const r = await pool.query(
-        'SELECT s.roll_no AS student_id,s.name,s.phone AS student_mobile,s.class,s.board,s.mode_of_education,s.email,s.school_name,TRUE AS is_admitted,COALESCE(f.total_fee,0) AS total_agreed_fee,COALESCE(f.fee_paid,0) AS paid_amount,GREATEST(COALESCE(f.total_fee,0)-COALESCE(f.fee_paid,0),0) AS balance_amount,f.next_due FROM students s LEFT JOIN fees f ON f.roll_no=s.roll_no WHERE ($1::text IS NULL OR UPPER(TRIM(s.roll_no))=UPPER(TRIM($1))) AND ($2::text IS NULL OR RIGHT(COALESCE(s.phone,CHR(32)),10)=$2) LIMIT 2',
+        "SELECT s.roll_no AS student_id,s.name,s.phone AS student_mobile,s.class,s.board,s.mode_of_education,s.email,s.school_name,TRUE AS is_admitted,COALESCE(f.total_fee,0) AS total_agreed_fee,COALESCE(f.fee_paid,0) AS paid_amount,GREATEST(COALESCE(f.total_fee,0)-COALESCE(f.fee_paid,0),0) AS balance_amount,f.next_due FROM students s LEFT JOIN fees f ON f.roll_no=s.roll_no WHERE ($1::text IS NULL OR UPPER(TRIM(s.roll_no))=UPPER(TRIM($1))) AND ($2::text IS NULL OR RIGHT(REGEXP_REPLACE(COALESCE(s.phone,''),'[^0-9]','','g'),10)=$2) LIMIT 2",
         [id,mob || null]);
       if (!r.rowCount) return res.status(404).json({ error:'Student not found' });
       if (r.rowCount > 1) return res.status(409).json({ error:'Mobile matches multiple students; use student_id' });
       const s = r.rows[0];
       const subs = await pool.query('SELECT sub.subject_name FROM student_subjects ss JOIN subjects sub ON sub.subject_id=ss.subject_id WHERE ss.roll_no=$1 ORDER BY ss.subject_id',[s.student_id]);
-      const par = await pool.query('SELECT parent_name,mobile_number FROM enquiries WHERE RIGHT(COALESCE(mobile_number,CHR(32)),10)=$1 ORDER BY created_at DESC LIMIT 1',[mobile(s.student_mobile)]);
+      const par = await pool.query("SELECT parent_name,mobile_number FROM enquiries WHERE RIGHT(REGEXP_REPLACE(COALESCE(mobile_number,''),'[^0-9]','','g'),10)=$1 ORDER BY created_at DESC LIMIT 1",[mobile(s.student_mobile)]);
       s.subjects = subs.rows.map(x => x.subject_name); s.parent_name = par.rows[0] ? par.rows[0].parent_name : null; s.parent_mobile = par.rows[0] ? par.rows[0].mobile_number : null;
       res.json({ student:s });
     } catch (e) { console.error('Integration student lookup:',e.message); res.status(500).json({ error:'Could not retrieve student' }); }
@@ -141,7 +141,7 @@ function registerIntegrationRoutes(app, pool) {
       const f = (await c.query('UPDATE fees SET fee_paid=COALESCE(fee_paid,0)+$1 WHERE roll_no=$2 RETURNING total_fee,fee_paid,next_due',[amount,row.roll_no])).rows[0];
       const balanceNow = Math.max(Number(f.total_fee || 0)-Number(f.fee_paid || 0),0);
       const subs = await c.query('SELECT sub.subject_name FROM student_subjects ss JOIN subjects sub ON sub.subject_id=ss.subject_id WHERE ss.roll_no=$1 ORDER BY ss.subject_id',[row.roll_no]);
-      const parent = await c.query('SELECT parent_name,mobile_number FROM enquiries WHERE RIGHT(COALESCE(mobile_number,CHR(32)),10)=$1 ORDER BY created_at DESC LIMIT 1',[mobile(row.phone)]);
+      const parent = await c.query("SELECT parent_name,mobile_number FROM enquiries WHERE RIGHT(REGEXP_REPLACE(COALESCE(mobile_number,''),'[^0-9]','','g'),10)=$1 ORDER BY created_at DESC LIMIT 1",[mobile(row.phone)]);
       const data = { student_id:row.roll_no,student_name:row.name,parent_name:parent.rows[0] ? parent.rows[0].parent_name : null,parent_mobile:parent.rows[0] ? parent.rows[0].mobile_number : null,student_mobile:row.phone,class:row.class,board:row.board,subjects:subs.rows.map(x=>x.subject_name),total_agreed_fee:Number(f.total_fee || 0),paid_amount:Number(f.fee_paid || 0),balance_amount:balanceNow,payment:p.rows[0],payment_id:paymentId,installment_count:Number((await c.query('SELECT COUNT(*)::int AS count FROM integration_payments WHERE roll_no=$1',[row.roll_no])).rows[0].count),next_payment_due_date:f.next_due,admission_status:balanceNow===0 ? 'fee_paid' : 'admitted' };
       await enqueue(c,'payment.installment_received',data);
       if (Number(row.fee_paid || 0) <= 0) await enqueue(c,'admission.first_payment_confirmed',data);

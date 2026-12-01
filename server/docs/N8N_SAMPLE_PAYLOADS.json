@@ -1,125 +1,128 @@
 {
-  "enquiry_create_request": {
-    "student_name": "Sample Student",
-    "mobile_number": "9000000001",
-    "secondary_contact": "9000000002",
-    "class_board": "Class 12 - CBSE",
-    "school_name": "Sample School",
-    "subjects": [
-      "Maths",
-      "Physics"
-    ],
-    "academic_year_from": "2026",
-    "academic_year_to": "2027",
-    "parent_name": "Sample Parent",
-    "area": "Coimbatore",
-    "mode_of_education": "Regular",
-    "reference": "n8n-test"
-  },
-  "enquiry_create_response": {
-    "enquiry": {
-      "id": 123,
-      "enq_id": "ENQ-123",
-      "student_name": "Sample Student",
-      "mobile_number": "9000000001",
-      "class_board": "Class 12 - CBSE",
-      "status": "Pending",
-      "created_at": "2026-12-01T12:00:00.000Z"
-    }
-  },
-  "student_lookup_response": {
-    "student": {
-      "student_id": "IA123",
-      "name": "Sample Student",
-      "student_mobile": "9000000003",
-      "class": "12",
-      "board": "CBSE",
-      "subjects": [
-        "Maths",
-        "Physics"
-      ],
-      "parent_name": "Sample Parent",
-      "parent_mobile": "9000000001",
-      "total_agreed_fee": 50000,
-      "paid_amount": 10000,
-      "balance_amount": 40000,
-      "next_due": "2027-01-10"
-    }
-  },
-  "payment_create_request": {
-    "payment_id": "gateway-unique-transaction-id",
-    "amount": 10000,
-    "installment_number": 1,
-    "paid_at": "2026-12-01T12:00:00.000Z",
-    "payment_method": "UPI",
-    "reference": "gateway-order-id"
-  },
-  "payment_create_response": {
-    "payment": {
-      "payment_id": "gateway-unique-transaction-id",
-      "amount": 10000,
-      "installment_number": 1,
-      "paid_at": "2026-12-01T12:00:00.000Z",
-      "payment_method": "UPI",
-      "reference": "gateway-order-id"
-    },
-    "fee": {
-      "total_agreed_fee": 50000,
-      "paid_amount": 10000,
-      "balance_amount": 40000,
-      "next_due": "2027-01-10"
-    }
-  },
-  "first_payment_webhook": {
-    "event_id": "6f1f92c4-4d0d-4e3c-8d45-9d1d7d1a0001",
-    "event_type": "admission.first_payment_confirmed",
-    "occurred_at": "2026-12-01T12:00:01.000Z",
+  "enquiry.created": {
+    "event_id": "11111111-1111-4111-8111-111111111111",
+    "event_type": "enquiry.created",
+    "occurred_at": "2026-12-01T12:00:00Z",
     "data": {
-      "student_id": "IA123",
-      "student_name": "Sample Student",
-      "parent_name": "Sample Parent",
-      "parent_mobile": "9000000001",
-      "student_mobile": "9000000003",
+      "enquiry": {
+        "id": 1001,
+        "enq_id": "ENQ-TEST-1001",
+        "student_name": "Dummy Student",
+        "mobile_number": "9000000001",
+        "parent_name": "Dummy Parent",
+        "secondary_contact": "9000000002",
+        "class_board": "Class 12 - CBSE",
+        "school_name": "Dummy School",
+        "subjects": [
+          "Maths",
+          "Physics"
+        ],
+        "status": "Pending",
+        "created_at": "2026-12-01T12:00:00Z"
+      }
+    }
+  },
+  "enquiry.updated": {
+    "event_id": "11111111-1111-4111-8111-111111111112",
+    "event_type": "enquiry.updated",
+    "occurred_at": "2026-12-01T12:10:00Z",
+    "data": {
+      "enquiry": {
+        "id": 1001,
+        "enq_id": "ENQ-TEST-1001",
+        "student_name": "Dummy Student",
+        "mobile_number": "9000000001",
+        "parent_name": "Dummy Parent",
+        "secondary_contact": "9000000002",
+        "class_board": "Class 12 - CBSE",
+        "school_name": "Dummy School",
+        "subjects": [
+          "Maths",
+          "Physics"
+        ],
+        "status": "Pending",
+        "created_at": "2026-12-01T12:00:00Z"
+      }
+    }
+  },
+  "enquiry.status_updated": {
+    "event_id": "11111111-1111-4111-8111-111111111113",
+    "event_type": "enquiry.status_updated",
+    "occurred_at": "2026-12-01T12:20:00Z",
+    "data": {
+      "enquiry": {
+        "id": 1001,
+        "enq_id": "ENQ-TEST-1001",
+        "student_name": "Dummy Student",
+        "mobile_number": "9000000001",
+        "parent_name": "Dummy Parent",
+        "secondary_contact": "9000000002",
+        "class_board": "Class 12 - CBSE",
+        "school_name": "Dummy School",
+        "subjects": [
+          "Maths",
+          "Physics"
+        ],
+        "status": "Admitted",
+        "created_at": "2026-12-01T12:00:00Z"
+      }
+    }
+  },
+  "admission.confirmed": {
+    "event_id": "11111111-1111-4111-8111-111111111114",
+    "event_type": "admission.confirmed",
+    "occurred_at": "2026-12-01T12:20:00Z",
+    "data": {
+      "enquiry_id": 1001,
+      "student_name": "Dummy Student",
+      "student_mobile": "9000000001",
+      "parent_name": "Dummy Parent",
+      "parent_mobile": "9000000002",
+      "class_board": "Class 12 - CBSE",
+      "admission_status": "Admitted"
+    }
+  },
+  "student.account_created": {
+    "event_id": "11111111-1111-4111-8111-111111111115",
+    "event_type": "student.account_created",
+    "occurred_at": "2026-12-01T13:00:00Z",
+    "data": {
+      "student_id": "IA999",
+      "student_name": "Dummy Student",
       "class": "12",
-      "board": "CBSE",
-      "subjects": [
-        "Maths",
-        "Physics"
-      ],
-      "total_agreed_fee": 50000,
-      "paid_amount": 10000,
-      "balance_amount": 40000,
-      "payment_id": "gateway-unique-transaction-id",
-      "installment_count": 1,
-      "next_payment_due_date": "2027-01-10",
-      "admission_status": "admitted"
+      "board": "CBSE"
     }
   },
-  "student_create_request": {
-    "name": "Sample Student",
-    "class": "12",
-    "board": "CBSE",
-    "phone": "9000000003",
-    "email": "sample.student@example.test",
-    "school_name": "Sample School",
-    "subject_ids": [
-      1,
-      2
-    ],
-    "total_fee": 50000,
-    "next_due": "2027-01-10",
-    "test_writing_day": "Sunday"
-  },
-  "student_create_response": {
-    "student_id": "IA124",
-    "activation_url": "https://activation.example.test/activate#token=one-time-token",
-    "activation_expires_at": "2026-12-02T12:00:00.000Z",
-    "admission_status": "created_pending_activation",
-    "fee": {
-      "total_agreed_fee": 50000,
-      "paid_amount": 0,
-      "balance_amount": 50000,
-      "next_due": "2027-01-10"
+  "student.ia_number_assigned": {
+    "event_id": "11111111-1111-4111-8111-111111111116",
+    "event_type": "student.ia_number_assigned",
+    "occurred_at": "2026-12-01T13:00:00Z",
+    "data": {
+      "student_id": "IA999",
+      "student_name": "Dummy Student"
     }
-  }
+  },
+  "student.ia_number_updated": {
+    "event_id": "11111111-1111-4111-8111-111111111117",
+    "event_type": "student.ia_number_updated",
+    "occurred_at": "2026-12-01T13:10:00Z",
+    "data": {
+      "previous_student_id": "IA998",
+      "student_id": "IA999",
+      "student_name": "Dummy Student"
+    }
+  },
+  "student.account_activated": {
+    "event_id": "11111111-1111-4111-8111-111111111118",
+    "event_type": "student.account_activated",
+    "occurred_at": "2026-12-01T13:15:00Z",
+    "data": {
+      "student_id": "IA999",
+      "student_name": "Dummy Student",
+      "account_status": "active"
+    }
+  },
+  "payment.installment_received": null,
+  "payment.full_payment_completed": null,
+  "admission.first_payment_confirmed": null
 }

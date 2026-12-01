@@ -153,6 +153,8 @@ function registerIntegrationRoutes(app, pool) {
 
   app.get(PREFIX + '/students/:id/payments', async (req,res) => {
     try {
+      const student = await pool.query('SELECT 1 FROM students WHERE roll_no=$1',[req.params.id]);
+      if (!student.rowCount) return res.status(404).json({ error:'Student not found' });
       const r = await pool.query('SELECT payment_id,amount,installment_number,paid_at,payment_method,reference FROM integration_payments WHERE roll_no=$1 ORDER BY paid_at DESC',[req.params.id]);
       res.json({ payments:r.rows });
     } catch(e) { console.error('Integration payments lookup:',e.message); res.status(500).json({ error:'Could not retrieve payments' }); }

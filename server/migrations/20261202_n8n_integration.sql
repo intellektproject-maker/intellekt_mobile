@@ -116,12 +116,40 @@ BEGIN
       jsonb_build_object('event_id',event_id_value,'event_type','student.account_created',
         'occurred_at',CURRENT_TIMESTAMP,'data',jsonb_build_object(
           'student_id',NEW.roll_no,'student_name',NEW.name,'class',NEW.class,'board',NEW.board)));
-    event_id_value := gen_random_uuid();
-    INSERT INTO integration_webhook_outbox(event_id,event_type,payload)
-    VALUES (event_id_value,'student.ia_number_assigned',
-      jsonb_build_object('event_id',event_id_value,'event_type','student.ia_number_assigned',
-        'occurred_at',CURRENT_TIMESTAMP,'data',jsonb_build_object(
-          'student_id',NEW.roll_no,'student_name',NEW.name)));
+    IF NEW.roll_no ~ '^IA[0-9]+
+    IF NEW.roll_no IS DISTINCT FROM OLD.roll_no THEN
+      event_id_value := gen_random_uuid();
+      INSERT INTO integration_webhook_outbox(event_id,event_type,payload)
+      VALUES (event_id_value,'student.ia_number_updated',
+        jsonb_build_object('event_id',event_id_value,'event_type','student.ia_number_updated',
+          'occurred_at',CURRENT_TIMESTAMP,'data',jsonb_build_object(
+            'previous_student_id',OLD.roll_no,'student_id',NEW.roll_no,'student_name',NEW.name)));
+    END IF;
+    IF OLD.must_reset_password IS TRUE AND NEW.must_reset_password IS FALSE THEN
+      event_id_value := gen_random_uuid();
+      INSERT INTO integration_webhook_outbox(event_id,event_type,payload)
+      VALUES (event_id_value,'student.account_activated',
+        jsonb_build_object('event_id',event_id_value,'event_type','student.account_activated',
+          'occurred_at',CURRENT_TIMESTAMP,'data',jsonb_build_object(
+            'student_id',NEW.roll_no,'student_name',NEW.name,'account_status','active')));
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_integration_student_events ON students;
+CREATE TRIGGER trg_integration_student_events
+AFTER INSERT OR UPDATE OF roll_no, must_reset_password ON students
+FOR EACH ROW EXECUTE FUNCTION integration_enqueue_student_events();
+ THEN
+      event_id_value := gen_random_uuid();
+      INSERT INTO integration_webhook_outbox(event_id,event_type,payload)
+      VALUES (event_id_value,'student.ia_number_assigned',
+        jsonb_build_object('event_id',event_id_value,'event_type','student.ia_number_assigned',
+          'occurred_at',CURRENT_TIMESTAMP,'data',jsonb_build_object(
+            'student_id',NEW.roll_no,'student_name',NEW.name)));
+    END IF;
   ELSE
     IF NEW.roll_no IS DISTINCT FROM OLD.roll_no THEN
       event_id_value := gen_random_uuid();

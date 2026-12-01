@@ -67,3 +67,20 @@ Outbox uses unique event IDs, stores delivery attempts and errors, and retries w
 The SQL migration is additive and prepared on `feature/n8n-admission-integration`. It has not been applied. No existing records were edited. No TEST deployment or live DB end-to-end test has occurred. Approval is required before applying it to the shared TEST database.
 
 Run unit tests in `server` with `npm ci && npm test`. Database tests must use an isolated disposable PostgreSQL database with dummy records only.
+
+## Approval-gated TEST migration plan
+
+Do not run this automatically as part of deployment. Before applying:
+1. Obtain explicit approval for the shared TEST migration.
+2. Verify the Railway project/service is the isolated TEST service and confirm the database name with `SELECT current_database()`.
+3. Take a TEST database snapshot/backup.
+4. Review the exact migration file and confirm the migration target is not production.
+5. Apply only this additive file to the disposable or approved TEST database:
+   ```sh
+   psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f server/migrations/20261202_n8n_integration.sql
+   ```
+6. Insert dummy test records only and run the integration test plan.
+7. Do not run `node migrate.js` for this change unless the team has separately reviewed every migration that command would apply.
+8. Obtain separate approval before merging to `test` or deploying.
+
+Rollback should be performed only by the database owner after checking that no TEST integration events need retention. Drop only the newly added integration triggers/functions/tables; never truncate or alter existing student, enquiry or fee tables.

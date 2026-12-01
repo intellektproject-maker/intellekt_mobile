@@ -208,9 +208,7 @@ function registerIntegrationRoutes(app, pool) {
       if (!found.rowCount) { await c.query('ROLLBACK'); return res.status(400).json({ error:'Activation token invalid or expired' }); }
       const salt = crypto.randomBytes(16);
       const derived = await new Promise((resolve,reject)=>crypto.scrypt(password,salt,64,(err,key)=>err?reject(err):resolve(key)));
-      const stored = 'scrypt
- + salt.toString('hex') + '
- + Buffer.from(derived).toString('hex');
+      const stored = 'scrypt:' + salt.toString('hex') + ':' + Buffer.from(derived).toString('hex');
       await c.query('UPDATE students SET password=$1,must_reset_password=false WHERE roll_no=$2',[stored,found.rows[0].roll_no]);
       await c.query('UPDATE integration_activation_tokens SET used_at=NOW() WHERE id=$1',[found.rows[0].id]);
       await c.query('COMMIT');

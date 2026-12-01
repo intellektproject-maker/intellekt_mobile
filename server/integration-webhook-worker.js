@@ -29,6 +29,7 @@ function createIntegrationWebhookWorker(pool) {
       try {
         const response = await fetch(parsed, {
           method: 'POST',
+          redirect: 'error',
           headers: {
             'content-type': 'application/json',
             'x-intellekt-event-id': String(row.event_id),

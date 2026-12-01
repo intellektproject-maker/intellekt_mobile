@@ -78,3 +78,30 @@ test('public activation rejects malformed token without API key', async () => {
   });
   assert.equal(response.status, 400);
 });
+
+test('student creation validates admission data before database write', async () => {
+  const response = await fetch(baseUrl + '/api/integration/v1/students', {
+    method: 'POST',
+    headers: { 'X-Integration-Key': KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'Invalid Student' })
+  });
+  assert.equal(response.status, 400);
+});
+
+test('payment endpoint rejects invalid amount and missing payment ID', async () => {
+  const response = await fetch(baseUrl + '/api/integration/v1/students/IA001/payments', {
+    method: 'POST',
+    headers: { 'X-Integration-Key': KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ amount: 0, installment_number: 1 })
+  });
+  assert.equal(response.status, 400);
+});
+
+test('IA number update validates format before database write', async () => {
+  const response = await fetch(baseUrl + '/api/integration/v1/students/IA001/ia-number', {
+    method: 'PATCH',
+    headers: { 'X-Integration-Key': KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ia_number: 'BAD-ID' })
+  });
+  assert.equal(response.status, 400);
+});

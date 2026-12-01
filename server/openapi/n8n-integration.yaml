@@ -93,6 +93,117 @@ paths:
         '200': { description: Student with subjects, fee totals and parent contact }
         '404': { description: Not found }
         '409': { description: Mobile matched multiple students }
+    post:
+      summary: Create Regular Student account and one-time activation link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, class, board, mode_of_education, phone, email, school_name, subject_ids, total_fee]
+              properties:
+                name: { type: string, maxLength: 150 }
+                class: { type: string }
+                board: { type: string }
+                mode_of_education: { type: string }
+                phone: { type: string, pattern: '^[0-9]{10}
+    get:
+      summary: Retrieve fee balance and integration payment installments
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Fee summary and installment list }
+  /api/integration/v1/students/{id}/payments:
+    get:
+      summary: Retrieve integration payment ledger
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Payment list }
+    post:
+      summary: Record a confirmed payment idempotently
+      description: Intended for trusted payment-confirmation automation. A unique payment_id prevents duplicate accounting. This endpoint updates the existing fees aggregate and queues signed payment webhooks.
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payment_id, amount, installment_number]
+              properties:
+                payment_id: { type: string, maxLength: 120 }
+                amount: { type: number, exclusiveMinimum: 0 }
+                installment_number: { type: integer, minimum: 1 }
+                paid_at: { type: string, format: date-time }
+                payment_method: { type: string }
+                reference: { type: string }
+      responses:
+        '201': { description: Payment recorded }
+        '400': { description: Invalid payment or amount exceeds balance }
+        '404': { description: Student or fee record not found }
+        '409': { description: Duplicate payment ID }
+  /api/integration/v1/students/{id}/ia-number:
+    patch:
+      summary: Update the student's IA number
+      description: Updates roll_no and associated regular-student roll_no references in one database transaction. Conflicts cause rollback.
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ia_number]
+              properties:
+                ia_number: { type: string, pattern: '^IA[0-9]{3,}$' }
+      responses:
+        '200': { description: IA number updated }
+        '409': { description: IA number already assigned }
+  /api/integration/v1/students/{id}/activation:
+    post:
+      summary: Create a one-time student activation link
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '201': { description: Activation link, expires after 24 hours }
+  /student-activation/activate:
+    post:
+      security: []
+      summary: Activate student account with one-time token and new password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, password]
+              properties:
+                token: { type: string }
+                password: { type: string, minLength: 12, maxLength: 200, writeOnly: true }
+      responses:
+        '200': { description: Account activated; password stored as scrypt hash }
+        '400': { description: Token invalid/expired or password invalid }
+components:
+  securitySchemes:
+    IntegrationKey:
+      type: apiKey
+      in: header
+      name: X-Integration-Key
+ }
+                email: { type: string, format: email }
+                school_name: { type: string }
+                subject_ids: { type: array, minItems: 1, items: { type: integer } }
+                total_fee: { type: number, minimum: 0 }
+                next_due: { type: string, format: date }
+                test_writing_day: { type: string, enum: [Sunday, Monday, Tuesday] }
+      responses:
+        '201': { description: Student created; includes activation link and initial fee summary }
+        '400': { description: Validation error }
+        '409': { description: Duplicate student }
   /api/integration/v1/students/{id}/fees:
     get:
       summary: Retrieve fee balance and integration payment installments

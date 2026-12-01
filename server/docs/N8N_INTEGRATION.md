@@ -8,7 +8,7 @@ Configure on the TEST backend:
 - N8N_INTEGRATION_API_KEY: high-entropy secret, at least 32 characters; send as X-Integration-Key.
 - N8N_WEBHOOK_URL: HTTPS n8n webhook URL receiving events.
 - N8N_WEBHOOK_SECRET: random secret for HMAC-SHA256 signatures.
-- STUDENT_ACTIVATION_BASE_URL: HTTPS frontend activation page; backend appends a one-time token.
+- STUDENT_ACTIVATION_BASE_URL: HTTPS frontend activation page; backend appends a one-time token in the URL fragment (frontend reads the fragment and POSTs it to activation endpoint).
 - Existing DATABASE_URL, NODE_ENV, PORT and DB pool settings remain required.
 
 Generate secrets outside the repository (for example, openssl rand -hex 32). Never commit secrets or place the API key in a shared Postman collection or client app.

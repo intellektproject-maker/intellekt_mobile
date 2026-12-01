@@ -66,14 +66,14 @@ function registerIntegrationRoutes(app, pool) {
     if (mob) { vals.push(mob); where += ' AND mobile_number = $' + vals.length; }
     vals.push(limit);
     try {
-      const r = await pool.query('SELECT id,enq_id,student_name,mobile_number,class_board,school_name,subjects,academic_year_from,academic_year_to,parent_name,secondary_contact,area,mode_of_education,reference,status,comment,reason,created_at FROM enquiries ' + where + ' ORDER BY created_at DESC LIMIT $' + vals.length, vals);
+      const r = await pool.query('SELECT id,enq_id,student_name,mobile_number,class_board,subjects,parent_name,secondary_contact,status,created_at FROM enquiries ' + where + ' ORDER BY created_at DESC LIMIT $' + vals.length, vals);
       res.json({ items: r.rows, limit: limit });
     } catch (e) { console.error('Integration enquiry search:', e.message); res.status(500).json({ error: 'Could not search enquiries' }); }
   });
 
   app.get(PREFIX + '/enquiries/:id', async (req,res) => {
     try {
-      const r = await pool.query('SELECT id,enq_id,student_name,mobile_number,class_board,school_name,subjects,academic_year_from,academic_year_to,parent_name,secondary_contact,area,mode_of_education,reference,status,comment,reason,created_at FROM enquiries WHERE id=$1',[req.params.id]);
+      const r = await pool.query('SELECT id,enq_id,student_name,mobile_number,class_board,subjects,parent_name,secondary_contact,status,created_at FROM enquiries WHERE id=$1',[req.params.id]);
       if (!r.rowCount) return res.status(404).json({ error:'Enquiry not found' });
       res.json({ enquiry:r.rows[0] });
     } catch(e) { console.error('Integration enquiry detail:',e.message); res.status(500).json({ error:'Could not retrieve enquiry' }); }
@@ -165,7 +165,7 @@ function registerIntegrationRoutes(app, pool) {
     if (!id && !mob) return res.status(400).json({ error:'student_id or mobile is required' });
     try {
       const r = await pool.query(
-        'SELECT s.roll_no AS student_id,s.name,s.phone AS student_mobile,s.class,s.board,s.email,s.school_name,NULL::text AS admission_status,s.must_reset_password AS password_reset_required,COALESCE(f.total_fee,0) AS total_agreed_fee,COALESCE(f.fee_paid,0) AS paid_amount,GREATEST(COALESCE(f.total_fee,0)-COALESCE(f.fee_paid,0),0) AS balance_amount,f.next_due FROM students s LEFT JOIN fees f ON f.roll_no=s.roll_no WHERE ($1::text IS NULL OR UPPER(TRIM(s.roll_no))=UPPER(TRIM($1))) AND ($2::text IS NULL OR RIGHT(COALESCE(s.phone,CHR(32)),10)=$2) LIMIT 2',
+        'SELECT s.roll_no AS student_id,s.name,s.phone AS student_mobile,s.class,s.board,NULL::text AS admission_status,s.must_reset_password AS password_reset_required,COALESCE(f.total_fee,0) AS total_agreed_fee,COALESCE(f.fee_paid,0) AS paid_amount,GREATEST(COALESCE(f.total_fee,0)-COALESCE(f.fee_paid,0),0) AS balance_amount,f.next_due FROM students s LEFT JOIN fees f ON f.roll_no=s.roll_no WHERE ($1::text IS NULL OR UPPER(TRIM(s.roll_no))=UPPER(TRIM($1))) AND ($2::text IS NULL OR RIGHT(COALESCE(s.phone,CHR(32)),10)=$2) LIMIT 2',
         [id,mob || null]);
       if (!r.rowCount) return res.status(404).json({ error:'Student not found' });
       if (r.rowCount > 1) return res.status(409).json({ error:'Mobile matches multiple students; use student_id' });

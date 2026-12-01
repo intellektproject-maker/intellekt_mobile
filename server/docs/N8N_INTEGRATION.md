@@ -44,12 +44,12 @@ Outbox events currently supported by migration triggers:
 - `student.ia_number_updated`
 - `student.account_activated` when `must_reset_password` changes true to false
 
-Not yet implemented from the existing payment workflow:
-- `payment.installment_received`
-- `payment.full_payment_completed`
-- `admission.first_payment_confirmed`
+Prepared transaction hook, but not yet connected to the existing staff payment workflow:
+- `integration_record_confirmed_payment(...)` writes a unique payment ledger row and `payment.installment_received` outbox event.
+- It also queues `payment.full_payment_completed` when the committed fee aggregate is fully paid.
+- `admission.first_payment_confirmed` is intentionally not emitted: historical aggregate balances do not prove whether a new ledger entry is a student's first lifetime payment.
 
-Do not infer payments from aggregate `fees.fee_paid`. A confirmed payment requires a stable source transaction ID, amount, and confirmation timestamp. The existing staff payment process must be wired to ledger/outbox in its own transaction before payment events can be advertised as supported.
+Do not infer payments from aggregate `fees.fee_paid`. A confirmed payment requires a stable source transaction ID, amount, and confirmation timestamp. The staff payment handler must update `fees.fee_paid` and call the hook in the SAME database transaction. The hook never increments `fee_paid`; a duplicate transaction ID raises a unique violation and the caller's transaction must roll back, including the aggregate update. The existing staff payment process has not yet been wired to call the hook, so payment events are not end-to-end available.
 
 ## Webhook signing
 

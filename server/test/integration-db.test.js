@@ -52,6 +52,7 @@ test('isolated PostgreSQL migration, lifecycle outbox, payment idempotency and A
     await client.query("INSERT INTO students(roll_no,name,class,board,must_reset_password) VALUES('IA999','Dummy Student','12','CBSE',true)");
     await client.query("INSERT INTO fees(roll_no,total_fee,fee_paid) VALUES('IA999',50000,0)");
     await client.query("UPDATE students SET must_reset_password=false WHERE roll_no='IA999'");
+    await client.query("UPDATE fees SET roll_no='IA1000' WHERE roll_no='IA999'");
     await client.query("UPDATE students SET roll_no='IA1000' WHERE roll_no='IA999'");
     events=(await client.query('SELECT event_type FROM integration_webhook_outbox')).rows.map(x=>x.event_type);
     assert(events.includes('student.account_created'));

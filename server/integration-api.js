@@ -10,9 +10,13 @@ function safeEqual(a, b) {
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 function auth(req, res, next) {
-  const expected = process.env.N8N_INTEGRATION_API_KEY || '';
+  const expected = process.env.N8N_READONLY_API_KEY || '';
   if (expected.length < 32) return res.status(503).json({ error: 'Integration API is not configured' });
   if (!safeEqual(req.get('x-integration-key'), expected)) return res.status(401).json({ error: 'Unauthorized' });
+  if (req.method !== 'GET') {
+    res.set('Allow', 'GET, HEAD, OPTIONS');
+    return res.status(405).json({ error: 'Read-only integration: only GET is allowed' });
+  }
   next();
 }
 function text(value, max) {

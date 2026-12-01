@@ -101,13 +101,13 @@ function registerIntegrationRoutes(app, pool) {
   app.post(PREFIX + '/students', async (req,res) => {
     const b = req.body || {};
     const name = text(b.name,150), studentClass = text(b.class,50), board = text(b.board,50);
-    const mode = text(b.mode_of_education,50), phone = mobile(b.phone), email = text(b.email,255);
+    const phone = mobile(b.phone), email = text(b.email,255);
     const school = text(b.school_name,255);
     const subjectIds = Array.isArray(b.subject_ids) ? [...new Set(b.subject_ids.map(Number))] : [];
     const totalFee = Number(b.total_fee);
     const due = b.next_due ? String(b.next_due) : null;
     const writingDay = b.test_writing_day == null ? null : String(b.test_writing_day);
-    if (!name || !studentClass || !board || !mode || !/^\d{10}$/.test(phone) ||
+    if (!name || !studentClass || !board || !/^\d{10}$/.test(phone) ||
         !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !school ||
         !subjectIds.length || subjectIds.some(x => !Number.isInteger(x) || x < 1) ||
         !Number.isFinite(totalFee) || totalFee < 0 ||
@@ -135,8 +135,8 @@ function registerIntegrationRoutes(app, pool) {
       const derived = await new Promise((resolve,reject)=>crypto.scrypt(temporary,salt,64,(err,key)=>err?reject(err):resolve(key)));
       const encoded = 'scrypt:' + salt.toString('hex') + ':' + Buffer.from(derived).toString('hex');
       await c.query(
-        'INSERT INTO students(roll_no,name,class,board,mode_of_education,phone,email,school_name,password,must_reset_password,test_writing_day) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,true,$10)',
-        [studentId,name,studentClass,board,mode,phone,email,school,encoded,writingDay]
+        'INSERT INTO students(roll_no,name,class,board,phone,email,school_name,password,must_reset_password,test_writing_day) VALUES($1,$2,$3,$4,$5,$6,$7,$8,true,$9)',
+        [studentId,name,studentClass,board,phone,email,school,encoded,writingDay]
       );
       for (const subjectId of subjectIds) await c.query('INSERT INTO student_subjects(roll_no,subject_id) VALUES($1,$2)',[studentId,subjectId]);
       await c.query('INSERT INTO fees(roll_no,total_fee,fee_paid,next_due) VALUES($1,$2,0,$3)',[studentId,totalFee,due]);
@@ -161,7 +161,7 @@ function registerIntegrationRoutes(app, pool) {
     if (!id && !mob) return res.status(400).json({ error:'student_id or mobile is required' });
     try {
       const r = await pool.query(
-        'SELECT s.roll_no AS student_id,s.name,s.phone AS student_mobile,s.class,s.board,s.mode_of_education,s.email,s.school_name,TRUE AS is_admitted,COALESCE(f.total_fee,0) AS total_agreed_fee,COALESCE(f.fee_paid,0) AS paid_amount,GREATEST(COALESCE(f.total_fee,0)-COALESCE(f.fee_paid,0),0) AS balance_amount,f.next_due FROM students s LEFT JOIN fees f ON f.roll_no=s.roll_no WHERE ($1::text IS NULL OR UPPER(TRIM(s.roll_no))=UPPER(TRIM($1))) AND ($2::text IS NULL OR RIGHT(COALESCE(s.phone,CHR(32)),10)=$2) LIMIT 2',
+        'SELECT s.roll_no AS student_id,s.name,s.phone AS student_mobile,s.class,s.board,s.email,s.school_name,TRUE AS is_admitted,COALESCE(f.total_fee,0) AS total_agreed_fee,COALESCE(f.fee_paid,0) AS paid_amount,GREATEST(COALESCE(f.total_fee,0)-COALESCE(f.fee_paid,0),0) AS balance_amount,f.next_due FROM students s LEFT JOIN fees f ON f.roll_no=s.roll_no WHERE ($1::text IS NULL OR UPPER(TRIM(s.roll_no))=UPPER(TRIM($1))) AND ($2::text IS NULL OR RIGHT(COALESCE(s.phone,CHR(32)),10)=$2) LIMIT 2',
         [id,mob || null]);
       if (!r.rowCount) return res.status(404).json({ error:'Student not found' });
       if (r.rowCount > 1) return res.status(409).json({ error:'Mobile matches multiple students; use student_id' });

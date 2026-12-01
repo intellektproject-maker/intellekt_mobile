@@ -8,7 +8,7 @@ Configure on the TEST backend:
 - N8N_INTEGRATION_API_KEY: high-entropy secret, at least 32 characters; send as X-Integration-Key.
 - N8N_WEBHOOK_URL: HTTPS n8n webhook URL receiving events.
 - N8N_WEBHOOK_SECRET: random secret for HMAC-SHA256 signatures.
-- STUDENT_ACTIVATION_BASE_URL: HTTPS frontend activation page; backend appends a one-time token in the URL fragment (frontend reads the fragment and POSTs it to activation endpoint).
+- STUDENT_ACTIVATION_BASE_URL: backend activation page URL, for example https://TEST-API/student-activation; API appends a one-time token in the URL fragment.
 - Existing DATABASE_URL, NODE_ENV, PORT and DB pool settings remain required.
 
 Generate secrets outside the repository (for example, openssl rand -hex 32). Never commit secrets or place the API key in a shared Postman collection or client app.
@@ -28,7 +28,7 @@ Migration adds:
 
 All /api/integration/v1/* routes require X-Integration-Key. Use HTTPS. Do not log passwords or activation tokens.
 
-POST /student-activation/activate is token-only. It accepts a one-time token and a new password of at least 12 characters. The password is stored as a Node scrypt hash; Regular Student login supports that format and legacy student passwords.
+GET /student-activation serves the built-in password setup page. The page reads the token from the URL fragment, removes it from browser history, and POSTs it to the token-only POST /student-activation/activate endpoint. It accepts a one-time token and a new password of at least 12 characters. The password is stored as a Node scrypt hash; Regular Student login supports that format and legacy student passwords.
 
 ## Endpoints
 

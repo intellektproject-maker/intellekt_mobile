@@ -295,6 +295,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
   Map<String, dynamic>? _test;
   bool _hasExistingMarks = false, _editingExisting = false;
   Map<String, Map<String, dynamic>> _approvedEditRequests = {};
+  Map<String, Map<String, dynamic>> _pendingMarkEditRequests = {};
   bool get _isAdmin => const {'IG001','IG002'}.contains(widget.adminId.trim().toUpperCase());
   List<Map<String, dynamic>> get _filteredTests => _tests.where((test) =>
     (_classFilter == null || (test['class'] ?? '').toString() == _classFilter) &&
@@ -353,6 +354,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
     _hasExistingMarks = false;
     _editingExisting = false;
     _approvedEditRequests = {};
+    _pendingMarkEditRequests = {};
   }
 
   Future<void> _requestMarkEdit(_TestBatchMarkStudent student) async {
@@ -387,11 +389,18 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
       return;
     }
     try {
-      await widget.api.post('/test-batch/record-edit-requests', data: {
+      final response = await widget.api.post('/test-batch/record-edit-requests', data: {
         'facultyId': widget.adminId, 'recordType': 'marks', 'roll_no': student.rollNo,
         'test_code': _testCode, 'subject_name': _test?['subject_name'] ?? _subject, 'requested_value': requested,
       });
-      if (mounted) setState(() { _error = null; _message = 'Edit request sent to the admin. Apply it after approval.'; });
+      if (mounted) setState(() {
+        final requestData = response.data is Map && response.data['request'] is Map
+            ? Map<String, dynamic>.from(response.data['request'] as Map)
+            : <String, dynamic>{'status': 'Pending', 'requested_value': requested};
+        _pendingMarkEditRequests[student.rollNo.trim().toUpperCase()] = requestData;
+        _error = null;
+        _message = 'Edit request is Pending with the admin. You can save the approved edit after approval.';
+      });
     } catch (error) {
       if (mounted) setState(() => _error = _friendlyError(error, saving: true));
     }
@@ -519,22 +528,25 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
         return;
       }
       final approved = <String, Map<String, dynamic>>{};
+      final pending = <String, Map<String, dynamic>>{};
       if (!_isAdmin && marksByRoll.isNotEmpty) {
         try {
-          final approvedResponse = await widget.api.get('/test-batch/record-edit-requests/approved', queryParameters: {'facultyId': widget.adminId});
-          final rows = approvedResponse.data is List ? (approvedResponse.data as List).whereType<Map>() : const <Map>[];
-          for (final row in rows) {
-            if ((row['record_type'] ?? '').toString() == 'marks' && (row['status'] ?? '').toString() == 'Approved' &&
-                (row['test_code'] ?? '').toString().trim().toUpperCase() == code &&
-                (row['roll_no'] ?? '').toString().trim() != '*') {
-              approved[(row['roll_no'] ?? '').toString().trim().toUpperCase()] = Map<String, dynamic>.from(row);
-            }
+          final mineResponse = await widget.api.get('/test-batch/record-edit-requests/mine', queryParameters: {'facultyId': widget.adminId});
+          final mineRows = mineResponse.data is List ? (mineResponse.data as List).whereType<Map>() : const <Map>[];
+          for (final row in mineRows) {
+            if ((row['record_type'] ?? '').toString() != 'marks' ||
+                (row['test_code'] ?? '').toString().trim().toUpperCase() != code ||
+                (row['roll_no'] ?? '').toString().trim() == '*') continue;
+            final rollKey = (row['roll_no'] ?? '').toString().trim().toUpperCase();
+            final status = (row['status'] ?? '').toString();
+            if (status == 'Pending') pending[rollKey] = Map<String, dynamic>.from(row);
+            if (status == 'Approved') approved[rollKey] = Map<String, dynamic>.from(row);
           }
         } catch (_) {}
       }
       _clearStudents();
       setState(() { _students = students; _test = test; _hasExistingMarks = marksByRoll.isNotEmpty;
-        _editingExisting = marksByRoll.isEmpty; _approvedEditRequests = approved; _loading = false; });
+        _editingExisting = marksByRoll.isEmpty; _approvedEditRequests = approved; _pendingMarkEditRequests = pending; _loading = false; });
     } catch (error) {
       if (mounted) setState(() { _error = _friendlyError(error); _loading = false; });
     }
@@ -767,11 +779,24 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
                 Text(student.rollNo, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
               ])),
               if (_hasExistingMarks && !_isAdmin && student.hasSavedMark)
-                Column(mainAxisSize: MainAxisSize.min, children: [
-                  TextButton(onPressed: _saving ? null : () => _requestMarkEdit(student), child: const Text('Request Edit')),
-                  if (_approvedEditRequests.containsKey(student.rollNo.trim().toUpperCase()))
-                    TextButton(onPressed: _saving ? null : () => _applyApprovedMarkEdit(student), child: const Text('Apply Approved')),
-                ]),
+                Builder(builder: (context) {
+                  final rollKey = student.rollNo.trim().toUpperCase();
+                  final approvedRequest = _approvedEditRequests[rollKey];
+                  final pendingRequest = _pendingMarkEditRequests[rollKey];
+                  if (approvedRequest != null) {
+                    return TextButton(
+                      onPressed: _saving ? null : () => _applyApprovedMarkEdit(student),
+                      child: const Text('Save Approved Edit'),
+                    );
+                  }
+                  if (pendingRequest != null) {
+                    return const TextButton(onPressed: null, child: Text('Pending'));
+                  }
+                  return TextButton(
+                    onPressed: _saving ? null : () => _requestMarkEdit(student),
+                    child: const Text('Request Edit'),
+                  );
+                }),
               SizedBox(
                 width: 120,
                 child: TextField(

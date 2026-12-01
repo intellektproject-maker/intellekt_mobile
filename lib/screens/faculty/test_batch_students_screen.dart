@@ -32,6 +32,19 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
   int _page = 0;
   String _academicYearFrom = '', _academicYearTo = '';
   List<Map<String, dynamic>> get _visibleStudents => filterStudentsByAcademicYear(_students, fromYear: _academicYearFrom, toYear: _academicYearTo);
+
+  String _testSeriesNumber(Map<String, dynamic> student) {
+    var seriesName = student['test_series_name']?.toString() ?? '';
+    if (seriesName.isEmpty || seriesName == '-') {
+      final seriesId = student['test_series_id']?.toString();
+      final matchedSeries = _series.where((series) => series['id']?.toString() == seriesId);
+      if (matchedSeries.isNotEmpty) {
+        seriesName = matchedSeries.first['name']?.toString() ?? '';
+      }
+    }
+    final match = RegExp(r'\\d+').firstMatch(seriesName);
+    return match?.group(0) ?? '-';
+  }
   static const int _pageSize = 10;
 
   @override
@@ -302,7 +315,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
             child: ListTile(
               title: Text(student['name']?.toString() ?? '-',
                 style: const TextStyle(fontWeight: FontWeight.w800)),
-              subtitle: Text('Roll: ${student['roll_no'] ?? '-'} · Class: ${student['class'] ?? '-'}\nBoard: ${student['board'] ?? '-'} · Test Series: ${student['test_series_name'] ?? '-'}'),
+              subtitle: Text('Roll: ${student['roll_no'] ?? '-'} · Class: ${student['class'] ?? '-'}\nBoard: ${student['board'] ?? '-'} · Test Series: ${_testSeriesNumber(student)}'),
               isThreeLine: true,
               trailing: PopupMenuButton<String>(
                 onSelected: (value) {

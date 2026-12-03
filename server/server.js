@@ -499,7 +499,19 @@ app.get('/student/:rollNo', async (req, res) => {
 	const { rollNo } = req.params;
 
 	try {
-		const result = await pool.query(`SELECT * FROM students WHERE roll_no = $1`, [ rollNo ]);
+		const result = await pool.query(
+			`
+			SELECT s.*,
+				COALESCE((
+					SELECT ARRAY_AGG(ss.subject_id ORDER BY ss.subject_id)
+					FROM student_subjects ss
+					WHERE UPPER(TRIM(ss.roll_no)) = UPPER(TRIM(s.roll_no))
+				), ARRAY[]::integer[]) AS subject_ids
+			FROM students s
+			WHERE UPPER(TRIM(s.roll_no)) = UPPER(TRIM($1))
+			`,
+			[ rollNo ]
+		);
 
 		if (result.rows.length === 0) {
 			return res.status(404).json({ error: 'Student not found' });

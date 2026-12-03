@@ -111,43 +111,55 @@ class _MarksScreenState extends State<MarksScreen> {
 
             const SizedBox(height: 38),
 
-            _SubjectMarksSection(
-              title: 'Mathematics',
-              marks: _mathsMarks,
-              formatDate: _formatDate,
-
-              onViewReport: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => ReportScreen(
-                      subjectName: 'Mathematics',
-                      marks: _mathsMarks,
+            if (_mathsMarks.isNotEmpty)
+              _SubjectMarksSection(
+                title: 'Mathematics',
+                marks: _mathsMarks,
+                formatDate: _formatDate,
+                onViewReport: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ReportScreen(
+                        subjectName: 'Mathematics',
+                        marks: _mathsMarks,
+                      ),
                     ),
-                  ),
-                );
-              },
-            ),
+                  );
+                },
+              ),
 
-            const SizedBox(height: 36),
+            if (_mathsMarks.isNotEmpty && _physicsMarks.isNotEmpty)
+              const SizedBox(height: 36),
 
-            _SubjectMarksSection(
-              title: 'Physics',
-              marks: _physicsMarks,
-              formatDate: _formatDate,
-
-              onViewReport: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => ReportScreen(
-                      subjectName: 'Physics',
-                      marks: _physicsMarks,
+            if (_physicsMarks.isNotEmpty)
+              _SubjectMarksSection(
+                title: 'Physics',
+                marks: _physicsMarks,
+                formatDate: _formatDate,
+                onViewReport: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ReportScreen(
+                        subjectName: 'Physics',
+                        marks: _physicsMarks,
+                      ),
                     ),
+                  );
+                },
+              ),
+
+            if (_mathsMarks.isEmpty && _physicsMarks.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Center(
+                  child: Text(
+                    'No marks available yet.',
+                    style: TextStyle(color: Colors.grey),
                   ),
-                );
-              },
-            ),
+                ),
+              ),
 
             const SizedBox(height: 30),
           ],

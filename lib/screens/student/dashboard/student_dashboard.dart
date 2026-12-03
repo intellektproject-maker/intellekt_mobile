@@ -140,13 +140,13 @@ class _StudentDashboardState extends State<StudentDashboard> {
                   ),
                 ),
               ),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Student\nDashboard',
-                  style: TextStyle(
+                  'Welcome, ${student['name'] ?? 'Student'}',
+                  style: const TextStyle(
                     color: AppColors.primary,
-                    fontSize: 40,
-                    height: 0.95,
+                    fontSize: 32,
+                    height: 1.05,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -156,6 +156,19 @@ class _StudentDashboardState extends State<StudentDashboard> {
           const SizedBox(height: 35),
           _StudentProfileCard(student: student),
           const SizedBox(height: 28),
+          _DashboardCard(
+            icon: Icons.menu_book_outlined,
+            title: 'Marks',
+            value: marksProvider.isLoading
+                ? 'Loading...'
+                : marksProvider.error != null
+                ? 'Unavailable'
+                : marksProvider.dashboardValue,
+            subtitle: 'Maths & Physics Avg',
+            showNotification: true,
+            onTap: _openMarks,
+          ),
+          const SizedBox(height: 22),
           _DashboardCard(
             icon: Icons.assignment_turned_in_outlined,
             title: 'Attendance',
@@ -169,16 +182,11 @@ class _StudentDashboardState extends State<StudentDashboard> {
           ),
           const SizedBox(height: 22),
           _DashboardCard(
-            icon: Icons.menu_book_outlined,
-            title: 'Marks',
-            value: marksProvider.isLoading
-                ? 'Loading...'
-                : marksProvider.error != null
-                ? 'Unavailable'
-                : marksProvider.dashboardValue,
-            subtitle: 'Maths & Physics Avg',
-            showNotification: true,
-            onTap: _openMarks,
+            icon: Icons.account_balance_wallet_outlined,
+            title: 'Fee',
+            value: 'View',
+            subtitle: 'Fee Details',
+            onTap: _openFee,
           ),
           const SizedBox(height: 22),
           _DashboardCard(
@@ -195,14 +203,6 @@ class _StudentDashboardState extends State<StudentDashboard> {
           ),
           const SizedBox(height: 22),
           _DashboardCard(
-            icon: Icons.account_balance_wallet_outlined,
-            title: 'Fee',
-            value: 'View',
-            subtitle: 'Fee Details',
-            onTap: _openFee,
-          ),
-          const SizedBox(height: 22),
-          _DashboardCard(
             icon: Icons.link,
             title: 'Useful Links',
             value: 'Open',
@@ -212,7 +212,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
           const SizedBox(height: 22),
           _DashboardCard(
             icon: Icons.description_outlined,
-            title: 'Request PDF',
+            title: 'Request for Changing Date',
             value: 'Open',
             subtitle: 'Request answer sheet',
             onTap: _openRequestPdf,
@@ -518,7 +518,7 @@ class _StudentDrawer extends StatelessWidget {
             ),
             _DrawerItem(
               icon: Icons.description_outlined,
-              label: 'Request PDF',
+              label: 'Request for Changing Date',
               onTap: () => _go(
                 context,
                 '${AppRoutes.studentRequestPdf}?roll=$rollNo',

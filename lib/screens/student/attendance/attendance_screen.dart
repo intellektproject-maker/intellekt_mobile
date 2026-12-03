@@ -29,8 +29,9 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
       _rollNo = roll;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        context.read<AttendanceProvider>().loadAttendance(_rollNo);
-        _loadEnrolledSubjects();
+        context.read<AttendanceProvider>().loadAttendance(_rollNo).then((_) {
+          if (mounted) _loadEnrolledSubjects();
+        });
       });
     }
   }
@@ -40,9 +41,21 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     try {
       final student = await StudentService.getStudent(_rollNo);
       final rawIds = student['subject_ids'];
-      final ids = rawIds is List
+      var ids = rawIds is List
           ? rawIds.map((value) => int.tryParse(value.toString())).whereType<int>().toSet()
           : <int>{};
+
+      // Some older student records may have attendance but no
+      // student_subjects mapping. In that case, use the subjects
+      // represented by the student's actual attendance records.
+      if (ids.isEmpty) {
+        final attendance = context.read<AttendanceProvider>().attendance;
+        ids = attendance
+            .map((item) => int.tryParse(item['subject_id']?.toString() ?? ''))
+            .whereType<int>()
+            .where((id) => id == 1 || id == 2)
+            .toSet();
+      }
       if (!mounted) return;
       setState(() => _enrolledSubjectIds = ids);
     } catch (_) {

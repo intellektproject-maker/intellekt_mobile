@@ -165,7 +165,6 @@ class _StudentDashboardState extends State<StudentDashboard> {
                 ? 'Unavailable'
                 : marksProvider.dashboardValue,
             subtitle: 'Maths & Physics Avg',
-            showNotification: true,
             onTap: _openMarks,
           ),
           const SizedBox(height: 22),
@@ -325,7 +324,6 @@ class _DashboardCard extends StatelessWidget {
   final String title;
   final String value;
   final String subtitle;
-  final bool showNotification;
   final VoidCallback? onTap;
 
   const _DashboardCard({
@@ -333,7 +331,6 @@ class _DashboardCard extends StatelessWidget {
     required this.title,
     required this.value,
     required this.subtitle,
-    this.showNotification = false,
     this.onTap,
   });
 
@@ -393,22 +390,6 @@ class _DashboardCard extends StatelessWidget {
                   ),
                 ),
               ),
-              if (showNotification)
-                Positioned(
-                  top: 0,
-                  right: 0,
-                  child: Transform.translate(
-                    offset: const Offset(7, -7),
-                    child: Container(
-                      width: 12,
-                      height: 12,
-                      decoration: const BoxDecoration(
-                        color: Colors.red,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                ),
             ],
           ),
         ),

@@ -8,7 +8,6 @@ import '../../../providers/auth_provider.dart';
 import '../../../providers/student/marks_provider.dart';
 import '../../../providers/student/attendance_provider.dart';
 import '../../../providers/student/student_provider.dart';
-import '../../../providers/student/test_schedule_provider.dart';
 import '../../../routes/app_routes.dart';
 
 class StudentDashboard extends StatefulWidget {
@@ -39,7 +38,6 @@ class _StudentDashboardState extends State<StudentDashboard> {
         if (!mounted) return;
 
         context.read<StudentProvider>().loadStudent(_rollNo);
-        context.read<TestScheduleProvider>().loadTests(_rollNo);
         context.read<MarksProvider>().loadMarks(_rollNo);
         context.read<AttendanceProvider>().loadAttendance(_rollNo);
       });
@@ -54,16 +52,8 @@ class _StudentDashboardState extends State<StudentDashboard> {
     context.push('${AppRoutes.studentAttendance}?roll=$_rollNo');
   }
 
-  void _openTestSchedule() {
-    context.push('${AppRoutes.studentTestSchedule}?roll=$_rollNo');
-  }
-
   void _openFee() {
     context.push('${AppRoutes.studentFee}?roll=$_rollNo');
-  }
-
-  void _openUsefulLinks() {
-    context.push(AppRoutes.studentUsefulLinks);
   }
 
   void _openRequestPdf() {
@@ -75,7 +65,6 @@ class _StudentDashboardState extends State<StudentDashboard> {
     final studentProvider = context.watch<StudentProvider>();
     final marksProvider = context.watch<MarksProvider>();
     final attendanceProvider = context.watch<AttendanceProvider>();
-    final testScheduleProvider = context.watch<TestScheduleProvider>();
 
     return Scaffold(
       backgroundColor: const Color(0xFFECECEF),
@@ -85,7 +74,6 @@ class _StudentDashboardState extends State<StudentDashboard> {
           studentProvider,
           marksProvider,
           attendanceProvider,
-          testScheduleProvider,
         ),
       ),
     );
@@ -95,7 +83,6 @@ class _StudentDashboardState extends State<StudentDashboard> {
       StudentProvider studentProvider,
       MarksProvider marksProvider,
       AttendanceProvider attendanceProvider,
-      TestScheduleProvider testScheduleProvider,
       ) {
     if (studentProvider.isLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -186,26 +173,6 @@ class _StudentDashboardState extends State<StudentDashboard> {
             value: 'View',
             subtitle: 'Fee Details',
             onTap: _openFee,
-          ),
-          const SizedBox(height: 22),
-          _DashboardCard(
-            icon: Icons.calendar_month_outlined,
-            title: 'Test Schedule',
-            value: testScheduleProvider.isLoading
-                ? '...'
-                : testScheduleProvider.hasError
-                ? 'Unavailable'
-                : testScheduleProvider.tests.length.toString(),
-            subtitle: 'Upcoming Tests',
-            onTap: _openTestSchedule,
-          ),
-          const SizedBox(height: 22),
-          _DashboardCard(
-            icon: Icons.link,
-            title: 'Useful Links',
-            value: 'Open',
-            subtitle: 'Quick Access',
-            onTap: _openUsefulLinks,
           ),
           const SizedBox(height: 22),
           _DashboardCard(
@@ -490,11 +457,6 @@ class _StudentDrawer extends StatelessWidget {
               label: 'Fee',
               onTap: () =>
                   _go(context, '${AppRoutes.studentFee}?roll=$rollNo'),
-            ),
-            _DrawerItem(
-              icon: Icons.link_rounded,
-              label: 'Useful Links',
-              onTap: () => _go(context, AppRoutes.studentUsefulLinks),
             ),
             _DrawerItem(
               icon: Icons.description_outlined,

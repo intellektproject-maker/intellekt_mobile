@@ -197,7 +197,6 @@ class _StudentDashboardState extends State<StudentDashboard> {
                 ? 'Unavailable'
                 : testScheduleProvider.tests.length.toString(),
             subtitle: 'Upcoming Tests',
-            showNotification: true,
             onTap: _openTestSchedule,
           ),
           const SizedBox(height: 22),

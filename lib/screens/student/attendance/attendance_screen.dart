@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/constants/colors.dart';
 import '../../../providers/student/attendance_provider.dart';
+import '../../../services/student/student_service.dart';
 
 class AttendanceScreen extends StatefulWidget {
   const AttendanceScreen({super.key});
@@ -16,325 +17,355 @@ class AttendanceScreen extends StatefulWidget {
 
 class _AttendanceScreenState extends State<AttendanceScreen> {
   String _rollNo = '';
-
-  late DateTime _selectedMonth;
-
-  String _presentSubjectFilter = 'All';
-  String _absentSubjectFilter = 'All';
-
-  @override
-  void initState() {
-    super.initState();
-
-    _selectedMonth = DateTime(
-      DateTime.now().year,
-      DateTime.now().month,
-    );
-  }
+  DateTime _selectedMonth = DateTime(DateTime.now().year, DateTime.now().month);
+  Set<int> _enrolledSubjectIds = <int>{};
+  bool _subjectsLoading = true;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-
-    final roll =
-        GoRouterState.of(context).uri.queryParameters['roll'] ?? 'IA001';
-
+    final roll = GoRouterState.of(context).uri.queryParameters['roll'] ?? 'IA001';
     if (_rollNo != roll) {
       _rollNo = roll;
-
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-
         context.read<AttendanceProvider>().loadAttendance(_rollNo);
+        _loadEnrolledSubjects();
       });
     }
   }
 
-  Future<void> _selectMonth() async {
-    final now = DateTime.now();
+  Future<void> _loadEnrolledSubjects() async {
+    setState(() => _subjectsLoading = true);
+    try {
+      final student = await StudentService.getStudent(_rollNo);
+      final rawIds = student['subject_ids'];
+      final ids = rawIds is List
+          ? rawIds.map((value) => int.tryParse(value.toString())).whereType<int>().toSet()
+          : <int>{};
+      if (!mounted) return;
+      setState(() => _enrolledSubjectIds = ids);
+    } catch (_) {
+      if (!mounted) return;
+      // Compatibility fallback for older API deployments.
+      final attendance = context.read<AttendanceProvider>().attendance;
+      setState(() {
+        _enrolledSubjectIds = attendance
+            .map((item) => int.tryParse(item['subject_id']?.toString() ?? ''))
+            .whereType<int>()
+            .where((id) => id == 1 || id == 2)
+            .toSet();
+      });
+    } finally {
+      if (mounted) setState(() => _subjectsLoading = false);
+    }
+  }
 
-    final selectedDate = await showDatePicker(
+  String _subjectName(int id) => id == 1 ? 'Mathematics' : 'Physics';
+
+  List<Map<String, dynamic>> _subjectAttendance(
+    List<Map<String, dynamic>> all,
+    int subjectId,
+  ) {
+    final records = all.where((item) {
+      return int.tryParse(item['subject_id']?.toString() ?? '') == subjectId;
+    }).toList();
+    records.sort((a, b) {
+      final aDate = DateTime.tryParse(a['attendance_date']?.toString() ?? '') ?? DateTime(1970);
+      final bDate = DateTime.tryParse(b['attendance_date']?.toString() ?? '') ?? DateTime(1970);
+      return bDate.compareTo(aDate);
+    });
+    return records;
+  }
+
+  Future<void> _selectMonth() async {
+    final selected = await showDatePicker(
       context: context,
       initialDate: _selectedMonth,
       firstDate: DateTime(2020),
-      lastDate: now,
+      lastDate: DateTime.now(),
       helpText: 'Select Month',
     );
-
-    if (selectedDate == null) return;
-
-    setState(() {
-      _selectedMonth = DateTime(
-        selectedDate.year,
-        selectedDate.month,
-      );
-    });
-  }
-
-  List<Map<String, dynamic>> _filterBySelectedMonth(
-      List<Map<String, dynamic>> attendance,
-      ) {
-    return attendance.where((item) {
-      final date = DateTime.tryParse(
-        item['attendance_date']?.toString() ?? '',
-      );
-
-      if (date == null) return false;
-
-      return date.year == _selectedMonth.year &&
-          date.month == _selectedMonth.month;
-    }).toList();
-  }
-
-  String _getSubjectName(dynamic subjectId) {
-    switch (subjectId) {
-      case 1:
-        return 'Maths';
-
-      case 2:
-        return 'Physics';
-
-      default:
-        return 'Unknown';
+    if (selected != null) {
+      setState(() => _selectedMonth = DateTime(selected.year, selected.month));
     }
-  }
-
-  List<Map<String, dynamic>> _filterBySubject(
-      List<Map<String, dynamic>> attendance,
-      String filter,
-      ) {
-    if (filter == 'All') {
-      return attendance;
-    }
-
-    return attendance.where((item) {
-      return _getSubjectName(item['subject_id']) == filter;
-    }).toList();
-  }
-
-  String _formatDate(dynamic dateValue) {
-    final date = DateTime.tryParse(
-      dateValue?.toString() ?? '',
-    );
-
-    if (date == null) {
-      return 'Invalid Date';
-    }
-
-    return DateFormat('dd-MM-yyyy').format(date);
   }
 
   @override
   Widget build(BuildContext context) {
-    final attendanceProvider = context.watch<AttendanceProvider>();
-
+    final provider = context.watch<AttendanceProvider>();
     return Scaffold(
       backgroundColor: const Color(0xFFECECEF),
-
       appBar: AppBar(
         backgroundColor: const Color(0xFF000153),
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const Text(
-          'INTELLEKT',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        title: const Text('INTELLEKT', style: TextStyle(fontWeight: FontWeight.bold)),
       ),
-
-      body: SafeArea(
-        child: _buildBody(attendanceProvider),
-      ),
+      body: SafeArea(child: _buildBody(provider)),
     );
   }
 
-  Widget _buildBody(
-      AttendanceProvider attendanceProvider,
-      ) {
-    if (attendanceProvider.isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+  Widget _buildBody(AttendanceProvider provider) {
+    if (provider.isLoading || _subjectsLoading) {
+      return const Center(child: CircularProgressIndicator());
     }
-
-    if (attendanceProvider.error != null) {
+    if (provider.error != null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(
-            attendanceProvider.error!,
-            textAlign: TextAlign.center,
-          ),
+          child: Text(provider.error!, textAlign: TextAlign.center),
         ),
       );
     }
 
-    final monthAttendance = _filterBySelectedMonth(
-      attendanceProvider.attendance,
-    );
-
-    final presentDates = monthAttendance.where((item) {
-      return item['status']?.toString().toLowerCase() == 'present';
-    }).toList()
-      ..sort(
-            (a, b) => DateTime.parse(
-          b['attendance_date'].toString(),
-        ).compareTo(
-          DateTime.parse(
-            a['attendance_date'].toString(),
-          ),
-        ),
-      );
-
-    final absentDates = monthAttendance.where((item) {
-      return item['status']?.toString().toLowerCase() == 'absent';
-    }).toList()
-      ..sort(
-            (a, b) => DateTime.parse(
-          b['attendance_date'].toString(),
-        ).compareTo(
-          DateTime.parse(
-            a['attendance_date'].toString(),
-          ),
-        ),
-      );
-
-    final filteredPresentDates = _filterBySubject(
-      presentDates,
-      _presentSubjectFilter,
-    );
-
-    final filteredAbsentDates = _filterBySubject(
-      absentDates,
-      _absentSubjectFilter,
-    );
-
-final present = presentDates.length;
-    final absent = absentDates.length;
-
-final sortedAttendance =
-    List<Map<String, dynamic>>.from(monthAttendance)
-      ..sort(
-            (a, b) => DateTime.parse(
-          b['attendance_date'].toString(),
-        ).compareTo(
-          DateTime.parse(
-            a['attendance_date'].toString(),
-          ),
-        ),
-      );
+    final subjectIds = _enrolledSubjectIds.where((id) => id == 1 || id == 2).toList()..sort();
+    final visibleRecords = provider.attendance.where((item) {
+      final id = int.tryParse(item['subject_id']?.toString() ?? '');
+      return id != null && subjectIds.contains(id);
+    }).toList();
+    final present = visibleRecords.where((item) => item['status']?.toString().toLowerCase() == 'present').length;
+    final absent = visibleRecords.where((item) => item['status']?.toString().toLowerCase() == 'absent').length;
+    final sorted = List<Map<String, dynamic>>.from(visibleRecords)
+      ..sort((a, b) => (DateTime.tryParse(b['attendance_date']?.toString() ?? '') ?? DateTime(1970))
+          .compareTo(DateTime.tryParse(a['attendance_date']?.toString() ?? '') ?? DateTime(1970)));
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 24,
-        vertical: 30,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 30),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
             'Attendance',
-            style: TextStyle(
-              color: Color(0xFF000153),
-              fontSize: 30,
-              fontWeight: FontWeight.w800,
-            ),
+            style: TextStyle(color: Color(0xFF000153), fontSize: 30, fontWeight: FontWeight.w800),
           ),
-
-          const SizedBox(height: 35),
-
+          const SizedBox(height: 25),
           Row(
             children: [
-              const Text(
-                'Month',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-
+              const Text('Month', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
               const SizedBox(width: 18),
-
               InkWell(
                 onTap: _selectMonth,
                 borderRadius: BorderRadius.circular(8),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 11,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    border: Border.all(
-                      color: Colors.grey.shade400,
-                    ),
+                    border: Border.all(color: Colors.grey.shade400),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
                     children: [
-                      Text(
-                        DateFormat('MM/yyyy').format(_selectedMonth),
-                      ),
-
+                      Text(DateFormat('MM/yyyy').format(_selectedMonth)),
                       const SizedBox(width: 12),
-
-                      const Icon(
-                        Icons.calendar_month_outlined,
-                        size: 20,
-                      ),
+                      const Icon(Icons.calendar_month_outlined, size: 20),
                     ],
                   ),
                 ),
               ),
             ],
           ),
-
-          const SizedBox(height: 25),
-
+          const SizedBox(height: 22),
           _AttendanceSummaryCard(
             present: present,
             absent: absent,
-lastUpdatedDate: sortedAttendance.isEmpty
+            lastUpdatedDate: sorted.isEmpty
                 ? 'No Data'
-                : _formatDate(
-              sortedAttendance.first['attendance_date'],
+                : DateFormat('dd-MM-yyyy').format(DateTime.parse(sorted.first['attendance_date'].toString())),
+          ),
+          const SizedBox(height: 24),
+          if (subjectIds.isEmpty)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(20),
+                child: Text('No enrolled subjects found.', style: TextStyle(color: Colors.grey)),
+              ),
             ),
-          ),
-
-          const SizedBox(height: 24),
-
-          _AttendanceListCard(
-            title: 'Presents',
-            attendance: filteredPresentDates,
-            selectedFilter: _presentSubjectFilter,
-            onFilterChanged: (value) {
-              setState(() {
-                _presentSubjectFilter = value;
-              });
-            },
-            getSubjectName: _getSubjectName,
-            formatDate: _formatDate,
-          ),
-
-          const SizedBox(height: 24),
-
-          _AttendanceListCard(
-            title: 'Absents',
-            attendance: filteredAbsentDates,
-            selectedFilter: _absentSubjectFilter,
-            onFilterChanged: (value) {
-              setState(() {
-                _absentSubjectFilter = value;
-              });
-            },
-            getSubjectName: _getSubjectName,
-            formatDate: _formatDate,
-          ),
-
-          const SizedBox(height: 30),
+          for (final subjectId in subjectIds) ...[
+            _SubjectAttendanceSection(
+              title: _subjectName(subjectId),
+              attendance: _subjectAttendance(provider.attendance, subjectId),
+              month: _selectedMonth,
+            ),
+            const SizedBox(height: 24),
+          ],
         ],
       ),
+    );
+  }
+}
+
+class _SubjectAttendanceSection extends StatelessWidget {
+  final String title;
+  final List<Map<String, dynamic>> attendance;
+  final DateTime month;
+
+  const _SubjectAttendanceSection({
+    required this.title,
+    required this.attendance,
+    required this.month,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final monthRecords = attendance.where((item) {
+      final date = DateTime.tryParse(item['attendance_date']?.toString() ?? '');
+      return date != null && date.year == month.year && date.month == month.month;
+    }).toList();
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: _cardDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(color: AppColors.primary, fontSize: 23, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 16),
+          _SubjectCalendar(month: month, attendance: monthRecords),
+          const SizedBox(height: 18),
+          const Text('Attendance Details', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.primary)),
+          const SizedBox(height: 10),
+          if (monthRecords.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Text('No attendance recorded for this month.', style: TextStyle(color: Colors.grey)),
+            )
+          else
+            ...monthRecords.reversed.map((item) {
+              final isPresent = item['status']?.toString().trim().toLowerCase() == 'present';
+              final date = DateTime.tryParse(item['attendance_date']?.toString() ?? '');
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 7),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        date == null ? '-' : DateFormat('dd-MM-yyyy').format(date),
+                        style: const TextStyle(fontSize: 15, color: Color(0xFF374151)),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: (isPresent ? Colors.green : Colors.red).withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        isPresent ? 'Present' : 'Absent',
+                        style: TextStyle(
+                          color: isPresent ? Colors.green.shade800 : Colors.red.shade800,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+        ],
+      ),
+    );
+  }
+}
+
+class _SubjectCalendar extends StatelessWidget {
+  final DateTime month;
+  final List<Map<String, dynamic>> attendance;
+
+  const _SubjectCalendar({required this.month, required this.attendance});
+
+  @override
+  Widget build(BuildContext context) {
+    final firstWeekday = DateTime(month.year, month.month, 1).weekday;
+    final daysInMonth = DateUtils.getDaysInMonth(month.year, month.month);
+    final statusByDay = <int, String>{};
+    for (final item in attendance) {
+      final date = DateTime.tryParse(item['attendance_date']?.toString() ?? '');
+      if (date != null) statusByDay[date.day] = item['status']?.toString().trim().toLowerCase() ?? '';
+    }
+    final cellCount = ((firstWeekday - 1 + daysInMonth + 6) ~/ 7) * 7;
+    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+    return Column(
+      children: [
+        Center(
+          child: Text(
+            DateFormat('MMMM yyyy').format(month),
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Color(0xFF1F2937)),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: weekdays.map((day) => Expanded(
+            child: Center(child: Text(day, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.grey))),
+          )).toList(),
+        ),
+        const SizedBox(height: 8),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: cellCount,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 7,
+            mainAxisSpacing: 7,
+            crossAxisSpacing: 5,
+            childAspectRatio: 1.15,
+          ),
+          itemBuilder: (context, index) {
+            final day = index - firstWeekday + 2;
+            if (day < 1 || day > daysInMonth) return const SizedBox.shrink();
+            final status = statusByDay[day];
+            final isPresent = status == 'present';
+            final isAbsent = status == 'absent';
+            final color = isPresent ? Colors.green : isAbsent ? Colors.red : Colors.transparent;
+            return Container(
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: status == null ? 0 : 0.14),
+                border: Border.all(color: color.withValues(alpha: status == null ? 0.12 : 0.65)),
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Text(
+                '$day',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: status == null ? FontWeight.w500 : FontWeight.w800,
+                  color: isPresent ? Colors.green.shade800 : isAbsent ? Colors.red.shade800 : const Color(0xFF374151),
+                ),
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 14),
+        const Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 20,
+          runSpacing: 8,
+          children: [
+            _CalendarLegend(color: Colors.green, label: 'Present'),
+            _CalendarLegend(color: Colors.red, label: 'Absent'),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _CalendarLegend extends StatelessWidget {
+  final Color color;
+  final String label;
+  const _CalendarLegend({required this.color, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        const SizedBox(width: 6),
+        Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
+      ],
     );
   }
 }
@@ -342,18 +373,17 @@ lastUpdatedDate: sortedAttendance.isEmpty
 class _AttendanceSummaryCard extends StatelessWidget {
   final int present;
   final int absent;
-final String lastUpdatedDate;
+  final String lastUpdatedDate;
 
   const _AttendanceSummaryCard({
     required this.present,
     required this.absent,
-required this.lastUpdatedDate,
+    required this.lastUpdatedDate,
   });
 
   @override
   Widget build(BuildContext context) {
     final total = present + absent;
-
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -361,19 +391,8 @@ required this.lastUpdatedDate,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Attendance',
-            style: TextStyle(
-              color: Color(0xFF000153),
-              fontSize: 36,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-
-          const SizedBox(height: 24),
-
-          const SizedBox(height: 25),
-
+          const Text('Overall Attendance', style: TextStyle(color: Color(0xFF000153), fontSize: 22, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 22),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -381,63 +400,32 @@ required this.lastUpdatedDate,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _SummaryText(
-                      label: 'Present',
-                      value: present,
-                      color: Colors.green,
-                    ),
-
+                    _SummaryText(label: 'Present', value: present, color: Colors.green),
                     const SizedBox(height: 16),
-
-                    _SummaryText(
-                      label: 'Absent',
-                      value: absent,
-                      color: Colors.red,
-                    ),
+                    _SummaryText(label: 'Absent', value: absent, color: Colors.red),
                   ],
                 ),
               ),
-
               SizedBox(
-                width: 145,
-                height: 145,
+                width: 120,
+                height: 120,
                 child: total == 0
-                    ? const Center(
-                  child: Text('No Data'),
-                )
+                    ? const Center(child: Text('No Data'))
                     : PieChart(
-                  PieChartData(
-                    centerSpaceRadius: 0,
-                    sectionsSpace: 1,
-                    sections: [
-                      PieChartSectionData(
-                        value: present.toDouble(),
-                        color: Colors.green,
-                        showTitle: false,
-                        radius: 65,
+                        PieChartData(
+                          centerSpaceRadius: 0,
+                          sectionsSpace: 1,
+                          sections: [
+                            PieChartSectionData(value: present.toDouble(), color: Colors.green, showTitle: false, radius: 54),
+                            PieChartSectionData(value: absent.toDouble(), color: Colors.red, showTitle: false, radius: 54),
+                          ],
+                        ),
                       ),
-                      PieChartSectionData(
-                        value: absent.toDouble(),
-                        color: Colors.red,
-                        showTitle: false,
-                        radius: 65,
-                      ),
-                    ],
-                  ),
-                ),
               ),
             ],
           ),
-
-          const SizedBox(height: 25),
-
-          Text(
-            'Last Attendance Updated Date: $lastUpdatedDate',
-            style: const TextStyle(
-              color: Color(0xFF6B7280),
-              fontSize: 14,
-            ),
-          ),
+          const SizedBox(height: 18),
+          Text('Last Attendance Updated Date: $lastUpdatedDate', style: const TextStyle(color: Color(0xFF6B7280), fontSize: 13)),
         ],
       ),
     );
@@ -449,160 +437,16 @@ class _SummaryText extends StatelessWidget {
   final int value;
   final Color color;
 
-  const _SummaryText({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
+  const _SummaryText({required this.label, required this.value, required this.color});
 
   @override
   Widget build(BuildContext context) {
     return RichText(
       text: TextSpan(
-        style: const TextStyle(
-          fontSize: 16,
-          color: Color(0xFF4B5563),
-        ),
+        style: const TextStyle(fontSize: 16, color: Color(0xFF4B5563)),
         children: [
-          TextSpan(
-            text: '$label: ',
-            style: TextStyle(
-              color: color,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          TextSpan(
-            text: value.toString(),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AttendanceListCard extends StatelessWidget {
-  final String title;
-  final List<Map<String, dynamic>> attendance;
-  final String selectedFilter;
-
-  final ValueChanged<String> onFilterChanged;
-
-  final String Function(dynamic) getSubjectName;
-  final String Function(dynamic) formatDate;
-
-  const _AttendanceListCard({
-    required this.title,
-    required this.attendance,
-    required this.selectedFilter,
-    required this.onFilterChanged,
-    required this.getSubjectName,
-    required this.formatDate,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: _cardDecoration(),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    color: AppColors.primary,
-                    fontSize: 19,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                ),
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: Colors.grey.shade400,
-                  ),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: selectedFilter,
-                    items: const [
-                      DropdownMenuItem(
-                        value: 'All',
-                        child: Text('All'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'Maths',
-                        child: Text('Maths'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'Physics',
-                        child: Text('Physics'),
-                      ),
-                    ],
-                    onChanged: (value) {
-                      if (value != null) {
-                        onFilterChanged(value);
-                      }
-                    },
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 20),
-
-          Container(
-            width: double.infinity,
-            height: 200,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: Colors.grey.shade300,
-              ),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: attendance.isEmpty
-                ? const Align(
-              alignment: Alignment.topLeft,
-              child: Text(
-                'No Data',
-                style: TextStyle(
-                  color: Colors.grey,
-                ),
-              ),
-            )
-                : ListView.separated(
-              itemCount: attendance.length,
-              separatorBuilder: (_, _) {
-                return const SizedBox(height: 10);
-              },
-              itemBuilder: (context, index) {
-                final item = attendance[index];
-
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(child: Text(formatDate(item['attendance_date'])),),
-                        Text(getSubjectName(item['subject_id'])),
-                      ],
-                    ),
-                    const SizedBox(height: 3),
-                  ],
-                );
-              },
-            ),
-          ),
+          TextSpan(text: '$label: ', style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+          TextSpan(text: value.toString()),
         ],
       ),
     );
@@ -613,15 +457,9 @@ BoxDecoration _cardDecoration() {
   return BoxDecoration(
     color: Colors.white,
     borderRadius: BorderRadius.circular(16),
-    border: Border.all(
-      color: const Color(0xFFE5E7EB),
-    ),
+    border: Border.all(color: const Color(0xFFE5E7EB)),
     boxShadow: [
-      BoxShadow(
-        color: Colors.black.withValues(alpha: 0.08),
-        blurRadius: 8,
-        offset: const Offset(0, 4),
-      ),
+      BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 8, offset: const Offset(0, 4)),
     ],
   );
 }

@@ -149,9 +149,13 @@ class _StudentDashboardState extends State<StudentDashboard> {
             value: marksProvider.isLoading
                 ? 'Loading...'
                 : marksProvider.error != null
-                ? 'Unavailable'
-                : marksProvider.dashboardValue,
-            subtitle: 'Maths & Physics Avg',
+                    ? 'Unavailable'
+                    : marksProvider.dashboardValueForSubjects(
+                        (student['subject_ids'] as List?) ?? const [],
+                      ),
+            subtitle: marksProvider.dashboardSubtitleForSubjects(
+              (student['subject_ids'] as List?) ?? const [],
+            ),
             onTap: _openMarks,
           ),
           const SizedBox(height: 22),

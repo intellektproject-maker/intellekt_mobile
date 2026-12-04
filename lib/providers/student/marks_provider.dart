@@ -108,6 +108,38 @@ class MarksProvider extends ChangeNotifier {
     return percentageTotal / subjectMarks.length;
   }
 
+  double? overallPercentageForSubjects(List<dynamic> subjectIds) {
+    final enrolledIds = subjectIds
+        .map((id) => int.tryParse(id.toString()))
+        .whereType<int>()
+        .where((id) => id == 1 || id == 2)
+        .toSet();
+
+    if (enrolledIds.isEmpty) return null;
+
+    double totalObtained = 0;
+    double totalPossible = 0;
+
+    for (final mark in _marks) {
+      final subjectId = int.tryParse(mark['subject_id']?.toString() ?? '');
+      if (subjectId == null || !enrolledIds.contains(subjectId)) continue;
+
+      final obtainedText = mark['marks_obtained']?.toString().trim() ?? '';
+      final total = double.tryParse(mark['total_marks']?.toString() ?? '');
+      final obtained = obtainedText.toUpperCase() == 'A'
+          ? 0.0
+          : double.tryParse(obtainedText);
+
+      if (obtained == null || total == null || total <= 0) continue;
+
+      totalObtained += obtained;
+      totalPossible += total;
+    }
+
+    if (totalPossible <= 0) return 0;
+    return (totalObtained / totalPossible) * 100;
+  }
+
   String dashboardValueForSubjects(List<dynamic> subjectIds) {
     final ids = subjectIds
         .map((id) => int.tryParse(id.toString()))

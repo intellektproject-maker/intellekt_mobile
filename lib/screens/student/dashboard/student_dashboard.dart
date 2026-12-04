@@ -107,11 +107,34 @@ class _StudentDashboardState extends State<StudentDashboard> {
     }
 
     final rawSubjectIds = student['subject_ids'];
-    final enrolledSubjectIds = rawSubjectIds is List
-        ? rawSubjectIds
-        : rawSubjectIds == null
-            ? <dynamic>[]
-            : <dynamic>[rawSubjectIds];
+    final List<dynamic> enrolledSubjectIds;
+
+    if (rawSubjectIds is List) {
+      enrolledSubjectIds = rawSubjectIds;
+    } else if (rawSubjectIds is num) {
+      enrolledSubjectIds = [rawSubjectIds];
+    } else if (rawSubjectIds is String && rawSubjectIds.trim().isNotEmpty) {
+      enrolledSubjectIds = rawSubjectIds
+          .replaceAll('[', '')
+          .replaceAll(']', '')
+          .split(',')
+          .map((value) => int.tryParse(value.trim()))
+          .whereType<int>()
+          .toList();
+    } else {
+      enrolledSubjectIds = [];
+    }
+
+    // If the profile response omits subject_ids, use subject IDs present in
+    // the student's marks as a safe fallback for the Regular Student card.
+    final visibleSubjectIds = enrolledSubjectIds.isNotEmpty
+        ? enrolledSubjectIds
+        : marksProvider.marks
+            .map((mark) => int.tryParse(mark['subject_id']?.toString() ?? ''))
+            .whereType<int>()
+            .where((id) => id == 1 || id == 2)
+            .toSet()
+            .toList();
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 30),
@@ -150,7 +173,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
           const SizedBox(height: 35),
           _StudentProfileCard(student: student),
           const SizedBox(height: 28),
-          if (enrolledSubjectIds
+          if (visibleSubjectIds
               .any((id) => id.toString() == '1' || id.toString() == '2')) ...[
             _DashboardCard(
               icon: Icons.menu_book_outlined,
@@ -159,7 +182,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
                   ? 'Loading...'
                   : marksProvider.error != null
                       ? 'Unavailable'
-                      : (marksProvider.overallPercentageForSubjects(enrolledSubjectIds) ?? 0).toStringAsFixed(1) + '%',
+                      : (marksProvider.overallPercentageForSubjects(visibleSubjectIds) ?? 0).toStringAsFixed(1) + '%',
               subtitle: 'Overall Percentage',
               onTap: _openMarks,
             ),

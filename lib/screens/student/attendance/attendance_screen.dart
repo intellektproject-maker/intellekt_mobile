@@ -101,28 +101,62 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     return records;
   }
 
-  void _changeMonth(int offset) {
-    final nextMonth = DateTime(_selectedMonth.year, _selectedMonth.month + offset);
-    final earliestMonth = DateTime(2020, 1);
-    final currentMonth = DateTime.now();
-    if (nextMonth.isBefore(earliestMonth) ||
-        nextMonth.isAfter(DateTime(currentMonth.year, currentMonth.month))) {
-      return;
-    }
-    setState(() => _selectedMonth = nextMonth);
+  List<int> get _availableYears {
+    final currentYear = DateTime.now().year;
+    return List<int>.generate(currentYear - 2020 + 1, (index) => 2020 + index);
   }
 
-  Future<void> _selectMonth() async {
-    final selected = await showDatePicker(
-      context: context,
-      initialDate: _selectedMonth,
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
-      helpText: 'Select Month',
+  void _selectYear(int? year) {
+    if (year == null) return;
+    final now = DateTime.now();
+    final month = year == now.year && _selectedMonth.month > now.month
+        ? now.month
+        : _selectedMonth.month;
+    setState(() => _selectedMonth = DateTime(year, month));
+  }
+
+  void _selectMonthNumber(int? month) {
+    if (month == null) return;
+    final now = DateTime.now();
+    if (_selectedMonth.year == now.year && month > now.month) return;
+    setState(() => _selectedMonth = DateTime(_selectedMonth.year, month));
+  }
+
+  Widget _attendanceFilter<T>({
+    required String label,
+    required T value,
+    required List<DropdownMenuItem<T>> items,
+    required ValueChanged<T?> onChanged,
+  }) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 5),
+          Container(
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(color: Colors.grey.shade400),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<T>(
+                value: value,
+                isExpanded: true,
+                isDense: true,
+                iconSize: 18,
+                style: const TextStyle(fontSize: 13, color: Color(0xFF1F2937)),
+                items: items,
+                onChanged: onChanged,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
-    if (selected != null) {
-      setState(() => _selectedMonth = DateTime(selected.year, selected.month));
-    }
   }
 
   @override
@@ -175,45 +209,47 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
           ),
           const SizedBox(height: 25),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              const Text('Month', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-              const SizedBox(width: 10),
-              IconButton(
-                tooltip: 'Previous month',
-                onPressed: _selectedMonth.isAfter(DateTime(2020, 1))
-                    ? () => _changeMonth(-1)
-                    : null,
-                icon: const Icon(Icons.chevron_left),
-                visualDensity: VisualDensity.compact,
+              _attendanceFilter<int>(
+                label: 'Year',
+                value: _selectedMonth.year,
+                items: _availableYears.map((year) => DropdownMenuItem<int>(
+                  value: year,
+                  child: Text('$year', overflow: TextOverflow.ellipsis),
+                )).toList(),
+                onChanged: _selectYear,
               ),
-              InkWell(
-                onTap: _selectMonth,
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    border: Border.all(color: Colors.grey.shade400),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    children: [
-                      Text(DateFormat('MM/yyyy').format(_selectedMonth)),
-                      const SizedBox(width: 10),
-                      const Icon(Icons.calendar_month_outlined, size: 20),
-                    ],
-                  ),
+              const SizedBox(width: 8),
+              _attendanceFilter<int>(
+                label: 'Month',
+                value: _selectedMonth.month,
+                items: List.generate(12, (index) => index + 1)
+                    .where((month) => _selectedMonth.year != DateTime.now().year ||
+                        month <= DateTime.now().month)
+                    .map((month) => DropdownMenuItem<int>(
+                      value: month,
+                      child: Text(DateFormat('MMM').format(DateTime(2000, month)),
+                          overflow: TextOverflow.ellipsis),
+                    )).toList(),
+                onChanged: _selectMonthNumber,
+              ),
+              if (subjectIds.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                _attendanceFilter<int>(
+                  label: 'Subject',
+                  value: subjectIds.contains(_selectedSubjectId)
+                      ? _selectedSubjectId!
+                      : subjectIds.first,
+                  items: subjectIds.map((id) => DropdownMenuItem<int>(
+                    value: id,
+                    child: Text(_subjectName(id), overflow: TextOverflow.ellipsis),
+                  )).toList(),
+                  onChanged: (id) {
+                    if (id != null) setState(() => _selectedSubjectId = id);
+                  },
                 ),
-              ),
-              IconButton(
-                tooltip: 'Next month',
-                onPressed: _selectedMonth.year == DateTime.now().year &&
-                        _selectedMonth.month == DateTime.now().month
-                    ? null
-                    : () => _changeMonth(1),
-                icon: const Icon(Icons.chevron_right),
-                visualDensity: VisualDensity.compact,
-              ),
+              ],
             ],
           ),
           const SizedBox(height: 22),
@@ -233,41 +269,6 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
               ),
             )
           else ...[
-            if (subjectIds.length > 1) ...[
-              const Text(
-                'Subject',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(color: Colors.grey.shade400),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<int>(
-                    value: subjectIds.contains(_selectedSubjectId)
-                        ? _selectedSubjectId
-                        : subjectIds.first,
-                    isExpanded: true,
-                    hint: const Text('Select Subject'),
-                    items: subjectIds.map((id) {
-                      return DropdownMenuItem<int>(
-                        value: id,
-                        child: Text(_subjectName(id)),
-                      );
-                    }).toList(),
-                    onChanged: (id) {
-                      if (id != null) setState(() => _selectedSubjectId = id);
-                    },
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-            ],
             _SubjectAttendanceSection(
               title: _subjectName(
                 subjectIds.contains(_selectedSubjectId)

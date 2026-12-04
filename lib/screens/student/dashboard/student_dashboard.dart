@@ -106,6 +106,13 @@ class _StudentDashboardState extends State<StudentDashboard> {
       return const Center(child: Text('Student data not found'));
     }
 
+    final rawSubjectIds = student['subject_ids'];
+    final enrolledSubjectIds = rawSubjectIds is List
+        ? rawSubjectIds
+        : rawSubjectIds == null
+            ? <dynamic>[]
+            : <dynamic>[rawSubjectIds];
+
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 30),
       child: Column(
@@ -143,7 +150,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
           const SizedBox(height: 35),
           _StudentProfileCard(student: student),
           const SizedBox(height: 28),
-          if (((student['subject_ids'] as List?) ?? const [])
+          if (enrolledSubjectIds
               .any((id) => id.toString() == '1' || id.toString() == '2')) ...[
             _DashboardCard(
               icon: Icons.menu_book_outlined,

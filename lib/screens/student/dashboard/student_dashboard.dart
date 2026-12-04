@@ -159,9 +159,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
                   ? 'Loading...'
                   : marksProvider.error != null
                       ? 'Unavailable'
-                      : (marksProvider.overallPercentageForSubjects(
-                                (student['subject_ids'] as List?) ?? const [],
-                              ) ?? 0).toStringAsFixed(1) + '%',
+                      : (marksProvider.overallPercentageForSubjects(enrolledSubjectIds) ?? 0).toStringAsFixed(1) + '%',
               subtitle: 'Overall Percentage',
               onTap: _openMarks,
             ),

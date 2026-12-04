@@ -143,22 +143,23 @@ class _StudentDashboardState extends State<StudentDashboard> {
           const SizedBox(height: 35),
           _StudentProfileCard(student: student),
           const SizedBox(height: 28),
-          _DashboardCard(
-            icon: Icons.menu_book_outlined,
-            title: 'Marks',
-            value: marksProvider.isLoading
-                ? 'Loading...'
-                : marksProvider.error != null
-                    ? 'Unavailable'
-                    : marksProvider.dashboardValueForSubjects(
-                        (student['subject_ids'] as List?) ?? const [],
-                      ),
-            subtitle: marksProvider.dashboardSubtitleForSubjects(
-              (student['subject_ids'] as List?) ?? const [],
+          if (((student['subject_ids'] as List?) ?? const [])
+              .any((id) => id.toString() == '1' || id.toString() == '2')) ...[
+            _DashboardCard(
+              icon: Icons.menu_book_outlined,
+              title: 'Marks',
+              value: marksProvider.isLoading
+                  ? 'Loading...'
+                  : marksProvider.error != null
+                      ? 'Unavailable'
+                      : (marksProvider.overallPercentageForSubjects(
+                                (student['subject_ids'] as List?) ?? const [],
+                              ) ?? 0).toStringAsFixed(1) + '%',
+              subtitle: 'Overall Percentage',
+              onTap: _openMarks,
             ),
-            onTap: _openMarks,
-          ),
-          const SizedBox(height: 22),
+            const SizedBox(height: 22),
+          ],
           _DashboardCard(
             icon: Icons.assignment_turned_in_outlined,
             title: 'Attendance',

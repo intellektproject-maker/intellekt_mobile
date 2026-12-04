@@ -60,8 +60,8 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
       if (!mounted) return;
       setState(() {
         _enrolledSubjectIds = ids;
-        if (!ids.contains(_selectedSubjectId)) {
-          _selectedSubjectId = ids.isEmpty ? null : (ids.contains(1) ? 1 : ids.first);
+        if (_selectedSubjectId != null && !ids.contains(_selectedSubjectId)) {
+          _selectedSubjectId = null;
         }
       });
     } catch (_) {
@@ -75,8 +75,8 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
           .toSet();
       setState(() {
         _enrolledSubjectIds = ids;
-        if (!ids.contains(_selectedSubjectId)) {
-          _selectedSubjectId = ids.isEmpty ? null : (ids.contains(1) ? 1 : ids.first);
+        if (_selectedSubjectId != null && !ids.contains(_selectedSubjectId)) {
+          _selectedSubjectId = null;
         }
       });
     } finally {
@@ -190,7 +190,9 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     final subjectIds = _enrolledSubjectIds.where((id) => id == 1 || id == 2).toList()..sort();
     final visibleRecords = provider.attendance.where((item) {
       final id = int.tryParse(item['subject_id']?.toString() ?? '');
-      return id != null && subjectIds.contains(id);
+      return id != null &&
+          subjectIds.contains(id) &&
+          (_selectedSubjectId == null || id == _selectedSubjectId);
     }).toList();
     final present = visibleRecords.where((item) => item['status']?.toString().toLowerCase() == 'present').length;
     final absent = visibleRecords.where((item) => item['status']?.toString().toLowerCase() == 'absent').length;
@@ -238,15 +240,19 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                 const SizedBox(width: 8),
                 _attendanceFilter<int>(
                   label: 'Subject',
-                  value: subjectIds.contains(_selectedSubjectId)
-                      ? _selectedSubjectId!
-                      : subjectIds.first,
-                  items: subjectIds.map((id) => DropdownMenuItem<int>(
-                    value: id,
-                    child: Text(_subjectName(id), overflow: TextOverflow.ellipsis),
-                  )).toList(),
+                  value: _selectedSubjectId ?? 0,
+                  items: [
+                    const DropdownMenuItem<int>(
+                      value: 0,
+                      child: Text('All Subjects', overflow: TextOverflow.ellipsis),
+                    ),
+                    ...subjectIds.map((id) => DropdownMenuItem<int>(
+                      value: id,
+                      child: Text(_subjectName(id), overflow: TextOverflow.ellipsis),
+                    )),
+                  ],
                   onChanged: (id) {
-                    if (id != null) setState(() => _selectedSubjectId = id);
+                    setState(() => _selectedSubjectId = id == null || id == 0 ? null : id);
                   },
                 ),
               ],
@@ -269,21 +275,16 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
               ),
             )
           else ...[
-            _SubjectAttendanceSection(
-              title: _subjectName(
-                subjectIds.contains(_selectedSubjectId)
-                    ? _selectedSubjectId!
-                    : subjectIds.first,
+            for (final subjectId in (_selectedSubjectId == null
+                ? subjectIds
+                : subjectIds.where((id) => id == _selectedSubjectId))) ...[
+              _SubjectAttendanceSection(
+                title: _subjectName(subjectId),
+                attendance: _subjectAttendance(provider.attendance, subjectId),
+                month: _selectedMonth,
               ),
-              attendance: _subjectAttendance(
-                provider.attendance,
-                subjectIds.contains(_selectedSubjectId)
-                    ? _selectedSubjectId!
-                    : subjectIds.first,
-              ),
-              month: _selectedMonth,
-            ),
-            const SizedBox(height: 24),
+              const SizedBox(height: 24),
+            ],
           ],
         ],
       ),

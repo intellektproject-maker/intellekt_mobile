@@ -19,6 +19,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
   String _rollNo = '';
   DateTime _selectedMonth = DateTime(DateTime.now().year, DateTime.now().month);
   Set<int> _enrolledSubjectIds = <int>{};
+  int? _selectedSubjectId;
   bool _subjectsLoading = true;
 
   @override
@@ -57,17 +58,26 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
             .toSet();
       }
       if (!mounted) return;
-      setState(() => _enrolledSubjectIds = ids);
+      setState(() {
+        _enrolledSubjectIds = ids;
+        if (!ids.contains(_selectedSubjectId)) {
+          _selectedSubjectId = ids.isEmpty ? null : (ids.contains(1) ? 1 : ids.first);
+        }
+      });
     } catch (_) {
       if (!mounted) return;
       // Compatibility fallback for older API deployments.
       final attendance = context.read<AttendanceProvider>().attendance;
+      final ids = attendance
+          .map((item) => int.tryParse(item['subject_id']?.toString() ?? ''))
+          .whereType<int>()
+          .where((id) => id == 1 || id == 2)
+          .toSet();
       setState(() {
-        _enrolledSubjectIds = attendance
-            .map((item) => int.tryParse(item['subject_id']?.toString() ?? ''))
-            .whereType<int>()
-            .where((id) => id == 1 || id == 2)
-            .toSet();
+        _enrolledSubjectIds = ids;
+        if (!ids.contains(_selectedSubjectId)) {
+          _selectedSubjectId = ids.isEmpty ? null : (ids.contains(1) ? 1 : ids.first);
+        }
       });
     } finally {
       if (mounted) setState(() => _subjectsLoading = false);
@@ -221,11 +231,55 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                 padding: EdgeInsets.all(20),
                 child: Text('No enrolled subjects found.', style: TextStyle(color: Colors.grey)),
               ),
-            ),
-          for (final subjectId in subjectIds) ...[
+            )
+          else ...[
+            if (subjectIds.length > 1) ...[
+              const Text(
+                'Subject',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 8),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: Colors.grey.shade400),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<int>(
+                    value: subjectIds.contains(_selectedSubjectId)
+                        ? _selectedSubjectId
+                        : subjectIds.first,
+                    isExpanded: true,
+                    hint: const Text('Select Subject'),
+                    items: subjectIds.map((id) {
+                      return DropdownMenuItem<int>(
+                        value: id,
+                        child: Text(_subjectName(id)),
+                      );
+                    }).toList(),
+                    onChanged: (id) {
+                      if (id != null) setState(() => _selectedSubjectId = id);
+                    },
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+            ],
             _SubjectAttendanceSection(
-              title: _subjectName(subjectId),
-              attendance: _subjectAttendance(provider.attendance, subjectId),
+              title: _subjectName(
+                subjectIds.contains(_selectedSubjectId)
+                    ? _selectedSubjectId!
+                    : subjectIds.first,
+              ),
+              attendance: _subjectAttendance(
+                provider.attendance,
+                subjectIds.contains(_selectedSubjectId)
+                    ? _selectedSubjectId!
+                    : subjectIds.first,
+              ),
               month: _selectedMonth,
             ),
             const SizedBox(height: 24),

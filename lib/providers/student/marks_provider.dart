@@ -144,26 +144,29 @@ class MarksProvider extends ChangeNotifier {
     final ids = subjectIds
         .map((id) => int.tryParse(id.toString()))
         .whereType<int>()
+        .where((id) => id == 1 || id == 2)
         .toSet();
 
-    if (ids.length == 1 && ids.contains(1)) {
-      return '${mathsAverage.toStringAsFixed(1)}%';
+    final values = <String>[];
+    if (ids.contains(1)) {
+      values.add('Mathematics: ${mathsAverage.toStringAsFixed(1)}%');
     }
-    if (ids.length == 1 && ids.contains(2)) {
-      return '${physicsAverage.toStringAsFixed(1)}%';
+    if (ids.contains(2)) {
+      values.add('Physics: ${physicsAverage.toStringAsFixed(1)}%');
     }
-    return dashboardValue;
+    return values.join('  |  ');
   }
 
   String dashboardSubtitleForSubjects(List<dynamic> subjectIds) {
     final ids = subjectIds
         .map((id) => int.tryParse(id.toString()))
         .whereType<int>()
+        .where((id) => id == 1 || id == 2)
         .toSet();
 
     if (ids.length == 1 && ids.contains(1)) return 'Mathematics Average';
     if (ids.length == 1 && ids.contains(2)) return 'Physics Average';
-    return 'Maths & Physics Avg';
+    return 'Subject-wise Average';
   }
 
   String get dashboardValue {

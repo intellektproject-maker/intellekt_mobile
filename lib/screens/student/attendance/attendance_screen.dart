@@ -91,6 +91,17 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     return records;
   }
 
+  void _changeMonth(int offset) {
+    final nextMonth = DateTime(_selectedMonth.year, _selectedMonth.month + offset);
+    final earliestMonth = DateTime(2020, 1);
+    final currentMonth = DateTime.now();
+    if (nextMonth.isBefore(earliestMonth) ||
+        nextMonth.isAfter(DateTime(currentMonth.year, currentMonth.month))) {
+      return;
+    }
+    setState(() => _selectedMonth = nextMonth);
+  }
+
   Future<void> _selectMonth() async {
     final selected = await showDatePicker(
       context: context,
@@ -156,7 +167,15 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
           Row(
             children: [
               const Text('Month', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-              const SizedBox(width: 18),
+              const SizedBox(width: 10),
+              IconButton(
+                tooltip: 'Previous month',
+                onPressed: _selectedMonth.isAfter(DateTime(2020, 1))
+                    ? () => _changeMonth(-1)
+                    : null,
+                icon: const Icon(Icons.chevron_left),
+                visualDensity: VisualDensity.compact,
+              ),
               InkWell(
                 onTap: _selectMonth,
                 borderRadius: BorderRadius.circular(8),
@@ -170,11 +189,20 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                   child: Row(
                     children: [
                       Text(DateFormat('MM/yyyy').format(_selectedMonth)),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       const Icon(Icons.calendar_month_outlined, size: 20),
                     ],
                   ),
                 ),
+              ),
+              IconButton(
+                tooltip: 'Next month',
+                onPressed: _selectedMonth.year == DateTime.now().year &&
+                        _selectedMonth.month == DateTime.now().month
+                    ? null
+                    : () => _changeMonth(1),
+                icon: const Icon(Icons.chevron_right),
+                visualDensity: VisualDensity.compact,
               ),
             ],
           ),

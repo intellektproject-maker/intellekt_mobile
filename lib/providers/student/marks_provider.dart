@@ -108,6 +108,32 @@ class MarksProvider extends ChangeNotifier {
     return percentageTotal / subjectMarks.length;
   }
 
+  String dashboardValueForSubjects(List<dynamic> subjectIds) {
+    final ids = subjectIds
+        .map((id) => int.tryParse(id.toString()))
+        .whereType<int>()
+        .toSet();
+
+    if (ids.length == 1 && ids.contains(1)) {
+      return '${mathsAverage.toStringAsFixed(1)}%';
+    }
+    if (ids.length == 1 && ids.contains(2)) {
+      return '${physicsAverage.toStringAsFixed(1)}%';
+    }
+    return dashboardValue;
+  }
+
+  String dashboardSubtitleForSubjects(List<dynamic> subjectIds) {
+    final ids = subjectIds
+        .map((id) => int.tryParse(id.toString()))
+        .whereType<int>()
+        .toSet();
+
+    if (ids.length == 1 && ids.contains(1)) return 'Mathematics Average';
+    if (ids.length == 1 && ids.contains(2)) return 'Physics Average';
+    return 'Maths & Physics Avg';
+  }
+
   String get dashboardValue {
     return 'M: ${mathsAverage.toStringAsFixed(1)}% | '
         'P: ${physicsAverage.toStringAsFixed(1)}%';

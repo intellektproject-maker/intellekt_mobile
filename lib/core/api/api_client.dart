@@ -45,6 +45,23 @@ class ApiClient {
     defaultValue: 'https://test-api-not-configured.invalid',
   );
 
+  // Admission and enquiry workflows are implemented by the dashboard backend.
+  // Keep the rest of the mobile app on its existing mobile backend.
+  static const String admissionApiBaseUrl = String.fromEnvironment(
+    'ADMISSION_API_BASE_URL',
+    defaultValue: 'https://intellektdashboard-production-65aed1fa.up.railway.app',
+  );
+
+  static bool _usesAdmissionApi(String path) {
+    final normalized = path.startsWith('/') ? path : '/$path';
+    return normalized == '/enquiries' ||
+        normalized.startsWith('/enquiries/') ||
+        normalized == '/student-count' ||
+        normalized == '/subjects' ||
+        normalized == '/test-batch/series' ||
+        normalized.startsWith('/test-batch/students');
+  }
+
   // ==========================================================
   // Base Options
   // ==========================================================
@@ -74,6 +91,13 @@ class ApiClient {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
+          // Send only admission-related APIs to the dashboard backend. Student,
+          // marks, attendance, notifications and other mobile APIs stay on
+          // API_BASE_URL.
+          if (_usesAdmissionApi(options.path)) {
+            options.baseUrl = admissionApiBaseUrl;
+          }
+
           /*
           Future Upgrade:
 

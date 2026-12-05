@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
 
@@ -283,9 +284,26 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
       setState(() => _error = 'Select a test series and at least one subject.');
       return;
     }
-    if (!_testBatch && _selectedSubjectIds.isEmpty) {
-      setState(() => _error = 'Select at least one subject.');
-      return;
+    if (!_testBatch) {
+      // Rebuild subject IDs from the visible selection at submit time. This
+      // prevents an older saved draft (including an empty ID list) from
+      // overriding the current Mathematics / Physics / Both selection.
+      final choice = (_subjectChoice ?? '').trim().toLowerCase();
+      final wantsMath = choice == 'mathematics' || choice == 'maths' || choice == 'both';
+      final wantsPhysics = choice == 'physics' || choice == 'both';
+      final resolvedSubjectIds = _subjects.where((subject) {
+        final subjectName = (subject['subject_name'] ?? '').toString().trim().toLowerCase();
+        final isMath = subjectName.contains('math');
+        final isPhysics = subjectName.contains('phys');
+        return (wantsMath && isMath) || (wantsPhysics && isPhysics);
+      }).map((subject) => int.tryParse(subject['subject_id'].toString()))
+          .whereType<int>().toSet().toList();
+
+      if (resolvedSubjectIds.isEmpty) {
+        setState(() => _error = 'No matching subject IDs were returned by the server. Refresh the form and select the subjects again.');
+        return;
+      }
+      _selectedSubjectIds = resolvedSubjectIds;
     }
     if (!_testBatch && _testWritingDay == null) {
       setState(() => _error = 'Select a test writing day.');
@@ -352,6 +370,16 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Student enrolled successfully.')));
       Navigator.of(context).pop(true);
+    } on DioException catch (e) {
+      final responseData = e.response?.data;
+      final serverMessage = responseData is Map
+          ? (responseData['error'] ?? responseData['message'] ?? responseData['details'])?.toString()
+          : null;
+      if (mounted) {
+        setState(() => _error = serverMessage?.isNotEmpty == true
+            ? serverMessage!
+            : 'Enrolment failed (HTTP ${e.response?.statusCode ?? 'network error'}). Please try again.');
+      }
     } catch (e) {
       if (mounted) setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
     } finally {

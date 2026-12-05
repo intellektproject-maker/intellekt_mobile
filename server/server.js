@@ -52,26 +52,53 @@ app.get('/student-count', async (req, res) => {
   }
 
   try {
-    const result = normalizedBatch === 'test batch'
-      ? await pool.query(
-          `SELECT
-             COUNT(*)::int AS count,
-             COUNT(*) FILTER (
-               WHERE LOWER(TRIM(COALESCE(subjects, ''))) IN ('mathematics', 'maths', 'both')
-             )::int AS mathematics_count,
-             COUNT(*) FILTER (
-               WHERE LOWER(TRIM(COALESCE(subjects, ''))) IN ('physics', 'both')
-             )::int AS physics_count,
-             COUNT(*) FILTER (
-               WHERE LOWER(TRIM(COALESCE(subjects, ''))) = 'both'
-             )::int AS both_count
-           FROM test_batch_students
-           WHERE UPPER(TRIM(class)) = UPPER(TRIM($1))
-             AND UPPER(REGEXP_REPLACE(TRIM(board), '[[:space:]]+', '', 'g')) =
-                 UPPER(REGEXP_REPLACE(TRIM($2), '[[:space:]]+', '', 'g'))`,
-          [className, board]
-        )
-      : await pool.query(
+    let result;
+
+    if (normalizedBatch === 'test batch') {
+      // Older mobile test databases may not yet have the subjects column.
+      // Detect it first so admission continuation still works on either schema.
+      const subjectColumn = await pool.query(
+        `SELECT EXISTS (
+           SELECT 1
+           FROM information_schema.columns
+           WHERE table_schema = current_schema()
+             AND table_name = 'test_batch_students'
+             AND column_name = 'subjects'
+         ) AS has_subjects`
+      );
+
+      result = subjectColumn.rows[0]?.has_subjects
+        ? await pool.query(
+            `SELECT
+               COUNT(*)::int AS count,
+               COUNT(*) FILTER (
+                 WHERE LOWER(TRIM(COALESCE(subjects, ''))) IN ('mathematics', 'maths', 'both')
+               )::int AS mathematics_count,
+               COUNT(*) FILTER (
+                 WHERE LOWER(TRIM(COALESCE(subjects, ''))) IN ('physics', 'both')
+               )::int AS physics_count,
+               COUNT(*) FILTER (
+                 WHERE LOWER(TRIM(COALESCE(subjects, ''))) = 'both'
+               )::int AS both_count
+             FROM test_batch_students
+             WHERE UPPER(TRIM(class)) = UPPER(TRIM($1))
+               AND UPPER(REGEXP_REPLACE(TRIM(board), '[[:space:]]+', '', 'g')) =
+                   UPPER(REGEXP_REPLACE(TRIM($2), '[[:space:]]+', '', 'g'))`,
+            [className, board]
+          )
+        : await pool.query(
+            `SELECT COUNT(*)::int AS count,
+                    0::int AS mathematics_count,
+                    0::int AS physics_count,
+                    0::int AS both_count
+             FROM test_batch_students
+             WHERE UPPER(TRIM(class)) = UPPER(TRIM($1))
+               AND UPPER(REGEXP_REPLACE(TRIM(board), '[[:space:]]+', '', 'g')) =
+                   UPPER(REGEXP_REPLACE(TRIM($2), '[[:space:]]+', '', 'g'))`,
+            [className, board]
+          );
+    } else {
+      result = await pool.query(
           `WITH matched_students AS (
              SELECT s.roll_no
              FROM students s
@@ -99,6 +126,7 @@ app.get('/student-count', async (req, res) => {
            FROM subject_flags`,
           [className, board]
         );
+    }
 
     const counts = result.rows[0] || {};
     return res.json({

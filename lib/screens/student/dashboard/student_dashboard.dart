@@ -159,7 +159,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
               ),
               Expanded(
                 child: Text(
-                  'Welcome, ${student['name'] ?? 'Student'}',
+                  'WELCOME, ${(student['name'] ?? 'STUDENT').toString().toUpperCase()}',
                   style: const TextStyle(
                     color: AppColors.primary,
                     fontSize: 32,
@@ -236,14 +236,6 @@ class _StudentProfileCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Welcome, ${student['name'] ?? 'Student'}',
-            style: const TextStyle(
-              fontSize: 21,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF1F2937),
-            ),
-          ),
           const SizedBox(height: 24),
           _StudentDetail(
             label: 'Roll No',

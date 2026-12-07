@@ -268,11 +268,7 @@ class _MarkCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final subject = mark['subject_name']?.toString() ?? 'Subject';
     final code = mark['test_code']?.toString() ?? '-';
-    final hasInternal = mark['internal_marks'] != null;
-    final hasExternal = mark['external_marks'] != null;
-    final changedAt = DateTime.tryParse((mark['updated_at'] ?? mark['entered_at'] ?? mark['created_at'] ?? '').toString())?.toLocal();
-    final changedAtText = changedAt == null ? '-' : changedAt.toString().split('.').first;
-    const detailStyle = TextStyle(color: Color(0xFF6B7280), fontSize: 12);
+
 
     return Card(
       elevation: 2,
@@ -308,17 +304,7 @@ class _MarkCard extends StatelessWidget {
           ],
           const SizedBox(height: 12),
           Text('${_display(mark['marks_obtained'])} / ${_display(mark['total_marks'])}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-          if (hasInternal || hasExternal) ...[
-            const SizedBox(height: 10),
-            if (hasInternal) _DetailRow('Internal', _display(mark['internal_marks'])),
-            if (hasExternal) _DetailRow('External', _display(mark['external_marks'])),
-          ],
-          const SizedBox(height: 8),
-          Text('Date/Time: $changedAtText', style: detailStyle),
-          if (mark['comments']?.toString().trim().isNotEmpty == true) ...[
-            const SizedBox(height: 8),
-            Text(mark['comments'].toString(), style: const TextStyle(color: Color(0xFF6B7280))),
-          ],
+
         ]),
       ),
     );

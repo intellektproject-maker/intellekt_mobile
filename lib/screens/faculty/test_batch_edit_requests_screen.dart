@@ -97,7 +97,7 @@ class _TestBatchEditRequestsScreenState
   Future<void> _submit() async {
     if (!_isAdmin) return;
     if (!_formKey.currentState!.validate()) return;
-    setState(() { _saving = true; _error = null; });
+    setState(() { _saving = true; _actionMessage = null; });
     try {
       await _api.post('/test-batch/record-edit-requests', data: {
         'facultyId': _id,
@@ -112,13 +112,9 @@ class _TestBatchEditRequestsScreenState
       });
       _roll.clear(); _testCode.clear(); _subject.clear(); _date.clear();
       await _load();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Edit request sent to Admin.')),
-        );
-      }
+      if (mounted) setState(() { _actionMessage = 'Edit request sent to Admin.'; _actionIsError = false; });
     } catch (error) {
-      if (mounted) setState(() => _error = _errorText(error));
+      if (mounted) setState(() { _actionMessage = _errorText(error); _actionIsError = true; });
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -139,6 +135,7 @@ class _TestBatchEditRequestsScreenState
       );
       _note.clear();
       await _load();
+      if (mounted) setState(() { _actionMessage = 'Edit request reviewed successfully.'; _actionIsError = false; });
     } catch (error) {
       if (mounted) setState(() => _error = _errorText(error));
     } finally {
@@ -178,11 +175,7 @@ class _TestBatchEditRequestsScreenState
         'newValue': value.trim(),
       });
       await _load();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Approved edit saved successfully.')),
-        );
-      }
+      if (mounted) setState(() { _actionMessage = 'Approved edit saved successfully.'; _actionIsError = false; });
     } catch (error) {
       if (mounted) setState(() => _error = _errorText(error));
     } finally {
@@ -226,6 +219,13 @@ class _TestBatchEditRequestsScreenState
             if (!_loading && _requests.isEmpty)
               const Card(child: ListTile(title: Text('No edit requests found.'))),
             ..._requests.map(_requestCard),
+            if (_actionMessage != null) Card(
+              color: _actionIsError ? Colors.red.shade50 : Colors.green.shade50,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Text(_actionMessage!, style: TextStyle(color: _actionIsError ? Colors.red.shade800 : Colors.green.shade800)),
+              ),
+            ),
           ],
         ),
       ),

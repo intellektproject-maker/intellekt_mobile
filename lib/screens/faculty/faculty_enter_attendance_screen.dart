@@ -24,6 +24,8 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
   List<Map<String, dynamic>> _editRequests = [];
   final Map<String, String> _editDrafts = {};
   String _busyRoll = '';
+  String? _actionMessage;
+  bool _actionIsError = true;
   String _academicYearFrom = '', _academicYearTo = '';
   List<Map<String, dynamic>> get _visibleStudents => filterStudentsByAcademicYear(_students, fromYear: _academicYearFrom, toYear: _academicYearTo);
 
@@ -36,7 +38,14 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
   String _value(dynamic value) => (value ?? '').toString();
 
   void _show(String message) {
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    if (!mounted) return;
+    final lower = message.toLowerCase();
+    final isError = lower.startsWith('could not') || lower.startsWith('load ') ||
+        lower.startsWith('enter ') || lower.startsWith('select ') ||
+        lower.startsWith('no attendance') || lower.startsWith('there are no') ||
+        lower.startsWith('overall attendance was not') || lower.startsWith('an error') ||
+        lower.startsWith('exception:');
+    setState(() { _actionMessage = message; _actionIsError = isError; });
   }
 
   Map<String, dynamic>? _requestFor(String roll) {
@@ -291,7 +300,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
         'overwrite': overwrite,
       });
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Attendance saved successfully.')));
+      _show('Attendance saved successfully.');
       await _loadStudents();
     } catch (e) {
       final message = e.toString().replaceFirst('Exception: ', '');
@@ -303,7 +312,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
         ));
         if (confirm == true) { await _save(overwrite: true); return; }
       } else if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save attendance: $message')));
+        _show('Could not save attendance: $message');
       }
     } finally { if (mounted) setState(() => _saving = false); }
   }
@@ -523,6 +532,18 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
           ),
         if (_students.any((s) => !_savedAttendance.containsKey((s['roll_no'] ?? '').toString())))
           FilledButton.icon(onPressed: _saving ? null : () => _save(), icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_outlined), label: Text(_saving ? 'Saving...' : 'Save new attendance')),
+        if (_actionMessage != null) Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: _actionIsError ? Colors.red.shade50 : Colors.green.shade50,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: _actionIsError ? Colors.red.shade200 : Colors.green.shade200),
+            ),
+            child: Text(_actionMessage!, style: TextStyle(color: _actionIsError ? Colors.red.shade800 : Colors.green.shade800)),
+          ),
+        ),
       ]),
     );
   }

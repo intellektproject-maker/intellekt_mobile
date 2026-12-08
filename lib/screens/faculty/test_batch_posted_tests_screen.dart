@@ -114,15 +114,10 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
     };
     String? seriesId = (test['test_series_id'] ?? '').toString();
     final dates = <String, DateTime?>{
-      'test_date': DateTime.tryParse(_date(test['test_date'])),
-      'writing_date': DateTime.tryParse(_date(test['writing_date'])),
       'application_open_date': DateTime.tryParse(_date(test['application_open_date'])),
       'application_close_date': DateTime.tryParse(_date(test['application_close_date'])),
       'writing_close_date': DateTime.tryParse(_date(test['writing_close_date'])),
     };
-    String slotStart = (test['slot_start'] ?? '').toString().substring(0, (test['slot_start'] ?? '').toString().length >= 5 ? 5 : (test['slot_start'] ?? '').toString().length);
-    String slotEnd = (test['slot_end'] ?? '').toString().substring(0, (test['slot_end'] ?? '').toString().length >= 5 ? 5 : (test['slot_end'] ?? '').toString().length);
-    String status = (test['status'] ?? 'Scheduled').toString();
     String? validation;
     final saved = await showDialog<bool>(
       context: context,
@@ -174,22 +169,6 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
                       }[key]}: ${_displayDate(dates[key] == null ? null : dates[key]!.toIso8601String())}'),
                     ),
                   )),
-                  TextFormField(
-                    initialValue: slotStart,
-                    decoration: const InputDecoration(labelText: 'Slot Start (HH:MM)'),
-                    onChanged: (v) => slotStart = v,
-                  ),
-                  TextFormField(
-                    initialValue: slotEnd,
-                    decoration: const InputDecoration(labelText: 'Slot End (HH:MM)'),
-                    onChanged: (v) => slotEnd = v,
-                  ),
-                  DropdownButtonFormField<String>(
-                    value: status,
-                    decoration: const InputDecoration(labelText: 'Status'),
-                    items: const ['Scheduled', 'Active', 'Completed', 'Cancelled'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-                    onChanged: (v) => refresh(() => status = v ?? 'Scheduled'),
-                  ),
                   if (validation != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(validation!, style: const TextStyle(color: Colors.red))),
                 ],
               ),
@@ -222,10 +201,11 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
         'test_code': controllers['test_code']!.text.trim().toUpperCase(),
         'test_series_id': int.tryParse(seriesId!),
         'subject_name': controllers['subject_name']!.text.trim(),
-        'test_date': dates['test_date'] == null ? null : _date(dates['test_date']!.toIso8601String()),
-        'writing_date': dates['writing_date'] == null ? null : _date(dates['writing_date']!.toIso8601String()),
-        'slot_start': slotStart.isEmpty ? null : slotStart,
-        'slot_end': slotEnd.isEmpty ? null : slotEnd,
+        // Preserve scheduling fields unchanged; they are not editable here.
+        'test_date': test['test_date'],
+        'writing_date': test['writing_date'],
+        'slot_start': test['slot_start'],
+        'slot_end': test['slot_end'],
         'duration_minutes': int.parse(controllers['duration_minutes']!.text),
         'total_marks': int.parse(controllers['total_marks']!.text),
         'portion': controllers['portion']!.text.trim(),
@@ -233,7 +213,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
         'application_open_date': _date(dates['application_open_date']!.toIso8601String()),
         'application_close_date': _date(dates['application_close_date']!.toIso8601String()),
         'writing_close_date': _date(dates['writing_close_date']!.toIso8601String()),
-        'status': status,
+        'status': test['status'] ?? 'Scheduled',
       };
       try {
         setState(() { _saving = true; _error = null; _message = null; });

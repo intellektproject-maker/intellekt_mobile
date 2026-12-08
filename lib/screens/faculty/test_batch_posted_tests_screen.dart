@@ -179,7 +179,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
             FilledButton(onPressed: () {
               if (seriesId == null || controllers.values.any((c) => c.text.trim().isEmpty) ||
                   int.tryParse(controllers['duration_minutes']!.text) == null ||
-                  int.tryParse(controllers['total_marks']!.text) == null ||
+                  double.tryParse(controllers['total_marks']!.text) == null ||
                   dates['application_open_date'] == null || dates['application_close_date'] == null || dates['writing_close_date'] == null) {
                 refresh(() => validation = 'Complete the required fields and dates.');
                 return;
@@ -207,7 +207,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
         'slot_start': test['slot_start'],
         'slot_end': test['slot_end'],
         'duration_minutes': int.parse(controllers['duration_minutes']!.text),
-        'total_marks': int.parse(controllers['total_marks']!.text),
+        'total_marks': double.parse(controllers['total_marks']!.text),
         'portion': controllers['portion']!.text.trim(),
         'chapter': controllers['chapter']!.text.trim(),
         'application_open_date': _date(dates['application_open_date']!.toIso8601String()),

@@ -663,6 +663,12 @@ class _FacultyProfileState extends State<FacultyProfile> {
           ),
         ),
         _TeachingToolCard(
+          icon: Icons.event_repeat_outlined,
+          title: 'Date Change Requests',
+          subtitle: 'Record parent requests to change test dates',
+          onTap: () => context.push(AppRoutes.facultyDateChangeRequests),
+        ),
+        _TeachingToolCard(
           icon: Icons.analytics_outlined,
           title: 'Student Records',
           subtitle: 'View regular student academic records',

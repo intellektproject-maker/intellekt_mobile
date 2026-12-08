@@ -297,8 +297,7 @@ class _FacultyProfileState extends State<FacultyProfile> {
             return SimpleDialogOption(
               onPressed: () => Navigator.pop(dialogContext, faculty),
               child: Text('${faculty.name} (${faculty.facultyId})'),
-            );
-          }).toList(),
+            );          }).toList(),
         );
       },
     );
@@ -597,8 +596,7 @@ class _FacultyProfileState extends State<FacultyProfile> {
           _batchToggleOption('Regular Batch'),
           _batchToggleOption('Test Batch'),
         ],
-      ),
-    );
+      ),    );
   }
 
   Widget _batchToggleOption(String label) {
@@ -897,8 +895,7 @@ class _TaskPanel extends StatelessWidget {
 
   const _TaskPanel({
     required this.title,
-    required this.facultyList,
-    required this.loading,
+    required this.facultyList,    required this.loading,
     required this.tasks,
     required this.filter,
     required this.onFilter,
@@ -1197,8 +1194,7 @@ class _TaskBox extends StatelessWidget {
           ),
           boxShadow: const [
             BoxShadow(
-              blurRadius: 8,
-              offset: Offset(0, 3),
+              blurRadius: 8,              offset: Offset(0, 3),
               color: Color(0x14000000),
             ),
           ],
@@ -1369,16 +1365,6 @@ class _ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final initials = faculty.name.trim().isEmpty
-        ? '?'
-        : faculty.name
-              .trim()
-              .split(RegExp(r'\s+'))
-              .take(2)
-              .map((part) => part[0])
-              .join()
-              .toUpperCase();
-
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -1393,48 +1379,15 @@ class _ProfileHeader extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 28,
-            backgroundColor: Colors.white24,
-            child: Text(
-              initials,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Welcome, ${faculty.name}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  faculty.facultyId,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+      child: Text(
+        'Welcome, ${faculty.name}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+        ),
       ),
     );
   }

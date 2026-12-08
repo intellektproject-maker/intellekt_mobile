@@ -12,6 +12,7 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
   final _name = TextEditingController();
   final _className = TextEditingController();
   final _board = TextEditingController();
+  final _adminPassword = TextEditingController();
   List<Map<String, dynamic>> _subjects = [];
   List<Map<String, dynamic>> _students = [];
   int? _subjectId;
@@ -22,24 +23,25 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
   @override
   void initState() { super.initState(); _loadSubjects(); }
   @override
-  void dispose() { _name.dispose(); _className.dispose(); _board.dispose(); super.dispose(); }
+  void dispose() { _name.dispose(); _className.dispose(); _board.dispose(); _adminPassword.dispose(); super.dispose(); }
 
   Future<void> _loadSubjects() async {
     try {
-      final rows = await DateChangeRequestService.getSubjects(widget.adminId);
+      final rows = await DateChangeRequestService.getSubjects(widget.adminId, _adminPassword.text);
       if (!mounted) return;
       setState(() { _subjects = rows; _subjectId = rows.isEmpty ? null : int.tryParse(rows.first['subject_id'].toString()); _loading = false; });
     } catch (e) { if (mounted) setState(() { _error = e.toString().replaceFirst('Exception: ', ''); _loading = false; }); }
   }
 
   Future<void> _search() async {
+    if (_adminPassword.text.isEmpty) { setState(() => _error = 'Enter your admin password.'); return; }
     if (_subjectId == null) { setState(() => _error = 'Select a subject.'); return; }
     if (_nameMode && _name.text.trim().isEmpty) { setState(() => _error = 'Enter a student name.'); return; }
     if (!_nameMode && (_className.text.trim().isEmpty || _board.text.trim().isEmpty)) { setState(() => _error = 'Enter class and board.'); return; }
     setState(() { _searching = true; _error = null; _students = []; });
     try {
       final rows = await DateChangeRequestService.searchStudents(
-        adminId: widget.adminId, subjectId: _subjectId!,
+        adminId: widget.adminId, adminPassword: _adminPassword.text, subjectId: _subjectId!,
         name: _nameMode ? _name.text : null,
         studentClass: _nameMode ? null : _className.text,
         board: _nameMode ? null : _board.text,
@@ -54,7 +56,7 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
     if (_busy.contains(roll)) return;
     setState(() => _busy.add(roll));
     try {
-      final result = await DateChangeRequestService.increment(adminId: widget.adminId, rollNo: roll);
+      final result = await DateChangeRequestService.increment(adminId: widget.adminId, adminPassword: _adminPassword.text, rollNo: roll);
       if (!mounted) return;
       setState(() => student['request_count'] = result['request_count']);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Count updated for ${student['name']}')));
@@ -73,6 +75,13 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
         children: [
           const Text('Find Regular Student', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: primary)),
           const SizedBox(height: 14),
+          TextField(
+            controller: _adminPassword,
+            obscureText: true,
+            decoration: const InputDecoration(labelText: 'Admin Password', border: OutlineInputBorder()),
+            onChanged: (_) { if (_subjects.isEmpty) _loadSubjects(); },
+          ),
+          const SizedBox(height: 12),
           SegmentedButton<bool>(
             segments: const [ButtonSegment(value: true, label: Text('Name + Subject')), ButtonSegment(value: false, label: Text('Class + Board'))],
             selected: {_nameMode},

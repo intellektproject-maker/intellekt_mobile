@@ -210,9 +210,9 @@ class _StudentDashboardState extends State<StudentDashboard> {
           const SizedBox(height: 22),
           _DashboardCard(
             icon: Icons.description_outlined,
-            title: 'Request for Changing Date',
+            title: 'Date Change Requests',
             value: 'Open',
-            subtitle: 'Request a change to your test date',
+            subtitle: 'View your recorded date-change requests',
             onTap: _openRequestPdf,
           ),
           const SizedBox(height: 30),
@@ -485,7 +485,7 @@ class _StudentDrawer extends StatelessWidget {
             ),
             _DrawerItem(
               icon: Icons.description_outlined,
-              label: 'Request for Changing Date',
+              label: 'Date Change Requests',
               onTap: () => _go(
                 context,
                 '${AppRoutes.studentRequestPdf}?roll=$rollNo',

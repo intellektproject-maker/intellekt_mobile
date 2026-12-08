@@ -16,20 +16,15 @@ class FacultyEnquiriesRequestsScreen extends StatefulWidget {
 class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequestsScreen> with SingleTickerProviderStateMixin {
   final _api = ApiClient();
   late final TabController _tabs;
-  int _selectedTab = 0;
   List<Map<String, dynamic>> _enquiries = [];
-  List<Map<String, dynamic>> _requests = [];
   bool _loadingEnquiries = true;
-  bool _loadingRequests = true;
   String? _enquiryError;
-  String? _requestError;
   static const int _pageSize = 5;
   int _enquiriesPage = 0;
   int _pendingPage = 0;
-  int _requestsPage = 0;
 
   @override
-  void initState() { super.initState(); _tabs = TabController(length: 3, vsync: this); _loadEnquiries(); _loadRequests(); }
+  void initState() { super.initState(); _tabs = TabController(length: 2, vsync: this); _loadEnquiries(); }
   @override
   void dispose() { _tabs.dispose(); super.dispose(); }
 
@@ -41,16 +36,6 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
       _enquiries = (res.data as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
     } catch (e) { _enquiryError = e.toString().replaceFirst('Exception: ', ''); }
     finally { if (mounted) setState(() => _loadingEnquiries = false); }
-  }
-
-  Future<void> _loadRequests() async {
-    setState(() { _loadingRequests = true; _requestError = null; });
-    try {
-      final res = await _api.get('/answer-sheet-requests');
-      if (res.data is! List) throw Exception('Unexpected requests response.');
-      _requests = (res.data as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-    } catch (e) { _requestError = e.toString().replaceFirst('Exception: ', ''); }
-    finally { if (mounted) setState(() => _loadingRequests = false); }
   }
 
   Future<Map<String, int>> _currentClassBoardStudentCounts(Map<String, dynamic> enquiry) async {
@@ -414,26 +399,7 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not delete enquiry: ${e.toString().replaceFirst('Exception: ', '')}')));
     }
   }
-  Future<void> _completeRequest(Map<String, dynamic> request) async {
-    final id = request['id'];
-    if (id == null) return;
-    final confirmed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: const Text('Mark request completed?'),
-      content: Text('Remove the answer-sheet request for ${request['student_name'] ?? request['roll_no'] ?? 'this student'} from the pending list?'),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')), FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Complete'))],
-    ));
-    if (confirmed != true) return;
-    try {
-      await _api.delete('/answer-sheet-requests/${Uri.encodeComponent(id.toString())}');
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Request marked completed.')));
-      await _loadRequests();
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not complete request: ${e.toString().replaceFirst('Exception: ', '')}')));
-    }
-  }
-
-  Widget _state({required bool loading, required String? error, required Future<void> Function() retry, required String empty, required List<Map<String, dynamic>> items, required bool requests, required int page, required ValueChanged<int> onPageChanged}) {
+  Widget _state({required bool loading, required String? error, required Future<void> Function() retry, required String empty, required List<Map<String, dynamic>> items, required int page, required ValueChanged<int> onPageChanged}) {
     if (loading) return const Center(child: CircularProgressIndicator());
     if (error != null) return Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.cloud_off_outlined, size: 40), const SizedBox(height: 8), Text(error, textAlign: TextAlign.center), const SizedBox(height: 12), OutlinedButton(onPressed: retry, child: const Text('Retry'))])));
     if (items.isEmpty) return Center(child: Text(empty));
@@ -451,14 +417,6 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
               separatorBuilder: (_, __) => const SizedBox(height: 8),
               itemBuilder: (context, i) {
                 final item = pageItems[i];
-        if (requests) {
-          return Card(color: AppColors.surface, elevation: 0, child: ListTile(
-            title: Text((item['student_name'] ?? item['roll_no'] ?? 'Student').toString(), style: const TextStyle(fontWeight: FontWeight.w800)),
-            subtitle: Text('Roll: ${item['roll_no'] ?? '-'} • Class: ${item['class_name'] ?? '-'}\nTest: ${item['test_code'] ?? '-'} • Status: ${item['status'] ?? 'Pending'}\nPhone: ${item['requested_phone'] ?? '-'}'),
-            isThreeLine: true,
-            trailing: IconButton(tooltip: 'Mark completed', onPressed: () => _completeRequest(item), icon: const Icon(Icons.check_circle_outline, color: Colors.green)),
-          ));
-        }
         final name = (item['student_name'] ?? 'Student').toString();
         return Card(
           color: AppColors.surface,
@@ -552,16 +510,15 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.background,
     appBar: AppBar(
-      title: const Text('Enquiries & Requests'),
+      title: const Text('Enquiries'),
       foregroundColor: AppColors.primary,
       backgroundColor: AppColors.surface,
       bottom: TabBar(
         controller: _tabs,
         labelColor: AppColors.primary,
-        onTap: (index) => setState(() => _selectedTab = index),
-        tabs: const [Tab(text: 'Enquiries'), Tab(text: 'Pending'), Tab(text: 'Requests')],
+        tabs: const [Tab(text: 'Enquiries'), Tab(text: 'Pending')],
       ),
-      actions: [IconButton(onPressed: () { if (_tabs.index < 2) { _loadEnquiries(); } else { _loadRequests(); } }, icon: const Icon(Icons.refresh))],
+      actions: [IconButton(onPressed: _loadEnquiries, icon: const Icon(Icons.refresh))],
     ),
     body: TabBarView(controller: _tabs, children: [
       _state(
@@ -573,7 +530,6 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
           final status = (e['status'] ?? 'New').toString();
           return status == 'New';
         }).toList(),
-        requests: false,
         page: _enquiriesPage,
         onPageChanged: (value) => setState(() => _enquiriesPage = value),
       ),
@@ -583,11 +539,9 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
         retry: _loadEnquiries,
         empty: 'No enquiries marked as pending.',
         items: _enquiries.where((e) => (e['status'] ?? '').toString() == 'Pending').toList(),
-        requests: false,
         page: _pendingPage,
         onPageChanged: (value) => setState(() => _pendingPage = value),
       ),
-      _state(loading: _loadingRequests, error: _requestError, retry: _loadRequests, empty: 'No answer-sheet requests found.', items: _requests, requests: true, page: _requestsPage, onPageChanged: (value) => setState(() => _requestsPage = value)),
     ]),
   );
 }

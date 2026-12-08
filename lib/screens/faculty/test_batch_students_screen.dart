@@ -213,7 +213,8 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
                   }
                   setSheetState(() => _formError = null);
                   await _save();
-                  if (mounted && _error == null) Navigator.of(sheetContext).pop();
+                  setSheetState(() {});
+                  if (mounted && _error == null && _formError == null) Navigator.of(sheetContext).pop();
                 },
                 child: Text(_saving ? 'Saving...' : 'Save Student'),
               ),

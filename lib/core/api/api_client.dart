@@ -49,7 +49,7 @@ class ApiClient {
   // Keep the rest of the mobile app on its existing mobile backend.
   static const String admissionApiBaseUrl = String.fromEnvironment(
     'ADMISSION_API_BASE_URL',
-    defaultValue: 'https://responsible-wonder-production-aea7de41.up.railway.app',
+    defaultValue: 'https://intellektdashboard-production-65aed1fa.up.railway.app',
   );
 
   // Test Batch test-list and registration endpoints are served by the

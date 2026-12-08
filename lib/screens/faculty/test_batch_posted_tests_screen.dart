@@ -95,10 +95,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
       .map(_classOf).where((value) => value.isNotEmpty).toSet().toList()
     ..sort();
 
-  List<String> get _availableSubjects => _tests
-      .map((test) => (test['subject_name'] ?? '').toString().trim())
-      .where((value) => value.isNotEmpty).toSet().toList()
-    ..sort();
+  List<String> get _availableSubjects => const ['Mathematics', 'Physics'];
 
   List<String> get _availableSeries => _tests
       .map((test) => (test['test_series_name'] ?? '').toString().trim())

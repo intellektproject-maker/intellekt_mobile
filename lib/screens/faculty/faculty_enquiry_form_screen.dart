@@ -27,6 +27,8 @@ class _FacultyEnquiryFormScreenState extends State<FacultyEnquiryFormScreen> {
   String? _to;
   DateTime? _dob;
   bool _saving = false;
+  String? _actionMessage;
+  bool _actionIsError = true;
 
   @override
   void dispose() {
@@ -95,27 +97,21 @@ class _FacultyEnquiryFormScreenState extends State<FacultyEnquiryFormScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     if (_dob == null || _age(_dob!) < 12 || _age(_dob!) > 19) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Student must be between 12 and 19 years old.')),
-      );
+      setState(() { _actionMessage = 'Student must be between 12 and 19 years old.'; _actionIsError = true; });
       return;
     }
 
     if (_to == null || _from == null || int.parse(_to!) <= int.parse(_from!)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Academic Year To must be greater than From.')),
-      );
+      setState(() { _actionMessage = 'Academic Year To must be greater than From.'; _actionIsError = true; });
       return;
     }
 
     if (_phone.text.trim() == _secondary.text.trim()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Primary and secondary contact numbers cannot be the same.')),
-      );
+      setState(() { _actionMessage = 'Primary and secondary contact numbers cannot be the same.'; _actionIsError = true; });
       return;
     }
 
-    setState(() => _saving = true);
+    setState(() { _saving = true; _actionMessage = null; });
     try {
       await _api.post('/enquiries', data: {
         'studentName': _student.text.trim(),
@@ -133,9 +129,7 @@ class _FacultyEnquiryFormScreenState extends State<FacultyEnquiryFormScreen> {
       });
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enquiry submitted successfully.')),
-      );
+      setState(() { _actionMessage = 'Enquiry submitted successfully.'; _actionIsError = false; });
       _formKey.currentState!.reset();
       for (final controller in [_student, _school, _parent, _phone, _secondary, _reference]) {
         controller.clear();
@@ -151,9 +145,7 @@ class _FacultyEnquiryFormScreenState extends State<FacultyEnquiryFormScreen> {
       });
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
-        );
+        setState(() { _actionMessage = e.toString().replaceFirst('Exception: ', ''); _actionIsError = true; });
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -269,6 +261,18 @@ class _FacultyEnquiryFormScreenState extends State<FacultyEnquiryFormScreen> {
                     _text(_phone, 'Phone Number', keyboard: TextInputType.phone, maxLength: 10, validator: _phoneValidator),
                     _text(_secondary, 'Secondary Contact', keyboard: TextInputType.phone, maxLength: 10, validator: _phoneValidator),
                     _text(_reference, 'Reference', required: false),
+                    if (_actionMessage != null) Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: _actionIsError ? Colors.red.shade50 : Colors.green.shade50,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: _actionIsError ? Colors.red.shade200 : Colors.green.shade200),
+                        ),
+                        child: Text(_actionMessage!, style: TextStyle(color: _actionIsError ? Colors.red.shade800 : Colors.green.shade800)),
+                      ),
+                    ),
                     FilledButton.icon(
                       onPressed: _saving ? null : _submit,
                       icon: _saving

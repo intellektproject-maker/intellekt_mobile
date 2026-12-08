@@ -384,7 +384,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
                               return _availableTestCodes.where((code) => code.toLowerCase().contains(query));
                             },
                             onSelected: (value) => setState(() {
-                              _testCodeController.text = value;
+                              _autocompleteController?.text = value;
                               _testCodeQuery = value;
                             }),
                             fieldViewBuilder: (context, controller, focusNode, onSubmit) {

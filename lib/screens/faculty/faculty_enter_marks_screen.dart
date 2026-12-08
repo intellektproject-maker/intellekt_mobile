@@ -647,6 +647,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                     width: 120,
                     child: TextField(
                       controller: student.marks,
+                      onChanged: (_) { if (_marksError != null) setState(() => _marksError = null); },
                       enabled: !_hasExistingMarks || _isAdmin || _editingExisting || _approvedEditRequests.containsKey(student.rollNo.trim().toUpperCase()) || _overallEditRequest?['status'] == 'Approved',
                       readOnly: _hasExistingMarks && (!_isAdmin || !_editingExisting) && !_approvedEditRequests.containsKey(student.rollNo.trim().toUpperCase()) && _overallEditRequest?['status'] != 'Approved',
                       keyboardType: TextInputType.text,

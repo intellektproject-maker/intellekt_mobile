@@ -62,7 +62,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
             ? (seriesData['series'] as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
             : [];
         _requests = requestsData is List
-            ? requestsData.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).where((e) => e['record_type'] == 'schedule').toList()
+            ? requestsData.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).where((e) => ['schedule', 'delete_test'].contains(e['record_type'])).toList()
             : [];
       });
     } catch (e) {
@@ -128,10 +128,11 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
     });
   }
 
-  Map<String, dynamic>? _requestFor(Map<String, dynamic> test) {
+  Map<String, dynamic>? _requestFor(Map<String, dynamic> test, {String recordType = 'schedule'}) {
     final key = 'TEST:${test['id']}'.toUpperCase();
     final matches = _requests.where((request) =>
-      (request['roll_no'] ?? '').toString().trim().toUpperCase() == key
+      (request['roll_no'] ?? '').toString().trim().toUpperCase() == key &&
+      request['record_type'] == recordType
     ).toList();
     if (matches.isEmpty) return null;
     matches.sort((a, b) {
@@ -185,7 +186,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
   }
 
   Future<void> _requestEdit(Map<String, dynamic> test) async {
-    final request = _requestFor(test);
+    final request = _requestFor(test, recordType: 'schedule');
     if (request?['status'] == 'Pending') {
       setState(() => _message = 'A schedule edit request is pending admin approval.');
       return;
@@ -459,7 +460,8 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
                 if (_filteredTests.isEmpty)
                   const Card(child: ListTile(title: Text('No matching tests found.'))),
                 ..._filteredTests.map((test) {
-                  final request = _isAdmin ? null : _requestFor(test);
+                  final request = _isAdmin ? null : _requestFor(test, recordType: 'schedule');
+                  final deleteRequest = _isAdmin ? null : _requestFor(test, recordType: 'delete_test');
                   final pending = request?['status'] == 'Pending';
                   final approved = request?['status'] == 'Approved';
                   return Card(
@@ -488,9 +490,15 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
                         SizedBox(
                           width: double.infinity,
                           child: OutlinedButton.icon(
-                            onPressed: _saving ? null : () => _deleteTest(test),
+                            onPressed: _saving || (!_isAdmin && deleteRequest?['status'] == 'Pending')
+                                ? null
+                                : () => _deleteTest(test),
                             icon: Icon(Icons.delete_outline, color: Colors.red.shade800),
-                            label: Text(_isAdmin ? 'Delete Test' : 'Request Delete Permission'),
+                            label: Text(_isAdmin
+                                ? 'Delete Test'
+                                : deleteRequest?['status'] == 'Pending'
+                                    ? 'Delete Request Pending — Await Approval'
+                                    : 'Request Delete Permission'),
                             style: OutlinedButton.styleFrom(foregroundColor: Colors.red.shade800),
                           ),
                         ),

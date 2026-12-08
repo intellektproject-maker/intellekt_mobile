@@ -4449,6 +4449,209 @@ app.delete('/answer-sheet-requests/:id', async (req, res) => {
 });
 
 /* =========================================================
+  REGULAR STUDENT DATE-CHANGE REQUEST TRACKING
+  ========================================================= */
+
+const DATE_CHANGE_ADMIN_IDS = new Set(['IG001', 'IG002']);
+
+function normalizeDateChangeAdminId(value) {
+  return String(value || '').trim().toUpperCase();
+}
+
+function isDateChangeAdmin(value) {
+  return DATE_CHANGE_ADMIN_IDS.has(normalizeDateChangeAdminId(value));
+}
+
+// Student-facing, read-only total. The count is stored per Regular Student,
+// independently of subject, and survives app reinstalls and device changes.
+app.get('/student-date-change-count/:rollNo', async (req, res) => {
+  const rollNo = String(req.params.rollNo || '').trim().toUpperCase();
+
+  if (!rollNo) {
+    return res.status(400).json({ error: 'rollNo is required' });
+  }
+
+  try {
+    const result = await pool.query(
+      `
+      SELECT
+        s.roll_no,
+        s.name,
+        COALESCE(c.request_count, 0)::int AS request_count,
+        COALESCE(c.updated_at, NULL) AS updated_at
+      FROM students s
+      LEFT JOIN student_date_change_request_counts c
+        ON UPPER(TRIM(c.roll_no)) = UPPER(TRIM(s.roll_no))
+      WHERE UPPER(TRIM(s.roll_no)) = $1
+        AND (
+          LOWER(TRIM(COALESCE(s.batch, ''))) IN ('', 'regular batch')
+        )
+      LIMIT 1
+      `,
+      [rollNo]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: 'Regular student not found' });
+    }
+
+    return res.json({
+      ...result.rows[0],
+      academy_phone: '9677020079'
+    });
+  } catch (error) {
+    console.error('GET /student-date-change-count/:rollNo error:', error);
+    return res.status(500).json({ error: 'Unable to load date-change request count' });
+  }
+});
+
+// Admin search. Supply either name + subject_id OR class + board + subject_id.
+// Only Regular Students are queried; Test Batch tables are never accessed.
+app.get('/admin/date-change-request-students', async (req, res) => {
+  const adminId = normalizeDateChangeAdminId(req.query.admin_id);
+  if (!isDateChangeAdmin(adminId)) {
+    return res.status(403).json({ error: 'Only IG001 and IG002 can access this feature' });
+  }
+
+  const name = String(req.query.name || '').trim();
+  const className = String(req.query.class || '').trim();
+  const board = String(req.query.board || '').trim();
+  const subjectId = Number.parseInt(String(req.query.subject_id || ''), 10);
+
+  if (!Number.isInteger(subjectId) || subjectId <= 0) {
+    return res.status(400).json({ error: 'A valid subject_id is required' });
+  }
+
+  if (name) {
+    // Name + subject search
+  } else if (!className || !board) {
+    return res.status(400).json({
+      error: 'Provide either name + subject_id or class + board + subject_id'
+    });
+  }
+
+  try {
+    const values = [subjectId];
+    let filters = `
+      ss.subject_id = $1
+      AND LOWER(TRIM(COALESCE(s.batch, ''))) IN ('', 'regular batch')
+    `;
+
+    if (name) {
+      values.push(`%${name}%`);
+      filters += ` AND s.name ILIKE $2`;
+    } else {
+      values.push(className, board);
+      filters += `
+        AND TRIM(s.class) = TRIM($2)
+        AND UPPER(REGEXP_REPLACE(TRIM(s.board), '[[:space:]]+', '', 'g')) =
+            UPPER(REGEXP_REPLACE(TRIM($3), '[[:space:]]+', '', 'g'))
+      `;
+    }
+
+    const result = await pool.query(
+      `
+      SELECT DISTINCT
+        s.roll_no,
+        s.name,
+        s.class,
+        s.board,
+        sub.subject_id,
+        sub.subject_name,
+        COALESCE(c.request_count, 0)::int AS request_count
+      FROM students s
+      INNER JOIN student_subjects ss
+        ON UPPER(TRIM(ss.roll_no)) = UPPER(TRIM(s.roll_no))
+      INNER JOIN subjects sub
+        ON sub.subject_id = ss.subject_id
+      LEFT JOIN student_date_change_request_counts c
+        ON UPPER(TRIM(c.roll_no)) = UPPER(TRIM(s.roll_no))
+      WHERE ${filters}
+      ORDER BY s.name ASC, s.roll_no ASC
+      LIMIT 200
+      `,
+      values
+    );
+
+    return res.json({ students: result.rows });
+  } catch (error) {
+    console.error('GET /admin/date-change-request-students error:', error);
+    return res.status(500).json({ error: 'Unable to search Regular Students' });
+  }
+});
+
+// Atomic increment and history insert in one transaction.
+app.post('/admin/date-change-request-count/increment', async (req, res) => {
+  const adminId = normalizeDateChangeAdminId(req.body?.admin_id);
+  const rollNo = String(req.body?.roll_no || '').trim().toUpperCase();
+
+  if (!isDateChangeAdmin(adminId)) {
+    return res.status(403).json({ error: 'Only IG001 and IG002 can increment counts' });
+  }
+  if (!rollNo) {
+    return res.status(400).json({ error: 'roll_no is required' });
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const studentResult = await client.query(
+      `
+      SELECT roll_no
+      FROM students
+      WHERE UPPER(TRIM(roll_no)) = $1
+        AND LOWER(TRIM(COALESCE(batch, ''))) IN ('', 'regular batch')
+      FOR UPDATE
+      `,
+      [rollNo]
+    );
+
+    if (studentResult.rowCount === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Regular student not found' });
+    }
+
+    const canonicalRollNo = studentResult.rows[0].roll_no;
+    const countResult = await client.query(
+      `
+      INSERT INTO student_date_change_request_counts
+        (roll_no, request_count, updated_at)
+      VALUES ($1, 1, CURRENT_TIMESTAMP)
+      ON CONFLICT (roll_no)
+      DO UPDATE SET
+        request_count = student_date_change_request_counts.request_count + 1,
+        updated_at = CURRENT_TIMESTAMP
+      RETURNING roll_no, request_count, updated_at
+      `,
+      [canonicalRollNo]
+    );
+
+    await client.query(
+      `
+      INSERT INTO student_date_change_request_count_history
+        (roll_no, count_after, incremented_by)
+      VALUES ($1, $2, $3)
+      `,
+      [canonicalRollNo, countResult.rows[0].request_count, adminId]
+    );
+
+    await client.query('COMMIT');
+    return res.json({
+      message: 'Date-change request count incremented',
+      ...countResult.rows[0],
+      incremented_by: adminId
+    });
+  } catch (error) {
+    await client.query('ROLLBACK');
+    console.error('POST /admin/date-change-request-count/increment error:', error);
+    return res.status(500).json({ error: 'Unable to increment request count' });
+  } finally {
+    client.release();
+  }
+});
+
+/* =========================================================
 	REGISTERED STUDENTS REPORT
 	========================================================= */
 

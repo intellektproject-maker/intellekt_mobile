@@ -4515,7 +4515,7 @@ app.get('/student-date-change-count/:rollNo', async (req, res) => {
 // Only Regular Students are queried; Test Batch tables are never accessed.
 app.get('/admin/date-change-request-subjects', async (req, res) => {
   const adminId = normalizeDateChangeAdminId(req.query.admin_id);
-  if (!(await verifyDateChangeAdmin(adminId, req.query.admin_password))) {
+  if (!(await verifyDateChangeAdmin(adminId, req.headers['x-admin-password']))) {
     return res.status(403).json({ error: 'Only IG001 and IG002 can access this feature' });
   }
 
@@ -4532,7 +4532,7 @@ app.get('/admin/date-change-request-subjects', async (req, res) => {
 
 app.get('/admin/date-change-request-students', async (req, res) => {
   const adminId = normalizeDateChangeAdminId(req.query.admin_id);
-  if (!(await verifyDateChangeAdmin(adminId, req.body?.admin_password))) {
+  if (!(await verifyDateChangeAdmin(adminId, req.headers['x-admin-password']))) {
     return res.status(403).json({ error: 'Only IG001 and IG002 can access this feature' });
   }
 
@@ -4608,7 +4608,7 @@ app.post('/admin/date-change-request-count/increment', async (req, res) => {
   const adminId = normalizeDateChangeAdminId(req.body?.admin_id);
   const rollNo = String(req.body?.roll_no || '').trim().toUpperCase();
 
-  if (!isDateChangeAdmin(adminId)) {
+  if (!(await verifyDateChangeAdmin(adminId, req.body?.admin_password))) {
     return res.status(403).json({ error: 'Only IG001 and IG002 can increment counts' });
   }
   if (!rollNo) {

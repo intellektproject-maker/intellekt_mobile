@@ -421,11 +421,11 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
         return;
       }
       if (_portions.text.trim().isEmpty) {
-        setState(() { _chapterError = null; _portionsError = 'Enter the portions for this test.'; _marksError = null; _error = null; });
+        setState(() { _chapterError = null; _portionsError = 'Enter the portions for this test.'; _markErrorsByRoll.clear(); _error = null; });
         return;
       }
     }
-    setState(() { _chapterError = null; _portionsError = null; _marksError = null; _error = null; });
+    setState(() { _chapterError = null; _portionsError = null; _markErrorsByRoll.clear(); _error = null; });
     final missing = _students.where((s) => s.marks.text.trim().isEmpty).toList();
     if (missing.isNotEmpty) {
       setState(() { for (final student in missing) { _markErrorsByRoll[student.rollNo] = 'Enter marks or A for absent.'; } });

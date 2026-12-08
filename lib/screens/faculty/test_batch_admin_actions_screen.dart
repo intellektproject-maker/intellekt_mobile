@@ -815,11 +815,12 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
           ),
         )),
         const SizedBox(height: 8),
-        if (!_hasExistingMarks || (_isAdmin && (_editingExisting || _students.any((s) => !s.hasSavedMark))) || (!_isAdmin && _students.any((s) => !s.hasSavedMark)))
+        if (!_hasExistingMarks || (_isAdmin && (_editingExisting || _students.any((s) => !s.hasSavedMark))) || (!_isAdmin && _students.any((s) => !s.hasSavedMark))) ...[
           if (_marksError != null) Padding(padding: const EdgeInsets.only(top: 4, bottom: 8), child: Text(_marksError!, style: const TextStyle(color: Colors.red, fontSize: 12))),
           ElevatedButton(onPressed: _saving ? null : _saveMarks,
             child: _saving ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
               : Text(_hasExistingMarks ? 'Save Changes' : 'Save Marks')),
+        ],
         if (_error != null) _notice(_error!, error: true),
         if (_message != null) _notice(_message!, error: false),
       ],

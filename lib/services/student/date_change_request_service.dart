@@ -14,11 +14,11 @@ class DateChangeRequestService {
     }
   }
 
-  static Future<List<Map<String, dynamic>>> getSubjects(String adminId) async {
+  static Future<List<Map<String, dynamic>>> getSubjects(String adminId, String adminPassword) async {
     try {
       final response = await _dio.get(
         '/admin/date-change-request-subjects',
-        queryParameters: {'admin_id': adminId},
+        queryParameters: {'admin_id': adminId, 'admin_password': adminPassword},
       );
       final rows = (response.data['subjects'] as List? ?? []);
       return rows.map((e) => Map<String, dynamic>.from(e as Map)).toList();
@@ -29,6 +29,7 @@ class DateChangeRequestService {
 
   static Future<List<Map<String, dynamic>>> searchStudents({
     required String adminId,
+    required String adminPassword,
     required int subjectId,
     String? name,
     String? studentClass,
@@ -37,6 +38,7 @@ class DateChangeRequestService {
     try {
       final query = <String, dynamic>{
         'admin_id': adminId,
+        'admin_password': adminPassword,
         'subject_id': subjectId,
       };
       if ((name ?? '').trim().isNotEmpty) {
@@ -58,12 +60,13 @@ class DateChangeRequestService {
 
   static Future<Map<String, dynamic>> increment({
     required String adminId,
+    required String adminPassword,
     required String rollNo,
   }) async {
     try {
       final response = await _dio.post(
         '/admin/date-change-request-count/increment',
-        data: {'admin_id': adminId, 'roll_no': rollNo},
+        data: {'admin_id': adminId, 'admin_password': adminPassword, 'roll_no': rollNo},
       );
       return Map<String, dynamic>.from(response.data as Map);
     } on DioException catch (e) {

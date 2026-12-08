@@ -1,0 +1,319 @@
+import 'package:flutter/material.dart';
+
+import '../../core/api/api_client.dart';
+import '../../core/constants/colors.dart';
+
+class TestBatchPostedTestsScreen extends StatefulWidget {
+  final String facultyId;
+  const TestBatchPostedTestsScreen({super.key, required this.facultyId});
+
+  @override
+  State<TestBatchPostedTestsScreen> createState() => _TestBatchPostedTestsScreenState();
+}
+
+class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen> {
+  final ApiClient _api = ApiClient();
+  List<Map<String, dynamic>> _tests = [];
+  List<Map<String, dynamic>> _requests = [];
+  List<Map<String, dynamic>> _series = [];
+  bool _loading = true;
+  bool _saving = false;
+  String? _error;
+  String? _message;
+
+  String get _facultyId => widget.facultyId.trim().toUpperCase();
+  bool get _isAdmin => const {'IG001', 'IG002'}.contains(_facultyId);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  String _date(dynamic value) => value == null ? '' : value.toString().substring(0, 10);
+  String _displayDate(dynamic value) {
+    final parsed = DateTime.tryParse(_date(value));
+    return parsed == null ? '-' : '${parsed.day.toString().padLeft(2, '0')}/${parsed.month.toString().padLeft(2, '0')}/${parsed.year}';
+  }
+
+  Future<void> _load() async {
+    setState(() { _loading = true; _error = null; });
+    try {
+      final results = await Future.wait([
+        _api.get('/test-batch/tests', queryParameters: {'adminId': _facultyId}),
+        _api.get('/test-batch/series', queryParameters: {'adminId': _facultyId}),
+        if (!_isAdmin) _api.get('/test-batch/record-edit-requests/mine', queryParameters: {'facultyId': _facultyId}),
+      ]);
+      final testsData = results[0].data;
+      final seriesData = results[1].data;
+      final requestsData = !_isAdmin ? results[2].data : null;
+      if (!mounted) return;
+      setState(() {
+        _tests = testsData is Map && testsData['tests'] is List
+            ? (testsData['tests'] as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+            : [];
+        _series = seriesData is Map && seriesData['series'] is List
+            ? (seriesData['series'] as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+            : [];
+        _requests = requestsData is List
+            ? requestsData.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).where((e) => e['record_type'] == 'schedule').toList()
+            : [];
+      });
+    } catch (e) {
+      if (mounted) setState(() => _error = _errorText(e));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  String _errorText(Object error) => error.toString().replaceFirst('Exception: ', '');
+
+  Map<String, dynamic>? _requestFor(Map<String, dynamic> test) {
+    final key = 'TEST:${test['id']}'.toUpperCase();
+    for (final request in _requests) {
+      if ((request['roll_no'] ?? '').toString().trim().toUpperCase() == key) return request;
+    }
+    return null;
+  }
+
+  Future<void> _requestEdit(Map<String, dynamic> test) async {
+    final request = _requestFor(test);
+    if (request?['status'] == 'Pending') {
+      setState(() => _message = 'A schedule edit request is pending admin approval.');
+      return;
+    }
+    if (request?['status'] == 'Approved') {
+      await _editTest(test, approvedRequestId: request?['id']);
+      return;
+    }
+    setState(() { _saving = true; _error = null; _message = null; });
+    try {
+      final response = await _api.post('/test-batch/record-edit-requests/schedule', data: {
+        'facultyId': _facultyId,
+        'test_id': test['id'],
+      });
+      setState(() => _message = response.data is Map
+          ? (response.data['message'] ?? 'Edit request sent to admin.').toString()
+          : 'Edit request sent to admin.');
+      await _load();
+    } catch (e) {
+      if (mounted) setState(() => _error = _errorText(e));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _editTest(Map<String, dynamic> test, {dynamic approvedRequestId}) async {
+    final controllers = <String, TextEditingController>{
+      'test_code': TextEditingController(text: (test['test_code'] ?? '').toString()),
+      'subject_name': TextEditingController(text: (test['subject_name'] ?? '').toString()),
+      'duration_minutes': TextEditingController(text: (test['duration_minutes'] ?? '').toString()),
+      'total_marks': TextEditingController(text: (test['total_marks'] ?? '').toString()),
+      'portion': TextEditingController(text: (test['portion'] ?? '').toString()),
+      'chapter': TextEditingController(text: (test['chapter'] ?? '').toString()),
+    };
+    String? seriesId = (test['test_series_id'] ?? '').toString();
+    final dates = <String, DateTime?>{
+      'test_date': DateTime.tryParse(_date(test['test_date'])),
+      'writing_date': DateTime.tryParse(_date(test['writing_date'])),
+      'application_open_date': DateTime.tryParse(_date(test['application_open_date'])),
+      'application_close_date': DateTime.tryParse(_date(test['application_close_date'])),
+      'writing_close_date': DateTime.tryParse(_date(test['writing_close_date'])),
+    };
+    String slotStart = (test['slot_start'] ?? '').toString().substring(0, (test['slot_start'] ?? '').toString().length >= 5 ? 5 : (test['slot_start'] ?? '').toString().length);
+    String slotEnd = (test['slot_end'] ?? '').toString().substring(0, (test['slot_end'] ?? '').toString().length >= 5 ? 5 : (test['slot_end'] ?? '').toString().length);
+    String status = (test['status'] ?? 'Scheduled').toString();
+    String? validation;
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, refresh) => AlertDialog(
+          title: const Text('Edit Posted Test'),
+          content: SizedBox(
+            width: 520,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DropdownButtonFormField<String>(
+                    value: _series.any((e) => e['id'].toString() == seriesId) ? seriesId : null,
+                    decoration: const InputDecoration(labelText: 'Test Series'),
+                    items: _series.map((e) => DropdownMenuItem(value: e['id'].toString(), child: Text((e['name'] ?? 'Series').toString()))).toList(),
+                    onChanged: (v) => refresh(() => seriesId = v),
+                  ),
+                  ...controllers.entries.map((entry) => Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: TextField(
+                      controller: entry.value,
+                      keyboardType: {'duration_minutes', 'total_marks'}.contains(entry.key) ? TextInputType.number : TextInputType.text,
+                      decoration: InputDecoration(labelText: {
+                        'test_code': 'Test Code',
+                        'subject_name': 'Subject',
+                        'duration_minutes': 'Duration (minutes)',
+                        'total_marks': 'Total Marks',
+                        'portion': 'Portion',
+                        'chapter': 'Chapter',
+                      }[entry.key]),
+                    ),
+                  )),
+                  ...dates.keys.map((key) => Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        final initial = dates[key] ?? DateTime.now();
+                        final picked = await showDatePicker(context: context, initialDate: initial, firstDate: DateTime(2020), lastDate: DateTime(2100));
+                        if (picked != null) refresh(() => dates[key] = picked);
+                      },
+                      icon: const Icon(Icons.calendar_month_outlined),
+                      label: Text('${{
+                        'test_date': 'Test Date',
+                        'writing_date': 'Writing Date',
+                        'application_open_date': 'Registration Open Date',
+                        'application_close_date': 'Registration Closing Date',
+                        'writing_close_date': 'Writing Close Date',
+                      }[key]}: ${_displayDate(dates[key] == null ? null : dates[key]!.toIso8601String())}'),
+                    ),
+                  )),
+                  TextFormField(
+                    initialValue: slotStart,
+                    decoration: const InputDecoration(labelText: 'Slot Start (HH:MM)'),
+                    onChanged: (v) => slotStart = v,
+                  ),
+                  TextFormField(
+                    initialValue: slotEnd,
+                    decoration: const InputDecoration(labelText: 'Slot End (HH:MM)'),
+                    onChanged: (v) => slotEnd = v,
+                  ),
+                  DropdownButtonFormField<String>(
+                    value: status,
+                    decoration: const InputDecoration(labelText: 'Status'),
+                    items: const ['Scheduled', 'Active', 'Completed', 'Cancelled'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                    onChanged: (v) => refresh(() => status = v ?? 'Scheduled'),
+                  ),
+                  if (validation != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(validation!, style: const TextStyle(color: Colors.red))),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+            FilledButton(onPressed: () {
+              if (seriesId == null || controllers.values.any((c) => c.text.trim().isEmpty) ||
+                  int.tryParse(controllers['duration_minutes']!.text) == null ||
+                  int.tryParse(controllers['total_marks']!.text) == null ||
+                  dates['application_open_date'] == null || dates['application_close_date'] == null || dates['writing_close_date'] == null) {
+                refresh(() => validation = 'Complete the required fields and dates.');
+                return;
+              }
+              if (dates['application_close_date']!.isBefore(dates['application_open_date']!) ||
+                  !dates['writing_close_date']!.isAfter(dates['application_close_date']!)) {
+                refresh(() => validation = 'Registration closing date must be after open date and before writing close date.');
+                return;
+              }
+              Navigator.pop(dialogContext, true);
+            }, child: const Text('Save')),
+          ],
+        ),
+      ),
+    );
+    if (saved == true) {
+      final payload = {
+        'adminId': _facultyId,
+        'test_code': controllers['test_code']!.text.trim().toUpperCase(),
+        'test_series_id': int.tryParse(seriesId!),
+        'subject_name': controllers['subject_name']!.text.trim(),
+        'test_date': dates['test_date'] == null ? null : _date(dates['test_date']!.toIso8601String()),
+        'writing_date': dates['writing_date'] == null ? null : _date(dates['writing_date']!.toIso8601String()),
+        'slot_start': slotStart.isEmpty ? null : slotStart,
+        'slot_end': slotEnd.isEmpty ? null : slotEnd,
+        'duration_minutes': int.parse(controllers['duration_minutes']!.text),
+        'total_marks': int.parse(controllers['total_marks']!.text),
+        'portion': controllers['portion']!.text.trim(),
+        'chapter': controllers['chapter']!.text.trim(),
+        'application_open_date': _date(dates['application_open_date']!.toIso8601String()),
+        'application_close_date': _date(dates['application_close_date']!.toIso8601String()),
+        'writing_close_date': _date(dates['writing_close_date']!.toIso8601String()),
+        'status': status,
+      };
+      try {
+        setState(() { _saving = true; _error = null; _message = null; });
+        if (approvedRequestId != null) {
+          await _api.post('/test-batch/record-edit-requests/$approvedRequestId/apply', data: {'facultyId': _facultyId, 'schedule': payload});
+        } else {
+          await _api.put('/test-batch/tests/${test['id']}', data: payload);
+        }
+        if (mounted) setState(() => _message = 'Test schedule updated successfully.');
+        await _load();
+      } catch (e) {
+        if (mounted) setState(() => _error = _errorText(e));
+      } finally {
+        if (mounted) setState(() => _saving = false);
+      }
+    }
+    for (final c in controllers.values) { c.dispose(); }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AppColors.background,
+    appBar: AppBar(
+      title: const Text('Already Posted Tests'),
+      foregroundColor: AppColors.primary,
+      backgroundColor: AppColors.surface,
+      actions: [IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh))],
+    ),
+    body: _loading
+        ? const Center(child: CircularProgressIndicator())
+        : RefreshIndicator(
+            onRefresh: _load,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                if (_error != null) _notice(_error!, true),
+                if (_message != null) _notice(_message!, false),
+                if (_tests.isEmpty) const Card(child: ListTile(title: Text('No posted tests found.'))),
+                ..._tests.map((test) {
+                  final request = _isAdmin ? null : _requestFor(test);
+                  final pending = request?['status'] == 'Pending';
+                  final approved = request?['status'] == 'Approved';
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text((test['test_code'] ?? '').toString(), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                        const SizedBox(height: 6),
+                        Text('${test['subject_name'] ?? '-'} · ${test['test_series_name'] ?? 'Test Series'}'),
+                        Text('Test date: ${_displayDate(test['test_date'])}'),
+                        Text('Writing date: ${_displayDate(test['writing_date'])}'),
+                        Text('Registration closes: ${_displayDate(test['application_close_date'])}'),
+                        Text('Marks: ${test['total_marks'] ?? '-'} · Duration: ${test['duration_minutes'] ?? '-'} min'),
+                        Text('Status: ${test['status'] ?? '-'}'),
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
+                          child: _isAdmin
+                              ? FilledButton.icon(onPressed: _saving ? null : () => _editTest(test), icon: const Icon(Icons.edit_outlined), label: const Text('Edit Test'))
+                              : pending
+                                  ? const OutlinedButton(onPressed: null, child: Text('Edit Request Pending — Await Approval'))
+                                  : FilledButton.icon(onPressed: _saving ? null : () => _requestEdit(test), icon: const Icon(Icons.edit_note_outlined), label: Text(approved ? 'Edit Schedule' : 'Request Edit')),
+                        ),
+                      ]),
+                    ),
+                  );
+                }),
+              ],
+            ),
+          ),
+  );
+}
+
+Widget _notice(String text, bool error) => Container(
+  margin: const EdgeInsets.symmetric(vertical: 8),
+  padding: const EdgeInsets.all(12),
+  decoration: BoxDecoration(
+    color: error ? Colors.red.shade50 : Colors.green.shade50,
+    borderRadius: BorderRadius.circular(10),
+  ),
+  child: Text(text, style: TextStyle(color: error ? Colors.red.shade800 : Colors.green.shade800)),
+);

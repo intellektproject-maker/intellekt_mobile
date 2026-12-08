@@ -21,7 +21,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
   String? _selectedSubject;
   String? _selectedSeries;
   String _testCodeQuery = '';
-  final TextEditingController _testCodeController = TextEditingController();
+  TextEditingController? _autocompleteController;
   bool _loading = true;
   bool _saving = false;
   String? _error;
@@ -127,7 +127,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
       _selectedSubject = null;
       _selectedSeries = null;
       _testCodeQuery = '';
-      _testCodeController.clear();
+      _autocompleteController?.clear();
     });
   }
 
@@ -388,20 +388,11 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
                               _testCodeQuery = value;
                             }),
                             fieldViewBuilder: (context, controller, focusNode, onSubmit) {
-                              if (controller.text != _testCodeController.text) {
-                                controller.value = _testCodeController.value;
-                              }
-                              controller.addListener(() {
-                                if (_testCodeController.text != controller.text) {
-                                  _testCodeController.value = controller.value;
-                                }
-                                if (_testCodeQuery != controller.text) {
-                                  setState(() => _testCodeQuery = controller.text.trim());
-                                }
-                              });
+                              _autocompleteController = controller;
                               return TextField(
                                 controller: controller,
                                 focusNode: focusNode,
+                                onChanged: (value) => setState(() => _testCodeQuery = value.trim()),
                                 decoration: InputDecoration(
                                   labelText: 'Test Code',
                                   hintText: 'Type to find available test codes',
@@ -411,7 +402,6 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
                                       : IconButton(
                                           onPressed: () {
                                             controller.clear();
-                                            _testCodeController.clear();
                                             setState(() => _testCodeQuery = '');
                                           },
                                           icon: const Icon(Icons.close),

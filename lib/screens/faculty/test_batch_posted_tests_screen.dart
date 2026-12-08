@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
@@ -66,7 +67,21 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
     }
   }
 
-  String _errorText(Object error) => error.toString().replaceFirst('Exception: ', '');
+  String _errorText(Object error) {
+    if (error is DioException) {
+      final data = error.response?.data;
+      if (data is Map && data['error'] != null) {
+        return data['error'].toString();
+      }
+      if (error.response?.statusCode == 409) {
+        return 'An edit request for this test is already pending or approved. Please wait for the admin decision.';
+      }
+      if (error.response?.statusCode == 404) {
+        return 'The requested Test Batch service endpoint was not found. Please contact the administrator.';
+      }
+    }
+    return error.toString().replaceFirst('Exception: ', '');
+  }
 
   Map<String, dynamic>? _requestFor(Map<String, dynamic> test) {
     final key = 'TEST:${test['id']}'.toUpperCase();

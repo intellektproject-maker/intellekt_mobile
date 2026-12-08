@@ -16,16 +16,18 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
   List<Map<String, dynamic>> _subjects = [];
   List<Map<String, dynamic>> _students = [];
   int? _subjectId;
-  bool _loading = true, _searching = false, _nameMode = true;
+  bool _loading = false, _searching = false, _nameMode = true;
   String? _error;
   final Set<String> _busy = {};
 
   @override
-  void initState() { super.initState(); _loadSubjects(); }
+  void initState() { super.initState(); }
   @override
   void dispose() { _name.dispose(); _className.dispose(); _board.dispose(); _adminPassword.dispose(); super.dispose(); }
 
   Future<void> _loadSubjects() async {
+    if (_adminPassword.text.isEmpty) { setState(() => _error = 'Enter your admin password first.'); return; }
+    setState(() { _loading = true; _error = null; });
     try {
       final rows = await DateChangeRequestService.getSubjects(widget.adminId, _adminPassword.text);
       if (!mounted) return;
@@ -79,14 +81,22 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
             controller: _adminPassword,
             obscureText: true,
             decoration: const InputDecoration(labelText: 'Admin Password', border: OutlineInputBorder()),
-            onChanged: (_) { if (_subjects.isEmpty) _loadSubjects(); },
+             
           ),
-          const SizedBox(height: 12),
-          SegmentedButton<bool>(
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: _loading ? null : _loadSubjects,
+            icon: const Icon(Icons.menu_book_outlined),
+            label: const Text('Load Subjects'),
+          ),
+          if (_subjects.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            SegmentedButton<bool>(
             segments: const [ButtonSegment(value: true, label: Text('Name + Subject')), ButtonSegment(value: false, label: Text('Class + Board'))],
             selected: {_nameMode},
             onSelectionChanged: (v) => setState(() { _nameMode = v.first; _students = []; _error = null; }),
-          ),
+            ),
+          ],
           const SizedBox(height: 12),
           if (_nameMode) TextField(controller: _name, decoration: const InputDecoration(labelText: 'Student Name', border: OutlineInputBorder()))
           else ...[

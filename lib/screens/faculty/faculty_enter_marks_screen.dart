@@ -43,7 +43,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   String? _message;
   String? _chapterError;
   String? _portionsError;
-  String? _marksError;
+  final Map<String, String> _markErrorsByRoll = {};
 
   @override
   void dispose() {
@@ -417,7 +417,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
     // Existing test metadata is retained for marks-only corrections.
     if (!isAdminMarksCorrection) {
       if (!RegExp(r'^(?:[1-9]\d*|combined)$', caseSensitive: false).hasMatch(chapterValue)) {
-        setState(() { _chapterError = 'Chapter must be a number or combined.'; _portionsError = null; _marksError = null; _error = null; });
+        setState(() { _chapterError = 'Chapter must be a number or combined.'; _portionsError = null; _markErrorsByRoll.clear(); _error = null; });
         return;
       }
       if (_portions.text.trim().isEmpty) {
@@ -428,7 +428,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
     setState(() { _chapterError = null; _portionsError = null; _marksError = null; _error = null; });
     final missing = _students.where((s) => s.marks.text.trim().isEmpty).toList();
     if (missing.isNotEmpty) {
-      setState(() => _marksError = 'Enter marks for: ${missing.map((s) => s.rollNo).join(', ')}.');
+      setState(() { for (final student in missing) { _markErrorsByRoll[student.rollNo] = 'Enter marks or A for absent.'; } });
       return;
     }
 
@@ -439,7 +439,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       return number == null || number < 0 || number > 100000;
     }).toList();
     if (invalid.isNotEmpty) {
-      setState(() => _marksError = 'Enter a whole number from 0 to 100000, or A for absent for: ${invalid.map((s) => s.rollNo).join(', ')}.');
+      setState(() { for (final student in invalid) { _markErrorsByRoll[student.rollNo] = 'Enter a whole number or A.'; } });
       return;
     }
 
@@ -450,7 +450,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
         return value != 'A' && (int.tryParse(value) ?? 0) > maxMarks;
       }).toList();
       if (overMax.isNotEmpty) {
-        setState(() => _marksError = 'Marks cannot exceed $maxMarks for: ${overMax.map((s) => s.rollNo).join(', ')}.');
+        setState(() { for (final student in overMax) { _markErrorsByRoll[student.rollNo] = 'Cannot exceed $maxMarks.'; } });
         return;
       }
     }
@@ -647,16 +647,17 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                     width: 120,
                     child: TextField(
                       controller: student.marks,
-                      onChanged: (_) { if (_marksError != null) setState(() => _marksError = null); },
+                      onChanged: (_) { if (_markErrorsByRoll.containsKey(student.rollNo)) setState(() => _markErrorsByRoll.remove(student.rollNo)); },
                       enabled: !_hasExistingMarks || _isAdmin || _editingExisting || _approvedEditRequests.containsKey(student.rollNo.trim().toUpperCase()) || _overallEditRequest?['status'] == 'Approved',
                       readOnly: _hasExistingMarks && (!_isAdmin || !_editingExisting) && !_approvedEditRequests.containsKey(student.rollNo.trim().toUpperCase()) && _overallEditRequest?['status'] != 'Approved',
                       keyboardType: TextInputType.text,
                       textCapitalization: TextCapitalization.characters,
                       inputFormatters: [MarksEntryInputFormatter()],
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: '0 / A',
-                        border: OutlineInputBorder(),
-                        contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                        border: const OutlineInputBorder(),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                        errorText: _markErrorsByRoll[student.rollNo],
                       ),
                     ),
                   ),
@@ -675,7 +676,6 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                 ]),
               ),
             )),
-            if (_marksError != null) Padding(padding: const EdgeInsets.only(top: 4, bottom: 8), child: Text(_marksError!, style: const TextStyle(color: Colors.red, fontSize: 12))),
             const SizedBox(height: 8),
             if (!_hasExistingMarks || (_isAdmin && _editingExisting) || (_hasExistingMarks && !_isAdmin && _overallEditRequest?['status'] == 'Approved'))
               ElevatedButton(onPressed: _saving ? null : _saveMarks,

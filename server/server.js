@@ -4507,6 +4507,23 @@ app.get('/student-date-change-count/:rollNo', async (req, res) => {
 
 // Admin search. Supply either name + subject_id OR class + board + subject_id.
 // Only Regular Students are queried; Test Batch tables are never accessed.
+app.get('/admin/date-change-request-subjects', async (req, res) => {
+  const adminId = normalizeDateChangeAdminId(req.query.admin_id);
+  if (!isDateChangeAdmin(adminId)) {
+    return res.status(403).json({ error: 'Only IG001 and IG002 can access this feature' });
+  }
+
+  try {
+    const result = await pool.query(
+      `SELECT DISTINCT subject_id, subject_name FROM subjects ORDER BY subject_name ASC`
+    );
+    return res.json({ subjects: result.rows });
+  } catch (error) {
+    console.error('GET /admin/date-change-request-subjects error:', error);
+    return res.status(500).json({ error: 'Unable to load subjects' });
+  }
+});
+
 app.get('/admin/date-change-request-students', async (req, res) => {
   const adminId = normalizeDateChangeAdminId(req.query.admin_id);
   if (!isDateChangeAdmin(adminId)) {

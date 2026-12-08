@@ -11,6 +11,7 @@ import 'faculty_tasks_screen.dart';
 import 'test_batch_student_status_screen.dart';
 import 'test_batch_admin_actions_screen.dart';
 import 'test_batch_students_screen.dart';
+import 'test_batch_posted_tests_screen.dart';
 import 'regular_edit_requests_screen.dart';
 import 'faculty_enquiry_form_screen.dart';
 import '../../routes/app_routes.dart';
@@ -836,7 +837,14 @@ class _FacultyProfileState extends State<FacultyProfile> {
               ),
             ),
             const SizedBox(width: 12),
-            const Expanded(child: SizedBox.shrink()),
+            Expanded(
+              child: standaloneCard(
+                icon: Icons.edit_calendar_outlined,
+                title: 'Already Posted Tests',
+                subtitle: 'View posted tests and edit their schedules',
+                screen: TestBatchPostedTestsScreen(facultyId: _id),
+              ),
+            ),
           ],
         ),
       ],

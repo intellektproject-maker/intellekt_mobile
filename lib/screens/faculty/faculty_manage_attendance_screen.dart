@@ -23,6 +23,10 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
   bool _loadingClasses = true;
   bool _loading = false;
   String? _error;
+  String? _classError;
+  String? _dateError;
+  String? _actionMessage;
+  bool _actionIsError = true;
   String _academicYearFrom = '', _academicYearTo = '';
   List<Map<String, dynamic>> get _visibleRows => filterStudentsByAcademicYear(_rows, fromYear: _academicYearFrom, toYear: _academicYearTo);
 
@@ -45,8 +49,9 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
   }
 
   Future<void> _search({bool todayOnly = false}) async {
-    if (_classBoard == null) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Select a class.'))); return; }
-    if (!todayOnly && _from.isAfter(_to)) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('From date must be before To date.'))); return; }
+    if (_classBoard == null) { setState(() { _classError = 'Select a class.'; _dateError = null; }); return; }
+    if (!todayOnly && _from.isAfter(_to)) { setState(() { _dateError = 'From date must be before To date.'; _classError = null; }); return; }
+    setState(() { _classError = null; _dateError = null; });
     setState(() { _loading = true; _error = null; _rows = []; });
     try {
       final params = <String, dynamic>{
@@ -86,9 +91,9 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
         final i = _rows.indexWhere((r) => (r['roll_no'] ?? '') == (row['roll_no'] ?? '') && (r['attendance_date'] ?? '') == (row['attendance_date'] ?? '') && (r['subject_id'] ?? '') == (row['subject_id'] ?? ''));
         if (i >= 0) _rows[i]['status'] = selected;
       });
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Attendance updated.')));
+      setState(() { _actionMessage = 'Attendance updated successfully.'; _actionIsError = false; });
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Update failed: ${e.toString().replaceFirst('Exception: ', '')}')));
+      if (mounted) setState(() { _actionMessage = 'Update failed: ${e.toString().replaceFirst('Exception: ', '')}'; _actionIsError = true; });
     }
   }
 
@@ -97,11 +102,12 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
     final reportBody = ListView(padding: const EdgeInsets.all(16), children: [
         Card(color: AppColors.surface, elevation: 0, child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (_loadingClasses) const LinearProgressIndicator(),
-          DropdownButtonFormField<String>(value: _classBoard, isExpanded: true, decoration: const InputDecoration(labelText: 'Class / Board', border: OutlineInputBorder()), items: _classes.map((c) { final b = (c['board'] ?? '').toString(); final cl = (c['class'] ?? c['class_name'] ?? '').toString(); return DropdownMenuItem(value: '$b-$cl', child: Text('$b-$cl')); }).toList(), onChanged: (v) => setState(() => _classBoard = v)),
+          DropdownButtonFormField<String>(value: _classBoard, isExpanded: true, decoration: InputDecoration(labelText: 'Class / Board', border: const OutlineInputBorder(), errorText: _classError), items: _classes.map((c) { final b = (c['board'] ?? '').toString(); final cl = (c['class'] ?? c['class_name'] ?? '').toString(); return DropdownMenuItem(value: '$b-$cl', child: Text('$b-$cl')); }).toList(), onChanged: (v) => setState(() { _classBoard = v; _classError = null; })),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(value: _subject, decoration: const InputDecoration(labelText: 'Subject (optional for report)', border: OutlineInputBorder()), items: const [DropdownMenuItem(value: '', child: Text('All subjects')), DropdownMenuItem(value: '1', child: Text('Maths')), DropdownMenuItem(value: '2', child: Text('Physics'))], onChanged: (v) => setState(() => _subject = v ?? '')),
           const SizedBox(height: 8),
           Row(children: [Expanded(child: OutlinedButton(onPressed: () => _pickDate(true), child: Text('From: ${_date(_from)}'))), const SizedBox(width: 8), Expanded(child: OutlinedButton(onPressed: () => _pickDate(false), child: Text('To: ${_date(_to)}')))]),
+          if (_dateError != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(_dateError!, style: const TextStyle(color: Colors.red, fontSize: 12))),
           FilledButton.icon(onPressed: _loading ? null : () => _search(), icon: const Icon(Icons.search), label: const Text('View attendance report')),
           OutlinedButton.icon(onPressed: _loading || _subject.isEmpty ? null : () => _search(todayOnly: true), icon: const Icon(Icons.today_outlined), label: const Text('View attendance marked today')),
         ]))),
@@ -123,6 +129,10 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
               ? TextButton(onPressed: () => _edit(r), child: Text((r['status'] ?? '-').toString()))
               : Text((r['status'] ?? '-').toString()),
         ))),
+        if (_actionMessage != null) Card(
+          color: _actionIsError ? Colors.red.shade50 : Colors.green.shade50,
+          child: Padding(padding: const EdgeInsets.all(12), child: Text(_actionMessage!, style: TextStyle(color: _actionIsError ? Colors.red.shade800 : Colors.green.shade800))),
+        ),
       ]);
     if (widget.embedded) return reportBody;
     return Scaffold(

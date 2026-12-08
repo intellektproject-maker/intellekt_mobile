@@ -16,6 +16,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
   List<Map<String, dynamic>> _classes = [];
   List<Map<String, dynamic>> _students = [];
   String? _classKey;
+  String? _classError;
   String _subject = '1';
   DateTime _date = DateTime.now();
   Map<String, String> _attendance = {};
@@ -98,9 +99,10 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
 
   Future<void> _loadStudents() async {
     if (_classKey == null) {
-      _show('Select a class first.');
+      setState(() => _classError = 'Select a class.');
       return;
     }
+    setState(() => _classError = null);
     final selected = _classes.firstWhere((c) => '${c['board'] ?? ''}||${c['class'] ?? c['class_name'] ?? ''}' == _classKey);
     final board = (selected['board'] ?? '').toString();
     final cls = (selected['class'] ?? selected['class_name'] ?? '').toString();
@@ -397,13 +399,13 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
           DropdownButtonFormField<String>(
             value: _classKey,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Class / Board', border: OutlineInputBorder()),
+            decoration: InputDecoration(labelText: 'Class / Board', border: const OutlineInputBorder(), errorText: _classError),
             items: _classes.map((c) {
               final board = (c['board'] ?? '').toString();
               final cls = (c['class'] ?? c['class_name'] ?? '').toString();
               return DropdownMenuItem(value: '$board||$cls', child: Text('$board - $cls'));
             }).toList(),
-            onChanged: (v) => setState(() { _classKey = v; _students = []; _attendance = {}; _savedAttendance.clear(); _editRequests = []; _editDrafts.clear(); }),
+            onChanged: (v) => setState(() { _classKey = v; _classError = null; _students = []; _attendance = {}; _savedAttendance.clear(); _editRequests = []; _editDrafts.clear(); }),
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(

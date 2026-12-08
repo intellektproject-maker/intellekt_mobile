@@ -178,7 +178,7 @@ class _PostTestTabState extends State<_PostTestTab> {
       setState(() => _error = 'Total marks and duration must be positive numbers.');
       return;
     }
-    setState(() { _saving = true; _error = null; _message = null; _markErrorsByRoll.clear(); });
+    setState(() { _saving = true; _error = null; _message = null; });
     try {
       final code = _code.text.trim().toUpperCase();
       final response = await widget.api.post('/test-batch/tests', data: {

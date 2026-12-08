@@ -800,6 +800,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
                 width: 120,
                 child: TextField(
                   controller: student.marks,
+                  onChanged: (_) { if (_marksError != null) setState(() => _marksError = null); },
                   readOnly: _hasExistingMarks && (!_isAdmin || !_editingExisting) && student.hasSavedMark,
                   keyboardType: TextInputType.text,
                   textCapitalization: TextCapitalization.characters,

@@ -178,7 +178,7 @@ class _PostTestTabState extends State<_PostTestTab> {
       setState(() => _error = 'Total marks and duration must be positive numbers.');
       return;
     }
-    setState(() { _saving = true; _error = null; _message = null; });
+    setState(() { _saving = true; _error = null; _message = null; _marksError = null; });
     try {
       final code = _code.text.trim().toUpperCase();
       final response = await widget.api.post('/test-batch/tests', data: {
@@ -306,6 +306,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
   bool _saving = false;
   String? _error;
   String? _message;
+  String? _marksError;
 
   @override
   void initState() {
@@ -598,7 +599,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
     final entered = _students.where((s) => s.marks.text.trim().isNotEmpty &&
         (_isAdmin && _editingExisting || !s.hasSavedMark)).toList();
     if (entered.isEmpty) {
-      setState(() => _error = 'Enter marks for at least one student before saving.');
+      setState(() { _marksError = 'Enter marks for at least one student before saving.'; _error = null; });
       return;
     }
 
@@ -609,7 +610,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
       return number == null || number < 0 || number > 100000;
     }).toList();
     if (invalid.isNotEmpty) {
-      setState(() => _error = 'Enter a whole number from 0 to 100000, or A for absent.');
+      setState(() => _marksError = 'Enter a whole number from 0 to 100000, or A for absent for: ${invalid.map((s) => s.rollNo).join(', ')}.');
       return;
     }
 
@@ -620,7 +621,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
         return value != 'A' && (int.tryParse(value) ?? 0) > maxMarks;
       }).toList();
       if (overMax.isNotEmpty) {
-        setState(() => _error = 'Marks cannot exceed the maximum of $maxMarks for this test.');
+        setState(() => _marksError = 'Marks cannot exceed $maxMarks for: ${overMax.map((s) => s.rollNo).join(', ')}.');
         return;
       }
     }
@@ -815,6 +816,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
         )),
         const SizedBox(height: 8),
         if (!_hasExistingMarks || (_isAdmin && (_editingExisting || _students.any((s) => !s.hasSavedMark))) || (!_isAdmin && _students.any((s) => !s.hasSavedMark)))
+          if (_marksError != null) Padding(padding: const EdgeInsets.only(top: 4, bottom: 8), child: Text(_marksError!, style: const TextStyle(color: Colors.red, fontSize: 12))),
           ElevatedButton(onPressed: _saving ? null : _saveMarks,
             child: _saving ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
               : Text(_hasExistingMarks ? 'Save Changes' : 'Save Marks')),

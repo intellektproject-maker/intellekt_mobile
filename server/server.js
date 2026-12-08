@@ -4461,11 +4461,16 @@ function normalizeDateChangeAdminId(value) {
 async function verifyDateChangeAdmin(value, password) {
   const adminId = normalizeDateChangeAdminId(value);
   if (!DATE_CHANGE_ADMIN_IDS.has(adminId) || !password) return false;
-  const result = await pool.query(
-    `SELECT 1 FROM faculty WHERE UPPER(TRIM(faculty_id)) = $1 AND password = $2 LIMIT 1`,
-    [adminId, String(password)]
-  );
-  return result.rowCount > 0;
+  try {
+    const result = await pool.query(
+      `SELECT 1 FROM faculty WHERE UPPER(TRIM(faculty_id)) = $1 AND password = $2 LIMIT 1`,
+      [adminId, String(password)]
+    );
+    return result.rowCount > 0;
+  } catch (error) {
+    console.error('Date-change admin verification failed:', error);
+    return false;
+  }
 }
 
 // Student-facing, read-only total. The count is stored per Regular Student,
@@ -4608,7 +4613,7 @@ app.post('/admin/date-change-request-count/increment', async (req, res) => {
   const adminId = normalizeDateChangeAdminId(req.body?.admin_id);
   const rollNo = String(req.body?.roll_no || '').trim().toUpperCase();
 
-  if (!(await verifyDateChangeAdmin(adminId, req.body?.admin_password))) {
+  if (!(await verifyDateChangeAdmin(adminId, req.headers['x-admin-password']))) {
     return res.status(403).json({ error: 'Only IG001 and IG002 can increment counts' });
   }
   if (!rollNo) {

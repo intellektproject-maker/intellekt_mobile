@@ -29,6 +29,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
   bool _loading = true;
   bool _saving = false;
   String? _error;
+  String? _formError;
   int _page = 0;
   String _academicYearFrom = '', _academicYearTo = '';
   List<Map<String, dynamic>> get _visibleStudents => filterStudentsByAcademicYear(_students, fromYear: _academicYearFrom, toYear: _academicYearTo);
@@ -96,6 +97,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
 
   void _clearForm() {
     _editingRoll = null;
+    _formError = null;
     _name.clear(); _roll.clear(); _className.clear(); _board.clear();
     _subjects.clear(); _password.clear();
     _seriesId = _series.isEmpty ? null : _series.first['id']?.toString();
@@ -198,15 +200,18 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
               TextField(controller: _password, obscureText: true,
                 decoration: const InputDecoration(labelText: 'Password (optional)', border: OutlineInputBorder())),
               const SizedBox(height: 14),
+              if (_formError != null) Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(_formError!, style: const TextStyle(color: Colors.red, fontSize: 12)),
+              ),
               FilledButton(
                 onPressed: _saving ? null : () async {
                   if (_roll.text.trim().isEmpty || _name.text.trim().isEmpty ||
                       _className.text.trim().isEmpty || _subjects.text.trim().isEmpty || _seriesId == null) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Roll, name, class, subjects and test series are required.')));
+                    setSheetState(() => _formError = 'Complete the roll number, name, class, subjects and test series fields.');
                     return;
                   }
-                  setSheetState(() {});
+                  setSheetState(() => _formError = null);
                   await _save();
                   if (mounted && _error == null) Navigator.of(sheetContext).pop();
                 },
@@ -239,7 +244,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
       _clearForm();
       await _load();
     } catch (error) {
-      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+      if (mounted) setState(() => _formError = error.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

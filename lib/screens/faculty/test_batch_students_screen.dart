@@ -30,6 +30,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
   bool _saving = false;
   String? _error;
   String? _formError;
+  String? _actionError;
   int _page = 0;
   String _academicYearFrom = '', _academicYearTo = '';
   List<Map<String, dynamic>> get _visibleStudents => filterStudentsByAcademicYear(_students, fromYear: _academicYearFrom, toYear: _academicYearTo);
@@ -269,7 +270,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
         data: {'adminId': widget.adminId});
       await _load();
     } catch (error) {
-      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+      if (mounted) setState(() => _actionError = error.toString().replaceFirst('Exception: ', ''));
     }
   }
 
@@ -335,6 +336,10 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
               ),
             ),
           )),
+          if (_actionError != null) Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(_actionError!, style: const TextStyle(color: Colors.red)),
+          ),
           if (_students.isNotEmpty) Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

@@ -18,7 +18,8 @@ class DateChangeRequestService {
     try {
       final response = await _dio.get(
         '/admin/date-change-request-subjects',
-        queryParameters: {'admin_id': adminId, 'admin_password': adminPassword},
+        queryParameters: {'admin_id': adminId},
+        options: Options(headers: {'x-admin-password': adminPassword}),
       );
       final rows = (response.data['subjects'] as List? ?? []);
       return rows.map((e) => Map<String, dynamic>.from(e as Map)).toList();
@@ -38,7 +39,6 @@ class DateChangeRequestService {
     try {
       final query = <String, dynamic>{
         'admin_id': adminId,
-        'admin_password': adminPassword,
         'subject_id': subjectId,
       };
       if ((name ?? '').trim().isNotEmpty) {
@@ -50,6 +50,7 @@ class DateChangeRequestService {
       final response = await _dio.get(
         '/admin/date-change-request-students',
         queryParameters: query,
+        options: Options(headers: {'x-admin-password': adminPassword}),
       );
       final rows = (response.data['students'] as List? ?? []);
       return rows.map((e) => Map<String, dynamic>.from(e as Map)).toList();
@@ -66,7 +67,8 @@ class DateChangeRequestService {
     try {
       final response = await _dio.post(
         '/admin/date-change-request-count/increment',
-        data: {'admin_id': adminId, 'admin_password': adminPassword, 'roll_no': rollNo},
+        data: {'admin_id': adminId, 'roll_no': rollNo},
+        options: Options(headers: {'x-admin-password': adminPassword}),
       );
       return Map<String, dynamic>.from(response.data as Map);
     } on DioException catch (e) {

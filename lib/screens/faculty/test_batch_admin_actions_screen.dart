@@ -671,8 +671,6 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(16),
     children: [
-      if (_error != null) _notice(_error!, error: true),
-      if (_message != null) _notice(_message!, error: false),
       Card(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -820,6 +818,8 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
           ElevatedButton(onPressed: _saving ? null : _saveMarks,
             child: _saving ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
               : Text(_hasExistingMarks ? 'Save Changes' : 'Save Marks')),
+        if (_error != null) _notice(_error!, error: true),
+        if (_message != null) _notice(_message!, error: false),
       ],
     ],
   );

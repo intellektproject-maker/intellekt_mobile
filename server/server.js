@@ -4458,8 +4458,14 @@ function normalizeDateChangeAdminId(value) {
   return String(value || '').trim().toUpperCase();
 }
 
-function isDateChangeAdmin(value) {
-  return DATE_CHANGE_ADMIN_IDS.has(normalizeDateChangeAdminId(value));
+async function verifyDateChangeAdmin(value, password) {
+  const adminId = normalizeDateChangeAdminId(value);
+  if (!DATE_CHANGE_ADMIN_IDS.has(adminId) || !password) return false;
+  const result = await pool.query(
+    `SELECT 1 FROM faculty WHERE UPPER(TRIM(faculty_id)) = $1 AND password = $2 LIMIT 1`,
+    [adminId, String(password)]
+  );
+  return result.rowCount > 0;
 }
 
 // Student-facing, read-only total. The count is stored per Regular Student,
@@ -4509,7 +4515,7 @@ app.get('/student-date-change-count/:rollNo', async (req, res) => {
 // Only Regular Students are queried; Test Batch tables are never accessed.
 app.get('/admin/date-change-request-subjects', async (req, res) => {
   const adminId = normalizeDateChangeAdminId(req.query.admin_id);
-  if (!isDateChangeAdmin(adminId)) {
+  if (!(await verifyDateChangeAdmin(adminId, req.query.admin_password))) {
     return res.status(403).json({ error: 'Only IG001 and IG002 can access this feature' });
   }
 
@@ -4526,7 +4532,7 @@ app.get('/admin/date-change-request-subjects', async (req, res) => {
 
 app.get('/admin/date-change-request-students', async (req, res) => {
   const adminId = normalizeDateChangeAdminId(req.query.admin_id);
-  if (!isDateChangeAdmin(adminId)) {
+  if (!(await verifyDateChangeAdmin(adminId, req.body?.admin_password))) {
     return res.status(403).json({ error: 'Only IG001 and IG002 can access this feature' });
   }
 

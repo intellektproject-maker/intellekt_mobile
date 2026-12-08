@@ -27,6 +27,8 @@ class _TestBatchEditRequestsScreenState
   bool _loading = true;
   bool _saving = false;
   String? _error;
+  String? _actionMessage;
+  bool _actionIsError = false;
   List<Map<String, dynamic>> _requests = [];
 
   String get _id => widget.userId.trim().toUpperCase();

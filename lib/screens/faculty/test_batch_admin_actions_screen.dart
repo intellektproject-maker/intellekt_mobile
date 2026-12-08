@@ -599,7 +599,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
     final entered = _students.where((s) => s.marks.text.trim().isNotEmpty &&
         (_isAdmin && _editingExisting || !s.hasSavedMark)).toList();
     if (entered.isEmpty) {
-      setState(() { _error = 'Enter marks for at least one student before saving.'; _error = null; });
+      setState(() { _error = 'Enter marks for at least one student before saving.'; _markErrorsByRoll.clear(); });
       return;
     }
 
@@ -630,7 +630,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
     if (!await _confirmAbsent(absent)) return;
     if (!await _confirmSubmit()) return;
 
-    setState(() { _saving = true; _error = null; _message = null; });
+    setState(() { _saving = true; _error = null; _message = null; _markErrorsByRoll.clear(); });
     try {
       final records = entered.map((s) => {
         'roll_no': s.rollNo,

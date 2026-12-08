@@ -502,8 +502,6 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (_error != null) _notice(_error!, error: true),
-          if (_message != null) _notice(_message!, error: false),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -673,6 +671,8 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
               ElevatedButton(onPressed: _saving ? null : _saveMarks,
                 child: _saving ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : Text(_hasExistingMarks && !_isAdmin ? 'Save All Approved Edits' : (_hasExistingMarks ? 'Save Changes' : 'Save Marks'))),
+            if (_error != null) _notice(_error!, error: true),
+            if (_message != null) _notice(_message!, error: false),
           ],
         ],
       ),

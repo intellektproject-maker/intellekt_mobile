@@ -85,10 +85,16 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
 
   Map<String, dynamic>? _requestFor(Map<String, dynamic> test) {
     final key = 'TEST:${test['id']}'.toUpperCase();
-    for (final request in _requests) {
-      if ((request['roll_no'] ?? '').toString().trim().toUpperCase() == key) return request;
-    }
-    return null;
+    final matches = _requests.where((request) =>
+      (request['roll_no'] ?? '').toString().trim().toUpperCase() == key
+    ).toList();
+    if (matches.isEmpty) return null;
+    matches.sort((a, b) {
+      final aDate = DateTime.tryParse((a['created_at'] ?? '').toString()) ?? DateTime(1970);
+      final bDate = DateTime.tryParse((b['created_at'] ?? '').toString()) ?? DateTime(1970);
+      return bDate.compareTo(aDate);
+    });
+    return matches.first;
   }
 
   Future<void> _requestEdit(Map<String, dynamic> test) async {
@@ -241,6 +247,9 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
         await _load();
       } catch (e) {
         if (mounted) setState(() => _error = _errorText(e));
+        if (e is DioException && e.response?.statusCode == 409) {
+          await _load();
+        }
       } finally {
         if (mounted) setState(() => _saving = false);
       }

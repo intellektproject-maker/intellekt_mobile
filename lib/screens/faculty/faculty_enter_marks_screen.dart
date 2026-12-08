@@ -41,6 +41,9 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   bool _saving = false;
   String? _error;
   String? _message;
+  String? _chapterError;
+  String? _portionsError;
+  String? _marksError;
 
   @override
   void dispose() {
@@ -414,17 +417,18 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
     // Existing test metadata is retained for marks-only corrections.
     if (!isAdminMarksCorrection) {
       if (!RegExp(r'^(?:[1-9]\d*|combined)$', caseSensitive: false).hasMatch(chapterValue)) {
-        setState(() => _error = 'Chapter must be a number or combined.');
+        setState(() { _chapterError = 'Chapter must be a number or combined.'; _portionsError = null; _marksError = null; _error = null; });
         return;
       }
       if (_portions.text.trim().isEmpty) {
-        setState(() => _error = 'Enter the portions for this test.');
+        setState(() { _chapterError = null; _portionsError = 'Enter the portions for this test.'; _marksError = null; _error = null; });
         return;
       }
     }
+    setState(() { _chapterError = null; _portionsError = null; _marksError = null; _error = null; });
     final missing = _students.where((s) => s.marks.text.trim().isEmpty).toList();
     if (missing.isNotEmpty) {
-      await _showMissing(missing);
+      setState(() => _marksError = 'Enter marks for: ${missing.map((s) => s.rollNo).join(', ')}.');
       return;
     }
 
@@ -435,7 +439,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       return number == null || number < 0 || number > 100000;
     }).toList();
     if (invalid.isNotEmpty) {
-      setState(() => _error = 'Enter a whole number from 0 to 100000, or A for absent.');
+      setState(() => _marksError = 'Enter a whole number from 0 to 100000, or A for absent for: ${invalid.map((s) => s.rollNo).join(', ')}.');
       return;
     }
 
@@ -446,7 +450,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
         return value != 'A' && (int.tryParse(value) ?? 0) > maxMarks;
       }).toList();
       if (overMax.isNotEmpty) {
-        setState(() => _error = 'Marks cannot exceed the maximum of $maxMarks for this test.');
+        setState(() => _marksError = 'Marks cannot exceed $maxMarks for: ${overMax.map((s) => s.rollNo).join(', ')}.');
         return;
       }
     }
@@ -587,19 +591,23 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
             const SizedBox(height: 12),
             TextField(
               controller: _chapter,
-              decoration: const InputDecoration(
+              onChanged: (_) { if (_chapterError != null) setState(() => _chapterError = null); },
+              decoration: InputDecoration(
                 labelText: 'Chapter',
                 hintText: 'Enter chapter number or combined',
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
+                errorText: _chapterError,
               ),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: _portions,
-              decoration: const InputDecoration(
+              onChanged: (_) { if (_portionsError != null) setState(() => _portionsError = null); },
+              decoration: InputDecoration(
                 labelText: 'Portions',
                 hintText: 'Enter portions covered in this test',
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
+                errorText: _portionsError,
               ),
             ),
             if (_hasExistingMarks && _isAdmin)
@@ -666,6 +674,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                 ]),
               ),
             )),
+            if (_marksError != null) Padding(padding: const EdgeInsets.only(top: 4, bottom: 8), child: Text(_marksError!, style: const TextStyle(color: Colors.red, fontSize: 12))),
             const SizedBox(height: 8),
             if (!_hasExistingMarks || (_isAdmin && _editingExisting) || (_hasExistingMarks && !_isAdmin && _overallEditRequest?['status'] == 'Approved'))
               ElevatedButton(onPressed: _saving ? null : _saveMarks,

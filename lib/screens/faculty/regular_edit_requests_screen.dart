@@ -24,6 +24,8 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
   bool _loading = true;
   bool _saving = false;
   String? _error;
+  String? _actionMessage;
+  bool _actionIsError = false;
 
   String get _id => widget.userId.trim().toUpperCase();
   bool get _isAdmin => _id == 'IG001' || _id == 'IG002';

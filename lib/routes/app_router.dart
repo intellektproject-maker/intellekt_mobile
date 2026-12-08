@@ -17,6 +17,7 @@ import '../screens/faculty/faculty_post_test_screen.dart';
 import '../screens/faculty/faculty_enter_marks_screen.dart';
 import '../screens/faculty/faculty_enter_attendance_screen.dart';
 import '../screens/faculty/faculty_enquiries_requests_screen.dart';
+import '../screens/faculty/date_change_request_tracking_screen.dart';
 import '../screens/faculty/faculty_student_records_screen.dart';
 import '../screens/faculty/manage_students_screen.dart';
 import '../screens/faculty/manage_faculty_screen.dart';
@@ -84,6 +85,7 @@ class AppRouter {
             location == AppRoutes.facultyEnterMarks ||
             location == AppRoutes.facultyEnterAttendance ||
             location == AppRoutes.facultyEnquiriesRequests ||
+            location == AppRoutes.facultyDateChangeRequests ||
             location == AppRoutes.facultyStudentRecords ||
             location == AppRoutes.manageStudents ||
             location == AppRoutes.manageFaculty;
@@ -186,6 +188,19 @@ class AppRouter {
           },
           builder: (context, state) => FacultyStudentRecordsScreen(
             facultyId: authProvider.user?.id.trim().toUpperCase() ?? '',
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.facultyDateChangeRequests,
+          redirect: (context, state) {
+            final userId = authProvider.user?.id.trim().toUpperCase() ?? '';
+            if (!const {'IG001', 'IG002'}.contains(userId)) {
+              return AppRoutes.facultyProfile;
+            }
+            return null;
+          },
+          builder: (context, state) => DateChangeRequestTrackingScreen(
+            adminId: authProvider.user?.id.trim().toUpperCase() ?? '',
           ),
         ),
         GoRoute(

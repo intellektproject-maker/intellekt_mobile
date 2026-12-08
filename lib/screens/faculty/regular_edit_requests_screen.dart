@@ -260,7 +260,13 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
             final status = (r['status'] ?? 'Pending').toString();
             final type = (r['record_type'] ?? 'marks').toString();
             final student = (r['student_name'] ?? r['roll_no'] ?? '-').toString();
-            final record = type == 'attendance' ? 'Attendance • ${r['attendance_date'] ?? '-'}' : 'Marks • ${r['test_code'] ?? '-'}';
+            final record = type == 'delete_test'
+                ? 'Delete Test • ${r['test_code'] ?? '-'}'
+                : type == 'schedule'
+                    ? 'Test Schedule • ${r['test_code'] ?? '-'}'
+                    : type == 'attendance'
+                        ? 'Attendance • ${r['attendance_date'] ?? '-'}'
+                        : 'Marks • ${r['test_code'] ?? '-'}';
             return Card(
               color: AppColors.surface,
               margin: const EdgeInsets.only(bottom: 10),

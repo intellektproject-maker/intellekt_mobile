@@ -261,35 +261,15 @@ class _TestBatchRegistrationScreenState
                               DateTime(picked.year, picked.month, picked.day);
                           final alreadyRegisteredCode =
                               _registeredTestForDate(normalized, testCode);
-                          if (alreadyRegisteredCode != null) {
-                            setSheetState(() {
-                              dateConflict = true;
-                              selectedSlot = null;
-                            });
-                            await _showAlreadyRegisteredDialog(
-                              alreadyRegisteredCode,
-                            );
-                            return;
-                          }
                           final newSlots =
                               _availableSlotsForStudent(normalized, duration);
-                          if (newSlots.isEmpty) {
-                            setSheetState(() {
-                              dateConflict = true;
-                              selectedSlot = null;
-                            });
-                            _showMessage(
-                              'You have already registered for a test in this slot.',
-                              isError: true,
-                            );
-                            return;
-                          }
 
                           setSheetState(() {
                             dialogDate = normalized;
                             dialogSlots = newSlots;
                             selectedSlot = null;
-                            dateConflict = false;
+                            dateConflict = alreadyRegisteredCode != null ||
+                                newSlots.isEmpty;
                           });
                         },
                         icon: const Icon(Icons.calendar_month_outlined),
@@ -297,6 +277,34 @@ class _TestBatchRegistrationScreenState
                           DateFormat('EEEE, dd MMM yyyy').format(dialogDate),
                         ),
                       ),
+                      if (dateConflict) ...[
+                        const SizedBox(height: 12),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.red.shade50,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: Colors.red.shade200),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(Icons.error_outline, color: Colors.red.shade700),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'You have already registered for a test in this slot.',
+                                  style: TextStyle(
+                                    color: Colors.red.shade800,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 18),
                       const Text(
                         'Available slot',

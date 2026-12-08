@@ -177,7 +177,7 @@ class _TestBatchEditRequestsScreenState
       await _load();
       if (mounted) setState(() { _actionMessage = 'Approved edit saved successfully.'; _actionIsError = false; });
     } catch (error) {
-      if (mounted) setState(() => _error = _errorText(error));
+      if (mounted) setState(() { _actionMessage = _errorText(error); _actionIsError = true; });
     } finally {
       if (mounted) setState(() => _saving = false);
     }

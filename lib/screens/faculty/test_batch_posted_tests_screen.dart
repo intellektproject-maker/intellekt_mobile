@@ -142,6 +142,48 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
     return matches.first;
   }
 
+  Future<void> _deleteTest(Map<String, dynamic> test) async {
+    final testCode = (test['test_code'] ?? 'this test').toString();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Posted Test?'),
+        content: Text(_isAdmin
+            ? 'Are you sure you want to permanently delete $testCode?'
+            : 'Send a deletion request for $testCode to IG001/IG002 for approval?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade800),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(_isAdmin ? 'Delete Test' : 'Request Deletion'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() { _saving = true; _error = null; _message = null; });
+    try {
+      if (_isAdmin) {
+        await _api.delete('/test-batch/tests/${test['id']}', data: {'adminId': _facultyId});
+        if (mounted) setState(() => _message = 'Test $testCode deleted successfully.');
+      } else {
+        final response = await _api.post('/test-batch/record-edit-requests/delete-test', data: {
+          'facultyId': _facultyId,
+          'test_id': test['id'],
+        });
+        if (mounted) setState(() => _message = response.data is Map
+            ? (response.data['message'] ?? 'Deletion request sent to IG001/IG002.').toString()
+            : 'Deletion request sent to IG001/IG002.');
+      }
+      await _load();
+    } catch (e) {
+      if (mounted) setState(() => _error = _errorText(e));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   Future<void> _requestEdit(Map<String, dynamic> test) async {
     final request = _requestFor(test);
     if (request?['status'] == 'Pending') {
@@ -441,6 +483,16 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
                               : pending
                                   ? const OutlinedButton(onPressed: null, child: Text('Edit Request Pending — Await Approval'))
                                   : FilledButton.icon(onPressed: _saving ? null : () => _requestEdit(test), icon: const Icon(Icons.edit_note_outlined), label: Text(approved ? 'Edit Schedule' : 'Request Edit')),
+                        ),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: _saving ? null : () => _deleteTest(test),
+                            icon: Icon(Icons.delete_outline, color: Colors.red.shade800),
+                            label: Text(_isAdmin ? 'Delete Test' : 'Request Delete Permission'),
+                            style: OutlinedButton.styleFrom(foregroundColor: Colors.red.shade800),
+                          ),
                         ),
                       ]),
                     ),

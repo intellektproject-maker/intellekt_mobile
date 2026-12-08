@@ -98,7 +98,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
 
   Future<void> _loadStudents() async {
     if (_classKey == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Select a class first.')));
+      _show('Select a class first.');
       return;
     }
     final selected = _classes.firstWhere((c) => '${c['board'] ?? ''}||${c['class'] ?? c['class_name'] ?? ''}' == _classKey);

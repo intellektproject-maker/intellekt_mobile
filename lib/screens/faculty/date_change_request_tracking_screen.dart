@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../services/student/date_change_request_service.dart';
+import '../../services/student/date_change_request_service.dart';
 
 class DateChangeRequestTrackingScreen extends StatefulWidget {
   final String adminId;

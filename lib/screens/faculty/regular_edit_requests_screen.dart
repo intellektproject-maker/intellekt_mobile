@@ -98,7 +98,7 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
     if (roll.isEmpty || (_recordType == 'marks' && testCode.isEmpty) ||
         (_recordType == 'attendance' && (_attendanceDate.text.trim().isEmpty ||
          (_recordScope == 'regular' && (subjectId == null || subjectId <= 0))))) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Fill in the student roll number and all record details.')));
+      setState(() { _actionMessage = 'Fill in the student roll number and all record details.'; _actionIsError = true; });
       return;
     }
     setState(() => _saving = true);
@@ -114,10 +114,10 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
       });
       if (!mounted) return;
       _roll.clear(); _testCode.clear(); _attendanceDate.clear(); _subjectName.clear();
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${isTestBatch ? 'Test Batch' : 'Regular Student'} edit approval request sent.')));
+      setState(() { _actionMessage = '${isTestBatch ? 'Test Batch' : 'Regular Student'} edit approval request sent.'; _actionIsError = false; });
       await _load();
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
+      if (mounted) setState(() { _actionMessage = e.toString().replaceFirst('Exception: ', ''); _actionIsError = true; });
     } finally { if (mounted) setState(() => _saving = false); }
   }
 
@@ -138,8 +138,9 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
       final source = request['_source'] == 'test_batch' ? 'test-batch/record-edit-requests' : 'record-edit-requests';
       await _api.put('/$source/${request['id']}/review', data: {'adminId': _id, 'decision': decision});
       await _load();
+      if (mounted) setState(() { _actionMessage = decision == 'approve' ? 'Edit request approved.' : 'Edit request rejected.'; _actionIsError = false; });
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
+      if (mounted) setState(() { _actionMessage = e.toString().replaceFirst('Exception: ', ''); _actionIsError = true; });
     }
   }
 
@@ -172,16 +173,10 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
         'facultyId': _id,
         'newValue': value.trim(),
       });
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Approved edit saved successfully.')),
-        );
-      }
+      if (mounted) setState(() { _actionMessage = 'Approved edit saved successfully.'; _actionIsError = false; });
       await _load();
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
-      );
+      if (mounted) setState(() { _actionMessage = e.toString().replaceFirst('Exception: ', ''); _actionIsError = true; });
     }
   }
 
@@ -289,6 +284,13 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
               ),
             );
           }),
+          if (_actionMessage != null) Card(
+            color: _actionIsError ? Colors.red.shade50 : Colors.green.shade50,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(_actionMessage!, style: TextStyle(color: _actionIsError ? Colors.red.shade800 : Colors.green.shade800)),
+            ),
+          ),
         ],
       ),
     );

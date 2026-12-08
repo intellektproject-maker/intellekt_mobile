@@ -248,13 +248,7 @@ app.get('/health', async (req, res) => {
 	}
 });
 
-app.get('/_debug/student-answer-sheet-data/:rollNo', (req, res) => {
-	res.json({
-		ok: true,
-		route: '/student-answer-sheet-data/:rollNo',
-		params: req.params
-	});
-});
+
 
 /* =========================================================
 	LOGIN / AUTH

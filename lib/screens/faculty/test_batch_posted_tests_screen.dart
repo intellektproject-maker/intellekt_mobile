@@ -17,6 +17,11 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
   List<Map<String, dynamic>> _tests = [];
   List<Map<String, dynamic>> _requests = [];
   List<Map<String, dynamic>> _series = [];
+  String? _selectedClass;
+  String? _selectedSubject;
+  String? _selectedSeries;
+  String _testCodeQuery = '';
+  final TextEditingController _testCodeController = TextEditingController();
   bool _loading = true;
   bool _saving = false;
   String? _error;
@@ -81,6 +86,49 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
       }
     }
     return error.toString().replaceFirst('Exception: ', '');
+  }
+
+  String _classOf(Map<String, dynamic> test) =>
+      (test['class_name'] ?? test['class'] ?? '').toString().trim();
+
+  List<String> get _availableClasses => _tests
+      .map(_classOf).where((value) => value.isNotEmpty).toSet().toList()
+    ..sort();
+
+  List<String> get _availableSubjects => _tests
+      .map((test) => (test['subject_name'] ?? '').toString().trim())
+      .where((value) => value.isNotEmpty).toSet().toList()
+    ..sort();
+
+  List<String> get _availableSeries => _tests
+      .map((test) => (test['test_series_name'] ?? '').toString().trim())
+      .where((value) => value.isNotEmpty).toSet().toList()
+    ..sort();
+
+  List<String> get _availableTestCodes => _tests
+      .map((test) => (test['test_code'] ?? '').toString().trim())
+      .where((value) => value.isNotEmpty).toSet().toList()
+    ..sort();
+
+  List<Map<String, dynamic>> get _filteredTests => _tests.where((test) {
+    final className = _classOf(test);
+    final subject = (test['subject_name'] ?? '').toString().trim();
+    final series = (test['test_series_name'] ?? '').toString().trim();
+    final code = (test['test_code'] ?? '').toString().toLowerCase();
+    return (_selectedClass == null || className == _selectedClass) &&
+        (_selectedSubject == null || subject == _selectedSubject) &&
+        (_selectedSeries == null || series == _selectedSeries) &&
+        (_testCodeQuery.isEmpty || code.contains(_testCodeQuery.toLowerCase()));
+  }).toList();
+
+  void _clearFilters() {
+    setState(() {
+      _selectedClass = null;
+      _selectedSubject = null;
+      _selectedSeries = null;
+      _testCodeQuery = '';
+      _testCodeController.clear();
+    });
   }
 
   Map<String, dynamic>? _requestFor(Map<String, dynamic> test) {
@@ -275,8 +323,113 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
               children: [
                 if (_error != null) _notice(_error!, true),
                 if (_message != null) _notice(_message!, false),
-                if (_tests.isEmpty) const Card(child: ListTile(title: Text('No posted tests found.'))),
-                ..._tests.map((test) {
+                if (_tests.isNotEmpty) ...[
+                  Card(
+                    margin: const EdgeInsets.only(bottom: 14),
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Expanded(
+                                child: Text('Filter Tests', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                              ),
+                              TextButton.icon(
+                                onPressed: _clearFilters,
+                                icon: const Icon(Icons.clear_all),
+                                label: const Text('Clear'),
+                              ),
+                            ],
+                          ),
+                          if (_availableClasses.isNotEmpty)
+                            DropdownButtonFormField<String>(
+                              value: _selectedClass,
+                              isExpanded: true,
+                              decoration: const InputDecoration(labelText: 'Class'),
+                              items: [
+                                const DropdownMenuItem<String>(value: null, child: Text('All Classes')),
+                                ..._availableClasses.map((value) => DropdownMenuItem(value: value, child: Text(value))),
+                              ],
+                              onChanged: (value) => setState(() => _selectedClass = value),
+                            ),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            value: _selectedSubject,
+                            isExpanded: true,
+                            decoration: const InputDecoration(labelText: 'Subject'),
+                            items: [
+                              const DropdownMenuItem<String>(value: null, child: Text('All Subjects')),
+                              ..._availableSubjects.map((value) => DropdownMenuItem(value: value, child: Text(value))),
+                            ],
+                            onChanged: (value) => setState(() => _selectedSubject = value),
+                          ),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            value: _selectedSeries,
+                            isExpanded: true,
+                            decoration: const InputDecoration(labelText: 'Test Series'),
+                            items: [
+                              const DropdownMenuItem<String>(value: null, child: Text('All Test Series')),
+                              ..._availableSeries.map((value) => DropdownMenuItem(value: value, child: Text(value))),
+                            ],
+                            onChanged: (value) => setState(() => _selectedSeries = value),
+                          ),
+                          const SizedBox(height: 8),
+                          Autocomplete<String>(
+                            optionsBuilder: (textEditingValue) {
+                              final query = textEditingValue.text.trim().toLowerCase();
+                              if (query.isEmpty) return const Iterable<String>.empty();
+                              return _availableTestCodes.where((code) => code.toLowerCase().contains(query));
+                            },
+                            onSelected: (value) => setState(() {
+                              _testCodeController.text = value;
+                              _testCodeQuery = value;
+                            }),
+                            fieldViewBuilder: (context, controller, focusNode, onSubmit) {
+                              if (controller.text != _testCodeController.text) {
+                                controller.value = _testCodeController.value;
+                              }
+                              controller.addListener(() {
+                                if (_testCodeController.text != controller.text) {
+                                  _testCodeController.value = controller.value;
+                                }
+                                if (_testCodeQuery != controller.text) {
+                                  setState(() => _testCodeQuery = controller.text.trim());
+                                }
+                              });
+                              return TextField(
+                                controller: controller,
+                                focusNode: focusNode,
+                                decoration: InputDecoration(
+                                  labelText: 'Test Code',
+                                  hintText: 'Type to find available test codes',
+                                  prefixIcon: const Icon(Icons.search),
+                                  suffixIcon: controller.text.isEmpty
+                                      ? null
+                                      : IconButton(
+                                          onPressed: () {
+                                            controller.clear();
+                                            _testCodeController.clear();
+                                            setState(() => _testCodeQuery = '');
+                                          },
+                                          icon: const Icon(Icons.close),
+                                        ),
+                                ),
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 8),
+                          Text('${_filteredTests.length} tests found', style: const TextStyle(color: Colors.grey)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+                if (_filteredTests.isEmpty)
+                  const Card(child: ListTile(title: Text('No matching tests found.'))),
+                ..._filteredTests.map((test) {
                   final request = _isAdmin ? null : _requestFor(test);
                   final pending = request?['status'] == 'Pending';
                   final approved = request?['status'] == 'Approved';

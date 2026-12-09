@@ -59,6 +59,8 @@ class ApiClient {
         parts[4] == 'mark-entry';
     return normalized == '/enquiries' ||
         normalized.startsWith('/enquiries/') ||
+        normalized.startsWith('/regular-mark-entry/') ||
+        normalized == '/regular-mark-entry/submit' ||
         normalized == '/student-count' ||
         normalized == '/subjects' ||
         normalized == '/test-batch/series' ||

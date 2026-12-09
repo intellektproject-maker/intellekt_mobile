@@ -385,13 +385,6 @@ class _FacultyProfileState extends State<FacultyProfile> {
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.primary,
         elevation: 0,
-        title: Text(
-          'Welcome, ${_faculty?.name.trim().isNotEmpty == true ? _faculty!.name : (_isAdmin ? 'Admin' : 'Faculty')}',
-          style: const TextStyle(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
       ),
       body: SafeArea(child: _buildBody()),
     );

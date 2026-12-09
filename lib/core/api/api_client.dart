@@ -45,6 +45,8 @@ class ApiClient {
         parts[3].isNotEmpty &&
         parts[4] == 'register';
     return normalized.startsWith('/test-batch/student-tests/') ||
+        normalized == '/test-batch/attendance' ||
+        normalized.startsWith('/test-batch/attendance/') ||
         isTestRegistration ||
         normalized.startsWith('/test-batch/record-edit-requests');
   }
@@ -59,6 +61,11 @@ class ApiClient {
         parts[4] == 'mark-entry';
     return normalized == '/enquiries' ||
         normalized.startsWith('/enquiries/') ||
+        normalized == '/classes' ||
+        normalized == '/students' ||
+        normalized.startsWith('/students/') ||
+        normalized == '/attendance' ||
+        normalized.startsWith('/attendance/') ||
         normalized.startsWith('/regular-mark-entry/') ||
         normalized == '/regular-mark-entry/submit' ||
         normalized == '/student-count' ||

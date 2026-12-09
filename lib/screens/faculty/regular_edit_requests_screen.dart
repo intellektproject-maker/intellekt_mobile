@@ -155,7 +155,8 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
         _actionMessage = responseData is Map ? (responseData['message'] ?? 'Request $returnedStatus.').toString() : 'Request $returnedStatus.';
         _actionIsError = false;
       });
-      try { await _load(); } catch (_) {}
+      // Keep the server-confirmed status in the card. Do not immediately
+      // overwrite it with a second list request that may hit a stale replica.
     } catch (e) {
       if (mounted) setState(() { _actionMessage = e.toString().replaceFirst('Exception: ', ''); _actionIsError = true; });
     }

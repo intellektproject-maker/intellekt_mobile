@@ -287,7 +287,7 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
                     const SizedBox(width: 8),
                     Expanded(child: OutlinedButton(onPressed: () => _review(r, 'decline'), child: const Text('Reject'))),
                   ]),
-                  if (!_isAdmin && status == 'Approved') SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: () => _apply(r), icon: const Icon(Icons.check_circle_outline), label: const Text('Apply approved edit'))),
+                  if (!_isAdmin && status == 'Approved' && type != 'delete_test') SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: () => _apply(r), icon: const Icon(Icons.check_circle_outline), label: const Text('Apply approved edit'))),
                 ]),
               ),
             );

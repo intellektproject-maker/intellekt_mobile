@@ -38,12 +38,25 @@ class ApiClient {
 
   static bool _usesTestBatchRegistrationApi(String path) {
     final normalized = path.startsWith('/') ? path : '/$path';
+    final parts = normalized.split('/');
+    final isTestRegistration = parts.length == 5 &&
+        parts[1] == 'test-batch' &&
+        parts[2] == 'tests' &&
+        parts[3].isNotEmpty &&
+        parts[4] == 'register';
     return normalized.startsWith('/test-batch/student-tests/') ||
-        RegExp(r'^/test-batch/tests/[^/]+/register
+        isTestRegistration ||
+        normalized.startsWith('/test-batch/record-edit-requests');
   }
 
   static bool _usesAdmissionApi(String path) {
     final normalized = path.startsWith('/') ? path : '/$path';
+    final parts = normalized.split('/');
+    final isTestMarkEntry = parts.length == 5 &&
+        parts[1] == 'test-batch' &&
+        parts[2] == 'tests' &&
+        parts[3].isNotEmpty &&
+        parts[4] == 'mark-entry';
     return normalized == '/enquiries' ||
         normalized.startsWith('/enquiries/') ||
         normalized == '/student-count' ||
@@ -51,7 +64,8 @@ class ApiClient {
         normalized == '/test-batch/series' ||
         normalized == '/test-batch/tests' ||
         normalized.startsWith('/test-batch/mark-entry/') ||
-        RegExp(r'^/test-batch/tests/[^/]+/mark-entry
+        isTestMarkEntry ||
+        normalized.startsWith('/test-batch/students');
   }
 
   BaseOptions get _baseOptions => BaseOptions(

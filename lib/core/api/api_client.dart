@@ -66,6 +66,8 @@ class ApiClient {
         normalized.startsWith('/students/') ||
         normalized == '/attendance' ||
         normalized.startsWith('/attendance/') ||
+        normalized == '/test-batch/attendance' ||
+        normalized.startsWith('/test-batch/attendance/') ||
         normalized.startsWith('/regular-mark-entry/') ||
         normalized == '/regular-mark-entry/submit' ||
         normalized == '/student-count' ||

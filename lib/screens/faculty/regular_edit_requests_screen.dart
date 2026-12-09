@@ -138,9 +138,24 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
     if (confirmed != true) return;
     try {
       final source = request['_source'] == 'test_batch' ? 'test-batch/record-edit-requests' : 'record-edit-requests';
-      await _api.put('/$source/${request['id']}/review', data: {'adminId': _id, 'decision': decision});
-      await _load();
-      if (mounted) setState(() { _actionMessage = decision == 'approve' ? 'Edit request approved.' : 'Edit request rejected.'; _actionIsError = false; });
+      final response = await _api.put('/$source/${request['id']}/review', data: {'adminId': _id, 'decision': decision});
+      final responseData = response.data;
+      final updatedRequest = responseData is Map && responseData['request'] is Map
+          ? Map<String, dynamic>.from(responseData['request'] as Map)
+          : <String, dynamic>{};
+      final returnedStatus = (updatedRequest['status'] ?? (decision == 'approve' ? 'Approved' : 'Declined')).toString();
+      if (!mounted) return;
+      setState(() {
+        final index = _requests.indexWhere((item) =>
+          item['_source'] == request['_source'] && item['id'].toString() == request['id'].toString()
+        );
+        if (index >= 0) {
+          _requests[index] = {..._requests[index], ...updatedRequest, '_source': request['_source'], 'status': returnedStatus};
+        }
+        _actionMessage = responseData is Map ? (responseData['message'] ?? 'Request $returnedStatus.').toString() : 'Request $returnedStatus.';
+        _actionIsError = false;
+      });
+      try { await _load(); } catch (_) {}
     } catch (e) {
       if (mounted) setState(() { _actionMessage = e.toString().replaceFirst('Exception: ', ''); _actionIsError = true; });
     }

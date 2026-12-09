@@ -44,6 +44,7 @@ class ApiClient {
         parts[2] == 'tests' &&
         parts[3].isNotEmpty &&
         parts[4] == 'register';
+
     return normalized.startsWith('/test-batch/student-tests/') ||
         isTestRegistration ||
         normalized.startsWith('/test-batch/record-edit-requests');
@@ -57,6 +58,12 @@ class ApiClient {
         parts[2] == 'tests' &&
         parts[3].isNotEmpty &&
         parts[4] == 'mark-entry';
+    final isRegisteredStudents = parts.length == 5 &&
+        parts[1] == 'test-batch' &&
+        parts[2] == 'tests' &&
+        parts[3].isNotEmpty &&
+        parts[4] == 'registered-students';
+
     return normalized == '/enquiries' ||
         normalized.startsWith('/enquiries/') ||
         normalized == '/classes' ||
@@ -64,10 +71,7 @@ class ApiClient {
         normalized.startsWith('/students/') ||
         normalized == '/attendance' ||
         normalized.startsWith('/attendance/') ||
-        normalized == '/test-batch/attendance' ||
-        normalized.startsWith('/test-batch/attendance/') ||
         normalized.startsWith('/regular-mark-entry/') ||
-        normalized == '/regular-mark-entry/submit' ||
         normalized == '/student-count' ||
         normalized == '/subjects' ||
         normalized == '/test-batch/series' ||
@@ -76,95 +80,7 @@ class ApiClient {
         normalized == '/test-batch/attendance' ||
         normalized.startsWith('/test-batch/attendance/') ||
         normalized == '/test-batch/attendance-report' ||
-        RegExp(r'^/test-batch/tests/[^/]+/registered-students
-        isTestMarkEntry ||
-        normalized.startsWith('/test-batch/students');
-  }
-
-  BaseOptions get _baseOptions => BaseOptions(
-        baseUrl: baseUrl,
-        connectTimeout: const Duration(seconds: 30),
-        receiveTimeout: const Duration(seconds: 30),
-        sendTimeout: const Duration(seconds: 30),
-        responseType: ResponseType.json,
-        contentType: Headers.jsonContentType,
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-        },
-      );
-
-  void _initializeInterceptors() {
-    _dio.interceptors.add(
-      InterceptorsWrapper(
-        onRequest: (options, handler) async {
-          if (_usesTestBatchRegistrationApi(options.path)) {
-            options.baseUrl = testBatchRegistrationApiBaseUrl;
-          } else if (_usesAdmissionApi(options.path)) {
-            options.baseUrl = admissionApiBaseUrl;
-          }
-          handler.next(options);
-        },
-        onResponse: (response, handler) => handler.next(response),
-        onError: (error, handler) => handler.next(error),
-      ),
-    );
-
-    if (kDebugMode) {
-      _dio.interceptors.add(
-        PrettyDioLogger(
-          requestHeader: true,
-          requestBody: true,
-          responseHeader: false,
-          responseBody: true,
-          error: true,
-          compact: true,
-          maxWidth: 120,
-        ),
-      );
-    }
-  }
-
-  Future<Response> get(
-    String endpoint, {
-    Map<String, dynamic>? queryParameters,
-  }) async {
-    return await _dio.get(endpoint, queryParameters: queryParameters);
-  }
-
-  Future<Response> post(
-    String endpoint, {
-    dynamic data,
-    Map<String, dynamic>? queryParameters,
-  }) async {
-    return await _dio.post(
-      endpoint,
-      data: data,
-      queryParameters: queryParameters,
-    );
-  }
-
-  Future<Response> put(
-    String endpoint, {
-    dynamic data,
-    Map<String, dynamic>? queryParameters,
-  }) async {
-    return await _dio.put(
-      endpoint,
-      data: data,
-      queryParameters: queryParameters,
-    );
-  }
-
-  Future<Response> patch(String endpoint, {dynamic data}) async {
-    return await _dio.patch(endpoint, data: data);
-  }
-
-  Future<Response> delete(String endpoint, {dynamic data}) async {
-    return await _dio.delete(endpoint, data: data);
-  }
-}
-).hasMatch(normalized) ||
+        isRegisteredStudents ||
         normalized.startsWith('/test-batch/mark-entry/') ||
         isTestMarkEntry ||
         normalized.startsWith('/test-batch/students');

@@ -563,8 +563,8 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
           ])),
           pw.SizedBox(height: 16),
           pw.TableHelper.fromTextArray(
-            headers: ['Student', 'Roll No', 'Marks', 'Percentage'], 
-            data: rows.map((row) => [row['name']!, row['roll']!, row['marks']!, row['percentage']!]).toList(), 
+            headers: ['Student', 'Roll No', 'Marks'], 
+            data: rows.map((row) => [row['name']!, row['roll']!, row['marks']!]).toList(), 
             headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: pdf.PdfColors.white),
             headerDecoration: const pw.BoxDecoration(color: pdf.PdfColors.indigo),
             cellStyle: const pw.TextStyle(fontSize: 9),
@@ -611,7 +611,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
         final tableTop = headerHeight;
         final xs = [margin, 440.0, 700.0, 900.0];
         drawText('Student', xs[0], tableTop, 21, bold: true); drawText('Roll No', xs[1], tableTop, 21, bold: true);
-        drawText('Marks', xs[2], tableTop, 21, bold: true); drawText('Percentage', xs[3], tableTop, 21, bold: true);
+        drawText('Marks', xs[2], tableTop, 21, bold: true); drawText('Band', xs[3], tableTop, 21, bold: true);
         canvas.drawLine(Offset(margin, tableTop + 42), Offset(width - margin, tableTop + 42), Paint()..color = const Color(0xFF777777)..strokeWidth = 2);
         for (var i = 0; i < rows.length; i++) {
           final row = rows[i], top = tableTop + 48 + i * rowHeight;
@@ -622,7 +622,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
           }
           drawText(row['name']!, xs[0], top + 18, 20); drawText(row['roll']!, xs[1], top + 18, 20);
           drawText(row['marks']!, xs[2], top + 18, 20);
-          drawText(withColour ? row['percentage']! : '${row['percentage']} (${row['band']})', xs[3], top + 18, 20);
+          drawText(row['band']!, xs[3], top + 18, 20);
         }
         final picture = recorder.endRecording();
         final image = await picture.toImage(width.toInt(), height.toInt());

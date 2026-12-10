@@ -1,5 +1,12 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:dio/dio.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:pdf/pdf.dart' as pdf;
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
@@ -483,6 +490,138 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
     }
   }
 
+  Color _markBandColor(double percentage) {
+    if (percentage < 35) return const Color(0xFFFFDADA);
+    if (percentage <= 60) return const Color(0xFFFFF1B8);
+    return const Color(0xFFD9F2DF);
+  }
+
+  String _markBandLabel(double percentage) => percentage < 35 ? 'Low' : percentage <= 60 ? 'Medium' : 'High';
+
+  double? _studentPercentage(_RegularMarkStudent student) {
+    final obtained = double.tryParse(student.marks.text.trim());
+    final maximum = double.tryParse((_test?['total_marks'] ?? '').toString());
+    if (obtained == null || maximum == null || maximum <= 0) return null;
+    return obtained / maximum * 100;
+  }
+
+  String _reportDate() {
+    final date = DateTime.tryParse((_test?['test_date'] ?? '').toString());
+    if (date == null) return _testDateString;
+    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+  }
+
+  Future<void> _exportSavedMarks() async {
+    if (!_hasExistingMarks || _students.isEmpty || _test == null) return;
+    String format = 'PDF';
+    bool withColour = true;
+    final choice = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Export student report'),
+          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Format', style: TextStyle(fontWeight: FontWeight.w700)),
+            RadioListTile<String>(contentPadding: EdgeInsets.zero, title: const Text('PDF'), value: 'PDF', groupValue: format, onChanged: (v) => setDialogState(() => format = v!)),
+            RadioListTile<String>(contentPadding: EdgeInsets.zero, title: const Text('Image (PNG)'), value: 'PNG', groupValue: format, onChanged: (v) => setDialogState(() => format = v!)),
+            const Divider(),
+            const Text('Colour option', style: TextStyle(fontWeight: FontWeight.w700)),
+            RadioListTile<bool>(contentPadding: EdgeInsets.zero, title: const Text('With Colour'), value: true, groupValue: withColour, onChanged: (v) => setDialogState(() => withColour = v!)),
+            RadioListTile<bool>(contentPadding: EdgeInsets.zero, title: const Text('Without Colour'), value: false, groupValue: withColour, onChanged: (v) => setDialogState(() => withColour = v!)),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+            ElevatedButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Export')),
+          ],
+        ),
+      ),
+    );
+    if (choice != true || !mounted) return;
+    try {
+      final className = (_test?['class'] ?? '-').toString();
+      final subject = (_test?['subject'] ?? '-').toString();
+      final portion = _portions.text.trim().isNotEmpty ? _portions.text.trim() : (_test?['portion'] ?? '-').toString();
+      final chapter = _chapter.text.trim().isNotEmpty ? _chapter.text.trim() : (_test?['chapter'] ?? '').toString();
+      final fullPortion = chapter.isEmpty || chapter == '-' ? portion : '$chapter • $portion';
+      final maximum = (_test?['total_marks'] ?? '-').toString();
+      final rows = _students.map((student) {
+        final value = student.marks.text.trim().toUpperCase();
+        final percentage = _studentPercentage(student);
+        return <String, String>{
+          'name': student.name, 'roll': student.rollNo, 'marks': value.isEmpty ? '-' : value,
+          'percentage': percentage == null ? '-' : '${percentage.toStringAsFixed(1)}%',
+          'band': percentage == null ? '-' : _markBandLabel(percentage),
+          'colour': percentage == null ? '' : (percentage < 35 ? 'red' : percentage <= 60 ? 'yellow' : 'green'),
+        };
+      }).toList();
+      if (format == 'PDF') {
+        final document = pw.Document();
+        document.addPage(pw.MultiPage(pageFormat: pdf.PdfPageFormat.a4, margin: const pw.EdgeInsets.all(32), build: (context) => [
+          pw.Text('INTELLEKT – Student Marks Report', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+          pw.SizedBox(height: 14),
+          pw.Container(padding: const pw.EdgeInsets.all(10), decoration: pw.BoxDecoration(border: pw.Border.all(color: pdf.PdfColors.grey)), child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+            pw.Text('Class: $className'), pw.Text('Subject: $subject'), pw.Text('Portion: $fullPortion'), pw.Text('Date: ${_reportDate()}'), pw.Text('Maximum marks: $maximum'),
+          ])),
+          pw.SizedBox(height: 16),
+          pw.TableHelper.fromTextArray(
+            headers: ['Student', 'Roll No', 'Marks', 'Percentage', if (!withColour) 'Band'],
+            data: rows.map((row) => [row['name']!, row['roll']!, row['marks']!, row['percentage']!, if (!withColour) row['band']!]).toList(),
+            headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: pdf.PdfColors.white),
+            headerDecoration: const pw.BoxDecoration(color: pdf.PdfColors.indigo),
+            cellStyle: const pw.TextStyle(fontSize: 9),
+            cellDecoration: (index, data, rowNum) {
+              if (!withColour) return const pw.BoxDecoration();
+              final band = rows[rowNum]['colour'];
+              final fill = band == 'red' ? pdf.PdfColors.red100 : band == 'yellow' ? pdf.PdfColors.yellow100 : band == 'green' ? pdf.PdfColors.green100 : pdf.PdfColors.white;
+              return pw.BoxDecoration(color: fill);
+            },
+          ),
+        ]));
+        await Printing.sharePdf(bytes: await document.save(), filename: 'marks_${_testCode.text.trim().toUpperCase()}.pdf');
+      } else {
+        const double width = 1200, margin = 48, headerHeight = 310, rowHeight = 76;
+        final height = headerHeight + rows.length * rowHeight + 80;
+        final recorder = ui.PictureRecorder();
+        final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, width, height));
+        canvas.drawRect(Rect.fromLTWH(0, 0, width, height), Paint()..color = const Color(0xFFFFFFFF));
+        void drawText(String text, double x, double y, double size, {bool bold = false}) {
+          final painter = TextPainter(text: TextSpan(text: text, style: TextStyle(fontSize: size, fontWeight: bold ? FontWeight.bold : FontWeight.normal, color: const Color(0xFF171717))), textDirection: TextDirection.ltr, maxLines: 2, ellipsis: '…')..layout(maxWidth: width - x - margin);
+          painter.paint(canvas, Offset(x, y));
+        }
+        drawText('INTELLEKT – Student Marks Report', margin, 38, 34, bold: true);
+        drawText('Class: $className', margin, 112, 23); drawText('Subject: $subject', margin, 150, 23);
+        drawText('Portion: $fullPortion', margin, 188, 23); drawText('Date: ${_reportDate()}', margin, 226, 23);
+        drawText('Maximum marks: $maximum', margin, 264, 23);
+        final tableTop = headerHeight;
+        final xs = [margin, 440.0, 700.0, 900.0];
+        drawText('Student', xs[0], tableTop, 21, bold: true); drawText('Roll No', xs[1], tableTop, 21, bold: true);
+        drawText('Marks', xs[2], tableTop, 21, bold: true); drawText('Percentage', xs[3], tableTop, 21, bold: true);
+        canvas.drawLine(Offset(margin, tableTop + 42), Offset(width - margin, tableTop + 42), Paint()..color = const Color(0xFF777777)..strokeWidth = 2);
+        for (var i = 0; i < rows.length; i++) {
+          final row = rows[i], top = tableTop + 48 + i * rowHeight;
+          if (withColour) {
+            final band = row['colour'];
+            final fill = band == 'red' ? const Color(0xFFFFDADA) : band == 'yellow' ? const Color(0xFFFFF1B8) : band == 'green' ? const Color(0xFFD9F2DF) : const Color(0xFFFFFFFF);
+            canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(margin - 8, top, width - margin * 2 + 16, rowHeight - 6), const Radius.circular(8)), Paint()..color = fill);
+          }
+          drawText(row['name']!, xs[0], top + 18, 20); drawText(row['roll']!, xs[1], top + 18, 20);
+          drawText(row['marks']!, xs[2], top + 18, 20);
+          drawText(withColour ? row['percentage']! : '${row['percentage']} (${row['band']})', xs[3], top + 18, 20);
+        }
+        final picture = recorder.endRecording();
+        final image = await picture.toImage(width.toInt(), height.toInt());
+        final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+        image.dispose(); picture.dispose();
+        if (byteData == null) throw Exception('Could not create PNG image.');
+        final bytes = byteData.buffer.asUint8List();
+        final savedPath = await FilePicker.platform.saveFile(dialogTitle: 'Save marks report', fileName: 'marks_${_testCode.text.trim().toUpperCase()}.png', type: FileType.custom, allowedExtensions: ['png'], bytes: Uint8List.fromList(bytes));
+        if (savedPath == null && mounted) { setState(() => _message = 'PNG export was cancelled.'); return; }
+      }
+      if (mounted) setState(() => _message = '$format report prepared successfully.');
+    } catch (error) {
+      if (mounted) setState(() => _error = 'Could not export report: $error');
+    }
+  }
   Widget _notice(String text, {required bool error}) => Container(
     margin: const EdgeInsets.only(bottom: 12),
     padding: const EdgeInsets.all(12),
@@ -681,6 +820,8 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
               ElevatedButton(onPressed: _saving ? null : _saveMarks,
                 child: _saving ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : Text(_hasExistingMarks && !_isAdmin ? 'Save All Approved Edits' : (_hasExistingMarks ? 'Save Changes' : 'Save Marks'))),
+            if (_hasExistingMarks && !_saving)
+              OutlinedButton.icon(onPressed: _exportSavedMarks, icon: const Icon(Icons.file_download_outlined), label: const Text('Export Report')),
             if (_error != null) _notice(_error!, error: true),
             if (_message != null) _notice(_message!, error: false),
           ],

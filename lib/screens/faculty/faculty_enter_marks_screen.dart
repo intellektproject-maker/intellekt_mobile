@@ -555,76 +555,76 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       }).toList();
       if (format == 'PDF') {
         final document = pw.Document();
-        document.addPage(pw.MultiPage(pageFormat: pdf.PdfPageFormat.a4, margin: const pw.EdgeInsets.all(32), build: (context) => [
-          pw.Text('INTELLEKT Student Marks Report', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
-          pw.SizedBox(height: 14),
-          pw.Container(
-            width: double.infinity,
-            padding: const pw.EdgeInsets.all(16),
-            decoration: pw.BoxDecoration(
-              color: pdf.PdfColors.blue50,
-              border: pw.Border.all(color: pdf.PdfColors.indigo, width: 1.2),
-              borderRadius: pw.BorderRadius.circular(10),
+        document.addPage(pw.MultiPage(
+          pageFormat: pdf.PdfPageFormat.a4,
+          margin: const pw.EdgeInsets.fromLTRB(30, 34, 30, 34),
+          build: (context) => [
+            pw.Text(
+              'INTELLEKT Student Marks Report',
+              style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold, color: pdf.PdfColors.black),
             ),
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
+            pw.SizedBox(height: 16),
+            pw.Container(
+              width: 290,
+              padding: const pw.EdgeInsets.all(10),
+              decoration: pw.BoxDecoration(
+                color: pdf.PdfColors.white,
+                border: pw.Border.all(color: pdf.PdfColors.grey600, width: 0.8),
+              ),
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text('Class: $className', style: const pw.TextStyle(fontSize: 10)),
+                  pw.SizedBox(height: 3),
+                  pw.Text('Subject: $subject', style: const pw.TextStyle(fontSize: 10)),
+                  pw.SizedBox(height: 3),
+                  pw.Text('Portion: $fullPortion', style: const pw.TextStyle(fontSize: 10)),
+                  pw.SizedBox(height: 3),
+                  pw.Text('Date: ${_reportDate()}', style: const pw.TextStyle(fontSize: 10)),
+                  pw.SizedBox(height: 3),
+                  pw.Text('Maximum marks: $maximum', style: const pw.TextStyle(fontSize: 10)),
+                ],
+              ),
+            ),
+            pw.SizedBox(height: 16),
+            pw.Table(
+              border: pw.TableBorder.all(color: pdf.PdfColors.grey800, width: 0.7),
+              columnWidths: {
+                0: const pw.FlexColumnWidth(2.2),
+                1: const pw.FlexColumnWidth(1.5),
+                2: const pw.FlexColumnWidth(1.2),
+              },
               children: [
-                pw.Text('TEST DETAILS', style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold, color: pdf.PdfColors.indigo, letterSpacing: 1.2)),
-                pw.SizedBox(height: 12),
-                pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-                  pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-                    pw.Text('CLASS', style: pw.TextStyle(fontSize: 8, color: pdf.PdfColors.grey700, fontWeight: pw.FontWeight.bold)),
-                    pw.SizedBox(height: 3),
-                    pw.Text(className, style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
-                  ])),
-                  pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-                    pw.Text('SUBJECT', style: pw.TextStyle(fontSize: 8, color: pdf.PdfColors.grey700, fontWeight: pw.FontWeight.bold)),
-                    pw.SizedBox(height: 3),
-                    pw.Text(subject, style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
-                  ])),
-                ]),
-                pw.SizedBox(height: 12),
-                pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-                  pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-                    pw.Text('PORTION', style: pw.TextStyle(fontSize: 8, color: pdf.PdfColors.grey700, fontWeight: pw.FontWeight.bold)),
-                    pw.SizedBox(height: 3),
-                    pw.Text(fullPortion, style: const pw.TextStyle(fontSize: 10)),
-                  ])),
-                  pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-                    pw.Text('DATE', style: pw.TextStyle(fontSize: 8, color: pdf.PdfColors.grey700, fontWeight: pw.FontWeight.bold)),
-                    pw.SizedBox(height: 3),
-                    pw.Text(_reportDate(), style: const pw.TextStyle(fontSize: 10)),
-                  ])),
-                  pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-                    pw.Text('MAXIMUM MARKS', style: pw.TextStyle(fontSize: 8, color: pdf.PdfColors.grey700, fontWeight: pw.FontWeight.bold)),
-                    pw.SizedBox(height: 3),
-                    pw.Text(maximum, style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
-                  ])),
-                ]),
+                pw.TableRow(
+                  decoration: const pw.BoxDecoration(color: pdf.PdfColors.indigo),
+                  children: ['Student', 'Roll No', 'Marks'].map((heading) => pw.Padding(
+                    padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+                    child: pw.Text(heading, style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: pdf.PdfColors.white)),
+                  )).toList(),
+                ),
+                ...rows.map((row) {
+                  final band = row['colour'];
+                  final fill = !withColour
+                      ? pdf.PdfColors.white
+                      : band == 'red'
+                          ? pdf.PdfColors.red100
+                          : band == 'yellow'
+                              ? pdf.PdfColors.yellow100
+                              : band == 'green'
+                                  ? pdf.PdfColors.green100
+                                  : pdf.PdfColors.white;
+                  return pw.TableRow(
+                    decoration: pw.BoxDecoration(color: fill),
+                    children: [row['name']!, row['roll']!, row['marks']!].map((value) => pw.Padding(
+                      padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                      child: pw.Text(value, style: const pw.TextStyle(fontSize: 9)),
+                    )).toList(),
+                  );
+                }),
               ],
             ),
-          ),
-          pw.SizedBox(height: 16),
-          pw.TableHelper.fromTextArray(
-            headers: ['Student', 'Roll No', 'Marks'], 
-            data: rows.map((row) => [row['name']!, row['roll']!, row['marks']!]).toList(), 
-            headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: pdf.PdfColors.white),
-            headerDecoration: const pw.BoxDecoration(color: pdf.PdfColors.indigo),
-            cellStyle: const pw.TextStyle(fontSize: 9),
-            cellDecoration: (index, data, rowNum) {
-              if (!withColour) return const pw.BoxDecoration();
-              // TableHelper includes the header in its row numbering.
-              // Convert to a data-row index and guard against header/out-of-range rows.
-              final dataRowIndex = rowNum - 1;
-              if (dataRowIndex < 0 || dataRowIndex >= rows.length) {
-                return const pw.BoxDecoration(color: pdf.PdfColors.white);
-              }
-              final band = rows[dataRowIndex]['colour'];
-              final fill = band == 'red' ? pdf.PdfColors.red100 : band == 'yellow' ? pdf.PdfColors.yellow100 : band == 'green' ? pdf.PdfColors.green100 : pdf.PdfColors.white;
-              return pw.BoxDecoration(color: fill);
-            },
-          ),
-        ]));
+          ],
+        ));
         final bytes = await document.save();
         final savedPath = await FilePicker.platform.saveFile(
           dialogTitle: 'Save marks report',

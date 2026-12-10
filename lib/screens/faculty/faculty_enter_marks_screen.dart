@@ -609,9 +609,9 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
         drawText('Portion: $fullPortion', margin, 188, 23); drawText('Date: ${_reportDate()}', margin, 226, 23);
         drawText('Maximum marks: $maximum', margin, 264, 23);
         final tableTop = headerHeight;
-        final xs = [margin, 440.0, 700.0, 900.0];
+        final xs = [margin, 520.0, 820.0];
         drawText('Student', xs[0], tableTop, 21, bold: true); drawText('Roll No', xs[1], tableTop, 21, bold: true);
-        drawText('Marks', xs[2], tableTop, 21, bold: true); drawText('Band', xs[3], tableTop, 21, bold: true);
+        drawText('Marks', xs[2], tableTop, 21, bold: true);
         canvas.drawLine(Offset(margin, tableTop + 42), Offset(width - margin, tableTop + 42), Paint()..color = const Color(0xFF777777)..strokeWidth = 2);
         for (var i = 0; i < rows.length; i++) {
           final row = rows[i], top = tableTop + 48 + i * rowHeight;
@@ -622,7 +622,6 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
           }
           drawText(row['name']!, xs[0], top + 18, 20); drawText(row['roll']!, xs[1], top + 18, 20);
           drawText(row['marks']!, xs[2], top + 18, 20);
-          drawText(row['band']!, xs[3], top + 18, 20);
         }
         final picture = recorder.endRecording();
         final image = await picture.toImage(width.toInt(), height.toInt());

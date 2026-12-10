@@ -570,7 +570,13 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
             cellStyle: const pw.TextStyle(fontSize: 9),
             cellDecoration: (index, data, rowNum) {
               if (!withColour) return const pw.BoxDecoration();
-              final band = rows[rowNum]['colour'];
+              // TableHelper includes the header in its row numbering.
+              // Convert to a data-row index and guard against header/out-of-range rows.
+              final dataRowIndex = rowNum - 1;
+              if (dataRowIndex < 0 || dataRowIndex >= rows.length) {
+                return const pw.BoxDecoration(color: pdf.PdfColors.white);
+              }
+              final band = rows[dataRowIndex]['colour'];
               final fill = band == 'red' ? pdf.PdfColors.red100 : band == 'yellow' ? pdf.PdfColors.yellow100 : band == 'green' ? pdf.PdfColors.green100 : pdf.PdfColors.white;
               return pw.BoxDecoration(color: fill);
             },
@@ -632,7 +638,10 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       }
       if (mounted) setState(() { _message = '$format report saved successfully.'; _error = null; });
     } catch (error) {
-      if (mounted) setState(() => _error = 'Could not export report: $error');
+      if (mounted) setState(() {
+        _message = null;
+        _error = 'Could not export report: $error';
+      });
     }
   }
   Widget _notice(String text, {required bool error}) => Container(

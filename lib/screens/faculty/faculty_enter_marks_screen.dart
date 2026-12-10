@@ -6,7 +6,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart' as pdf;
 import 'package:pdf/widgets.dart' as pw;
-import 'package:printing/printing.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
@@ -577,7 +576,18 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
             },
           ),
         ]));
-        await Printing.sharePdf(bytes: await document.save(), filename: 'marks_${_testCode.text.trim().toUpperCase()}.pdf');
+        final bytes = await document.save();
+        final savedPath = await FilePicker.platform.saveFile(
+          dialogTitle: 'Save marks report',
+          fileName: 'marks_${_testCode.text.trim().toUpperCase()}.pdf',
+          type: FileType.custom,
+          allowedExtensions: ['pdf'],
+          bytes: Uint8List.fromList(bytes),
+        );
+        if (savedPath == null) {
+          if (mounted) setState(() => _message = 'PDF export was cancelled. No file was saved.');
+          return;
+        }
       } else {
         const double width = 1200, margin = 48, headerHeight = 310, rowHeight = 76;
         final height = headerHeight + rows.length * rowHeight + 80;
@@ -615,9 +625,12 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
         if (byteData == null) throw Exception('Could not create PNG image.');
         final bytes = byteData.buffer.asUint8List();
         final savedPath = await FilePicker.platform.saveFile(dialogTitle: 'Save marks report', fileName: 'marks_${_testCode.text.trim().toUpperCase()}.png', type: FileType.custom, allowedExtensions: ['png'], bytes: Uint8List.fromList(bytes));
-        if (savedPath == null && mounted) { setState(() => _message = 'PNG export was cancelled.'); return; }
+        if (savedPath == null) {
+          if (mounted) setState(() => _message = 'PNG export was cancelled. No file was saved.');
+          return;
+        }
       }
-      if (mounted) setState(() => _message = '$format report prepared successfully.');
+      if (mounted) setState(() { _message = '$format report saved successfully.'; _error = null; });
     } catch (error) {
       if (mounted) setState(() => _error = 'Could not export report: $error');
     }

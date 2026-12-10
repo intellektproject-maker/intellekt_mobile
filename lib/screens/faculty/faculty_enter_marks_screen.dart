@@ -541,7 +541,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       final subject = (_test?['subject'] ?? '-').toString();
       final portion = _portions.text.trim().isNotEmpty ? _portions.text.trim() : (_test?['portion'] ?? '-').toString();
       final chapter = _chapter.text.trim().isNotEmpty ? _chapter.text.trim() : (_test?['chapter'] ?? '').toString();
-      final fullPortion = chapter.isEmpty || chapter == '-' ? portion : '$chapter • $portion';
+      final fullPortion = chapter.isEmpty || chapter == '-' ? portion : '$chapter - $portion';
       final maximum = (_test?['total_marks'] ?? '-').toString();
       final rows = _students.map((student) {
         final value = student.marks.text.trim().toUpperCase();
@@ -556,15 +556,15 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       if (format == 'PDF') {
         final document = pw.Document();
         document.addPage(pw.MultiPage(pageFormat: pdf.PdfPageFormat.a4, margin: const pw.EdgeInsets.all(32), build: (context) => [
-          pw.Text('INTELLEKT – Student Marks Report', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+          pw.Text('INTELLEKT Student Marks Report', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 14),
           pw.Container(padding: const pw.EdgeInsets.all(10), decoration: pw.BoxDecoration(border: pw.Border.all(color: pdf.PdfColors.grey)), child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
             pw.Text('Class: $className'), pw.Text('Subject: $subject'), pw.Text('Portion: $fullPortion'), pw.Text('Date: ${_reportDate()}'), pw.Text('Maximum marks: $maximum'),
           ])),
           pw.SizedBox(height: 16),
           pw.TableHelper.fromTextArray(
-            headers: ['Student', 'Roll No', 'Marks', 'Percentage', if (!withColour) 'Band'],
-            data: rows.map((row) => [row['name']!, row['roll']!, row['marks']!, row['percentage']!, if (!withColour) row['band']!]).toList(),
+            headers: ['Student', 'Roll No', 'Marks', 'Percentage'], 
+            data: rows.map((row) => [row['name']!, row['roll']!, row['marks']!, row['percentage']!]).toList(), 
             headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: pdf.PdfColors.white),
             headerDecoration: const pw.BoxDecoration(color: pdf.PdfColors.indigo),
             cellStyle: const pw.TextStyle(fontSize: 9),

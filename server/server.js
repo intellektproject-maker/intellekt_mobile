@@ -552,9 +552,17 @@ app.get('/test-batch/student/:rollNo', async (req, res) => {
 		const result = await pool.query(
 			`SELECT s.roll_no, s.name, s.class, s.board, s.mode_of_education,
 					s.phone, s.email, s.school_name, s.test_series_id,
-					ts.name AS test_series_name
+					COALESCE(physics_series.name, legacy_series.name) AS physics_test_series_name,
+					COALESCE(mathematics_series.name, legacy_series.name) AS mathematics_test_series_name,
+					COALESCE(s.physics_test_series_id, s.test_series_id) AS physics_test_series_id,
+					COALESCE(s.mathematics_test_series_id, s.test_series_id) AS mathematics_test_series_id,
+					legacy_series.name AS test_series_name
 			 FROM test_batch_students s
-			 JOIN test_series ts ON ts.id = s.test_series_id
+			 LEFT JOIN test_series legacy_series ON legacy_series.id = s.test_series_id
+			 LEFT JOIN test_series physics_series
+				ON physics_series.id = COALESCE(s.physics_test_series_id, s.test_series_id)
+			 LEFT JOIN test_series mathematics_series
+				ON mathematics_series.id = COALESCE(s.mathematics_test_series_id, s.test_series_id)
 			 WHERE s.roll_no = $1`,
 			[rollNo]
 		);

@@ -462,7 +462,25 @@ app.put('/reset-password', async (req, res) => {
 			});
 		}
 
-		if (role === 'student') {
+		const normalizedId = String(id).toUpperCase().trim();
+
+		if (normalizedId.startsWith('IAT')) {
+			const result = await pool.query(
+				`
+				UPDATE test_batch_students
+				SET
+					password = $1,
+					must_reset_password = false
+				WHERE UPPER(TRIM(roll_no)) = $2
+				RETURNING roll_no
+				`,
+				[ newPassword, normalizedId ]
+			);
+
+			if (result.rowCount === 0) {
+				return res.status(404).json({ error: 'Test Batch student not found' });
+			}
+		} else if (role === 'student') {
 			await pool.query(
 				`
 				UPDATE students

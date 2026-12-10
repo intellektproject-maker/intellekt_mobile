@@ -24,7 +24,9 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
   final _password = TextEditingController();
   List<Map<String, dynamic>> _students = [];
   List<Map<String, dynamic>> _series = [];
-  String? _seriesId;
+  String? _physicsSeriesId;
+  String? _mathematicsSeriesId;
+  bool _sameSeriesForBoth = true;
   String? _editingRoll;
   bool _loading = true;
   bool _saving = false;
@@ -84,7 +86,9 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
         _students = rawStudents is List
             ? rawStudents.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
             : [];
-        _seriesId ??= _series.isEmpty ? null : _series.first['id']?.toString();
+        final defaultSeries = _series.isEmpty ? null : _series.first['id']?.toString();
+        _physicsSeriesId ??= defaultSeries;
+        _mathematicsSeriesId ??= _physicsSeriesId ?? defaultSeries;
         _page = 0;
         _loading = false;
       });
@@ -101,7 +105,9 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
     _formError = null;
     _name.clear(); _roll.clear(); _className.clear(); _board.clear();
     _subjects.clear(); _password.clear();
-    _seriesId = _series.isEmpty ? null : _series.first['id']?.toString();
+    _physicsSeriesId = _series.isEmpty ? null : _series.first['id']?.toString();
+    _mathematicsSeriesId = _physicsSeriesId;
+    _sameSeriesForBoth = true;
   }
 
   void _edit(Map<String, dynamic> student) {
@@ -112,7 +118,10 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
       _className.text = student['class']?.toString() ?? '';
       _board.text = student['board']?.toString() ?? '';
       _subjects.text = student['subjects']?.toString() ?? '';
-      _seriesId = student['test_series_id']?.toString();
+      final legacySeries = student['test_series_id']?.toString();
+      _physicsSeriesId = (student['physics_test_series_id'] ?? legacySeries)?.toString();
+      _mathematicsSeriesId = (student['mathematics_test_series_id'] ?? legacySeries)?.toString();
+      _sameSeriesForBoth = _physicsSeriesId == _mathematicsSeriesId;
       _password.clear();
     });
     _showForm();
@@ -189,13 +198,38 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
                 },
               ),
               const SizedBox(height: 10),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Same for both'),
+                value: _sameSeriesForBoth,
+                controlAffinity: ListTileControlAffinity.leading,
+                onChanged: (value) => setSheetState(() {
+                  _sameSeriesForBoth = value ?? false;
+                  if (_sameSeriesForBoth) _mathematicsSeriesId = _physicsSeriesId;
+                }),
+              ),
               DropdownButtonFormField<String>(
-                value: _series.any((s) => s['id'].toString() == _seriesId) ? _seriesId : null,
-                decoration: const InputDecoration(labelText: 'Test Series', border: OutlineInputBorder()),
+                value: _series.any((s) => s['id'].toString() == _physicsSeriesId) ? _physicsSeriesId : null,
+                decoration: const InputDecoration(labelText: 'Physics Test Series', border: OutlineInputBorder()),
                 items: _series.map((s) => DropdownMenuItem(
                   value: s['id'].toString(), child: Text(s['name']?.toString() ?? 'Series'))).toList(),
-                validator: (value) => value == null ? 'Select a test series' : null,
-                onChanged: (value) => setSheetState(() => _seriesId = value),
+                validator: (value) => value == null ? 'Select Physics Test Series' : null,
+                onChanged: (value) => setSheetState(() {
+                  _physicsSeriesId = value;
+                  if (_sameSeriesForBoth) _mathematicsSeriesId = value;
+                }),
+              ),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                value: _series.any((s) => s['id'].toString() == _mathematicsSeriesId) ? _mathematicsSeriesId : null,
+                decoration: const InputDecoration(labelText: 'Mathematics Test Series', border: OutlineInputBorder()),
+                items: _series.map((s) => DropdownMenuItem(
+                  value: s['id'].toString(), child: Text(s['name']?.toString() ?? 'Series'))).toList(),
+                validator: (value) => value == null ? 'Select Mathematics Test Series' : null,
+                onChanged: (value) => setSheetState(() {
+                  _mathematicsSeriesId = value;
+                  _sameSeriesForBoth = _physicsSeriesId == _mathematicsSeriesId;
+                }),
               ),
               const SizedBox(height: 10),
               TextField(controller: _password, obscureText: true,
@@ -208,8 +242,8 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
               FilledButton(
                 onPressed: _saving ? null : () async {
                   if (_roll.text.trim().isEmpty || _name.text.trim().isEmpty ||
-                      _className.text.trim().isEmpty || _subjects.text.trim().isEmpty || _seriesId == null) {
-                    setSheetState(() => _formError = 'Complete the roll number, name, class, subjects and test series fields.');
+                      _className.text.trim().isEmpty || _subjects.text.trim().isEmpty || _physicsSeriesId == null || _mathematicsSeriesId == null) {
+                    setSheetState(() => _formError = 'Complete the roll number, name, class, subjects, Physics Test Series and Mathematics Test Series fields.');
                     return;
                   }
                   setSheetState(() => _formError = null);
@@ -235,7 +269,9 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
         'class': _className.text.trim(),
         'board': _board.text.trim(),
         'subjects': _subjects.text.trim(),
-        'test_series_id': int.parse(_seriesId!),
+        'test_series_id': int.parse(_physicsSeriesId!),
+        'physics_test_series_id': int.parse(_physicsSeriesId!),
+        'mathematics_test_series_id': int.parse(_mathematicsSeriesId!),
         if (_password.text.isNotEmpty) 'password': _password.text,
       };
       if (_editingRoll == null) {

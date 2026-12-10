@@ -638,34 +638,19 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
           return;
         }
       } else {
-        const double width = 1200, margin = 48, headerHeight = 350, rowHeight = 76;
+        const double width = 1200, margin = 48, headerHeight = 310, rowHeight = 76;
         final height = headerHeight + rows.length * rowHeight + 80;
         final recorder = ui.PictureRecorder();
         final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, width, height));
         canvas.drawRect(Rect.fromLTWH(0, 0, width, height), Paint()..color = const Color(0xFFFFFFFF));
-        void drawText(String text, double x, double y, double size, {bool bold = false, Color color = const Color(0xFF171717), double maxWidth = 0}) {
-          final painter = TextPainter(text: TextSpan(text: text, style: TextStyle(fontSize: size, fontWeight: bold ? FontWeight.bold : FontWeight.normal, color: color)), textDirection: TextDirection.ltr, maxLines: 2, ellipsis: '…')..layout(maxWidth: maxWidth > 0 ? maxWidth : width - x - margin);
+        void drawText(String text, double x, double y, double size, {bool bold = false}) {
+          final painter = TextPainter(text: TextSpan(text: text, style: TextStyle(fontSize: size, fontWeight: bold ? FontWeight.bold : FontWeight.normal, color: const Color(0xFF171717))), textDirection: TextDirection.ltr, maxLines: 2, ellipsis: '…')..layout(maxWidth: width - x - margin);
           painter.paint(canvas, Offset(x, y));
         }
         drawText('INTELLEKT – Student Marks Report', margin, 38, 34, bold: true);
-        final detailsRect = RRect.fromRectAndRadius(
-          Rect.fromLTWH(margin, 92, width - margin * 2, 220),
-          const Radius.circular(16),
-        );
-        canvas.drawRRect(detailsRect, Paint()..color = const Color(0xFFF1F4FF));
-        canvas.drawRRect(detailsRect, Paint()..color = const Color(0xFF000351)..style = PaintingStyle.stroke..strokeWidth = 2);
-        drawText('TEST DETAILS', margin + 24, 112, 18, bold: true, color: const Color(0xFF000351));
-        const double leftColumn = margin + 24, rightColumn = 630;
-        drawText('CLASS', leftColumn, 154, 14, bold: true, color: const Color(0xFF62677A));
-        drawText(className, leftColumn, 176, 23, bold: true);
-        drawText('SUBJECT', rightColumn, 154, 14, bold: true, color: const Color(0xFF62677A));
-        drawText(subject, rightColumn, 176, 23, bold: true, maxWidth: 500);
-        drawText('PORTION', leftColumn, 226, 14, bold: true, color: const Color(0xFF62677A));
-        drawText(fullPortion, leftColumn, 248, 20, maxWidth: 500);
-        drawText('DATE', rightColumn, 226, 14, bold: true, color: const Color(0xFF62677A));
-        drawText(_reportDate(), rightColumn, 248, 20);
-        drawText('MAXIMUM MARKS', leftColumn, 278, 14, bold: true, color: const Color(0xFF62677A));
-        drawText(maximum, leftColumn + 175, 276, 20, bold: true);
+        drawText('Class: $className', margin, 112, 23); drawText('Subject: $subject', margin, 150, 23);
+        drawText('Portion: $fullPortion', margin, 188, 23); drawText('Date: ${_reportDate()}', margin, 226, 23);
+        drawText('Maximum marks: $maximum', margin, 264, 23);
         final tableTop = headerHeight;
         final xs = [margin, 520.0, 820.0];
         drawText('Student', xs[0], tableTop, 21, bold: true); drawText('Roll No', xs[1], tableTop, 21, bold: true);

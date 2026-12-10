@@ -558,9 +558,52 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
         document.addPage(pw.MultiPage(pageFormat: pdf.PdfPageFormat.a4, margin: const pw.EdgeInsets.all(32), build: (context) => [
           pw.Text('INTELLEKT Student Marks Report', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 14),
-          pw.Container(padding: const pw.EdgeInsets.all(10), decoration: pw.BoxDecoration(border: pw.Border.all(color: pdf.PdfColors.grey)), child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            pw.Text('Class: $className'), pw.Text('Subject: $subject'), pw.Text('Portion: $fullPortion'), pw.Text('Date: ${_reportDate()}'), pw.Text('Maximum marks: $maximum'),
-          ])),
+          pw.Container(
+            width: double.infinity,
+            padding: const pw.EdgeInsets.all(16),
+            decoration: pw.BoxDecoration(
+              color: pdf.PdfColors.blue50,
+              border: pw.Border.all(color: pdf.PdfColors.indigo, width: 1.2),
+              borderRadius: pw.BorderRadius.circular(10),
+            ),
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text('TEST DETAILS', style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold, color: pdf.PdfColors.indigo, letterSpacing: 1.2)),
+                pw.SizedBox(height: 12),
+                pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+                  pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+                    pw.Text('CLASS', style: pw.TextStyle(fontSize: 8, color: pdf.PdfColors.grey700, fontWeight: pw.FontWeight.bold)),
+                    pw.SizedBox(height: 3),
+                    pw.Text(className, style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
+                  ])),
+                  pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+                    pw.Text('SUBJECT', style: pw.TextStyle(fontSize: 8, color: pdf.PdfColors.grey700, fontWeight: pw.FontWeight.bold)),
+                    pw.SizedBox(height: 3),
+                    pw.Text(subject, style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
+                  ])),
+                ]),
+                pw.SizedBox(height: 12),
+                pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+                  pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+                    pw.Text('PORTION', style: pw.TextStyle(fontSize: 8, color: pdf.PdfColors.grey700, fontWeight: pw.FontWeight.bold)),
+                    pw.SizedBox(height: 3),
+                    pw.Text(fullPortion, style: const pw.TextStyle(fontSize: 10)),
+                  ])),
+                  pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+                    pw.Text('DATE', style: pw.TextStyle(fontSize: 8, color: pdf.PdfColors.grey700, fontWeight: pw.FontWeight.bold)),
+                    pw.SizedBox(height: 3),
+                    pw.Text(_reportDate(), style: const pw.TextStyle(fontSize: 10)),
+                  ])),
+                  pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+                    pw.Text('MAXIMUM MARKS', style: pw.TextStyle(fontSize: 8, color: pdf.PdfColors.grey700, fontWeight: pw.FontWeight.bold)),
+                    pw.SizedBox(height: 3),
+                    pw.Text(maximum, style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
+                  ])),
+                ]),
+              ],
+            ),
+          ),
           pw.SizedBox(height: 16),
           pw.TableHelper.fromTextArray(
             headers: ['Student', 'Roll No', 'Marks'], 
@@ -595,19 +638,34 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
           return;
         }
       } else {
-        const double width = 1200, margin = 48, headerHeight = 310, rowHeight = 76;
+        const double width = 1200, margin = 48, headerHeight = 350, rowHeight = 76;
         final height = headerHeight + rows.length * rowHeight + 80;
         final recorder = ui.PictureRecorder();
         final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, width, height));
         canvas.drawRect(Rect.fromLTWH(0, 0, width, height), Paint()..color = const Color(0xFFFFFFFF));
-        void drawText(String text, double x, double y, double size, {bool bold = false}) {
-          final painter = TextPainter(text: TextSpan(text: text, style: TextStyle(fontSize: size, fontWeight: bold ? FontWeight.bold : FontWeight.normal, color: const Color(0xFF171717))), textDirection: TextDirection.ltr, maxLines: 2, ellipsis: '…')..layout(maxWidth: width - x - margin);
+        void drawText(String text, double x, double y, double size, {bool bold = false, Color color = const Color(0xFF171717), double maxWidth = 0}) {
+          final painter = TextPainter(text: TextSpan(text: text, style: TextStyle(fontSize: size, fontWeight: bold ? FontWeight.bold : FontWeight.normal, color: color)), textDirection: TextDirection.ltr, maxLines: 2, ellipsis: '…')..layout(maxWidth: maxWidth > 0 ? maxWidth : width - x - margin);
           painter.paint(canvas, Offset(x, y));
         }
         drawText('INTELLEKT – Student Marks Report', margin, 38, 34, bold: true);
-        drawText('Class: $className', margin, 112, 23); drawText('Subject: $subject', margin, 150, 23);
-        drawText('Portion: $fullPortion', margin, 188, 23); drawText('Date: ${_reportDate()}', margin, 226, 23);
-        drawText('Maximum marks: $maximum', margin, 264, 23);
+        final detailsRect = RRect.fromRectAndRadius(
+          Rect.fromLTWH(margin, 92, width - margin * 2, 220),
+          const Radius.circular(16),
+        );
+        canvas.drawRRect(detailsRect, Paint()..color = const Color(0xFFF1F4FF));
+        canvas.drawRRect(detailsRect, Paint()..color = const Color(0xFF000351)..style = PaintingStyle.stroke..strokeWidth = 2);
+        drawText('TEST DETAILS', margin + 24, 112, 18, bold: true, color: const Color(0xFF000351));
+        const double leftColumn = margin + 24, rightColumn = 630;
+        drawText('CLASS', leftColumn, 154, 14, bold: true, color: const Color(0xFF62677A));
+        drawText(className, leftColumn, 176, 23, bold: true);
+        drawText('SUBJECT', rightColumn, 154, 14, bold: true, color: const Color(0xFF62677A));
+        drawText(subject, rightColumn, 176, 23, bold: true, maxWidth: 500);
+        drawText('PORTION', leftColumn, 226, 14, bold: true, color: const Color(0xFF62677A));
+        drawText(fullPortion, leftColumn, 248, 20, maxWidth: 500);
+        drawText('DATE', rightColumn, 226, 14, bold: true, color: const Color(0xFF62677A));
+        drawText(_reportDate(), rightColumn, 248, 20);
+        drawText('MAXIMUM MARKS', leftColumn, 278, 14, bold: true, color: const Color(0xFF62677A));
+        drawText(maximum, leftColumn + 175, 276, 20, bold: true);
         final tableTop = headerHeight;
         final xs = [margin, 520.0, 820.0];
         drawText('Student', xs[0], tableTop, 21, bold: true); drawText('Roll No', xs[1], tableTop, 21, bold: true);

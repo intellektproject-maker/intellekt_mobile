@@ -287,6 +287,12 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
       if (v == null || v.toString().trim().isEmpty) return '-';
       return v.toString();
     }
+    final currentStatus = (enquiry['status'] ?? '').toString().trim().toLowerCase();
+    final isRejected = currentStatus == 'rejected';
+    final isPending = currentStatus == 'pending';
+    final rejectionComment = value('reason') != '-'
+        ? value('reason')
+        : value('comment');
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -309,7 +315,8 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
                 _detail('Secondary Contact', value('secondary_contact')),
                 _detail('Reference', value('reference')),
                 _detail('Registered Date', _formatRegisteredDate(enquiry['created_at'])),
-                if ((enquiry['status'] ?? '').toString() == 'Pending') _detail('Pending Reason', (enquiry['reason'] ?? enquiry['comment'] ?? '-').toString()),
+                if (isPending) _detail('Pending Reason', rejectionComment),
+                if (isRejected) _detail('Rejection Comments', rejectionComment),
               ],
             ),
           ),
@@ -327,7 +334,7 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
                   },
                   child: const Text('Accept & Enrol'),
                 ),
-                if ((enquiry['status'] ?? '').toString() != 'Rejected') ...[
+                if (!isRejected) ...[
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
                     onPressed: () {
@@ -336,7 +343,7 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
                     },
                     child: const Text('Reject'),
                   ),
-                  if ((enquiry['status'] ?? '').toString() != 'Pending')
+                  if (!isPending)
                     OutlinedButton(
                       onPressed: () => _markAsPending(enquiry),
                       child: const Text('Mark as Pending'),

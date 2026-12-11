@@ -327,19 +327,21 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
                   },
                   child: const Text('Accept & Enrol'),
                 ),
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
-                  onPressed: () {
-                    Navigator.of(dialogContext).pop();
-                    _rejectEnquiry(enquiry);
-                  },
-                  child: const Text('Reject'),
-                ),
-                if ((enquiry['status'] ?? '').toString() != 'Pending')
+                if ((enquiry['status'] ?? '').toString() != 'Rejected') ...[
                   OutlinedButton(
-                    onPressed: () => _markAsPending(enquiry),
-                    child: const Text('Mark as Pending'),
+                    style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
+                    onPressed: () {
+                      Navigator.of(dialogContext).pop();
+                      _rejectEnquiry(enquiry);
+                    },
+                    child: const Text('Reject'),
                   ),
+                  if ((enquiry['status'] ?? '').toString() != 'Pending')
+                    OutlinedButton(
+                      onPressed: () => _markAsPending(enquiry),
+                      child: const Text('Mark as Pending'),
+                    ),
+                ],
               ],
             ),
           ),

@@ -22,9 +22,10 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
   static const int _pageSize = 5;
   int _enquiriesPage = 0;
   int _pendingPage = 0;
+  int _rejectedPage = 0;
 
   @override
-  void initState() { super.initState(); _tabs = TabController(length: 2, vsync: this); _loadEnquiries(); }
+  void initState() { super.initState(); _tabs = TabController(length: 3, vsync: this); _loadEnquiries(); }
   @override
   void dispose() { _tabs.dispose(); super.dispose(); }
 
@@ -214,14 +215,12 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
     final id = enquiry['id'];
     if (id == null) return;
 
-    // The web dashboard's Reject action deletes the enquiry; it does not
-    // update its status through PUT /enquiries/:id.
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Reject enquiry?'),
         content: Text(
-          'Reject and remove the enquiry for ${enquiry['student_name'] ?? 'this student'}? This action cannot be undone.',
+          'Move the enquiry for ${enquiry['student_name'] ?? 'this student'} to Rejected?',
         ),
         actions: [
           TextButton(
@@ -240,10 +239,14 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
     if (confirmed != true || !mounted) return;
 
     try {
-      await _api.delete('/enquiries/${Uri.encodeComponent(id.toString())}');
+      await _api.put('/enquiries/${Uri.encodeComponent(id.toString())}', data: {
+        'status': 'Rejected',
+        'comment': '',
+        'reason': '',
+      });
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enquiry rejected and removed.')),
+        const SnackBar(content: Text('Enquiry moved to Rejected.')),
       );
       await _loadEnquiries();
     } catch (e) {
@@ -516,7 +519,7 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
       bottom: TabBar(
         controller: _tabs,
         labelColor: AppColors.primary,
-        tabs: const [Tab(text: 'Enquiries'), Tab(text: 'Pending')],
+        tabs: const [Tab(text: 'Enquiries'), Tab(text: 'Pending'), Tab(text: 'Rejected')],
       ),
       actions: [IconButton(onPressed: _loadEnquiries, icon: const Icon(Icons.refresh))],
     ),
@@ -541,6 +544,15 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
         items: _enquiries.where((e) => (e['status'] ?? '').toString() == 'Pending').toList(),
         page: _pendingPage,
         onPageChanged: (value) => setState(() => _pendingPage = value),
+      ),
+      _state(
+        loading: _loadingEnquiries,
+        error: _enquiryError,
+        retry: _loadEnquiries,
+        empty: 'No rejected enquiries.',
+        items: _enquiries.where((e) => (e['status'] ?? '').toString() == 'Rejected').toList(),
+        page: _rejectedPage,
+        onPageChanged: (value) => setState(() => _rejectedPage = value),
       ),
     ]),
   );

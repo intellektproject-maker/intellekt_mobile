@@ -215,34 +215,21 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
     final id = enquiry['id'];
     if (id == null) return;
 
-    final confirmed = await showDialog<bool>(
+    final reason = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Reject enquiry?'),
-        content: Text(
-          'Move the enquiry for ${enquiry['student_name'] ?? 'this student'} to Rejected?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Reject'),
-          ),
-        ],
+      barrierDismissible: false,
+      builder: (_) => _RejectEnquiryDialog(
+        studentName: (enquiry['student_name'] ?? 'this student').toString(),
       ),
     );
 
-    if (confirmed != true || !mounted) return;
+    if (reason == null || !mounted) return;
 
     try {
       await _api.put('/enquiries/${Uri.encodeComponent(id.toString())}', data: {
         'status': 'Rejected',
-        'comment': '',
-        'reason': '',
+        'comment': reason,
+        'reason': reason,
       });
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -250,13 +237,21 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
       );
       await _loadEnquiries();
     } catch (e) {
+      var message = e.toString().replaceFirst('Exception: ', '');
+      if (e is DioException) {
+        final responseData = e.response?.data;
+        if (responseData is Map) {
+          final serverMessage = responseData['error'] ?? responseData['message'];
+          if (serverMessage != null && serverMessage.toString().trim().isNotEmpty) {
+            message = serverMessage.toString();
+          }
+        } else if (responseData is String && responseData.trim().isNotEmpty) {
+          message = responseData;
+        }
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Could not reject enquiry: ${e.toString().replaceFirst('Exception: ', '')}',
-            ),
-          ),
+          SnackBar(content: Text('Could not reject enquiry: $message')),
         );
       }
     }

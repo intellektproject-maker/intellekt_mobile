@@ -197,6 +197,8 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
         _seriesId = _series.isEmpty ? null : _series.first['id']?.toString();
         final wanted = (enquiry['subjects'] ?? '').toString().toLowerCase();
         _subjectChoice = wanted.contains('both') ? 'Both' : wanted.contains('phys') ? 'Physics' : wanted.contains('math') ? 'Mathematics' : null;
+        final next = await _api.get('/test-batch/students/next-roll', queryParameters: {'adminId': widget.adminId});
+        _field('roll_no').text = (next.data is Map ? next.data['roll_no'] : null)?.toString() ?? 'IAT001';
       } else {
         final lastRollResponse = await _api.get('/students/last-roll-number');
         final lastRollData = lastRollResponse.data;
@@ -251,9 +253,6 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
                 : selectedName.contains('phys')
                     ? 'Physics'
                     : null;
-      }
-        final next = await _api.get('/test-batch/students/next-roll', queryParameters: {'adminId': widget.adminId});
-        _field('roll_no').text = (next.data is Map ? next.data['roll_no'] : null)?.toString() ?? 'IAT001';
       }
       await _loadSavedDraft();
       _draftReady = true;

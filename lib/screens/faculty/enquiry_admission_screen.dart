@@ -535,3 +535,6 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
   );
 }
 
+extension _SafeSubstring on String {
+  String substringSafe(int max) => length > max ? substring(0, max) : this;
+}

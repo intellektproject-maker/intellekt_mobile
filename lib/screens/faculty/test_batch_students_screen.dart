@@ -198,39 +198,45 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
                 },
               ),
               const SizedBox(height: 10),
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Same for both'),
-                value: _sameSeriesForBoth,
-                controlAffinity: ListTileControlAffinity.leading,
-                onChanged: (value) => setSheetState(() {
-                  _sameSeriesForBoth = value ?? false;
-                  if (_sameSeriesForBoth) _mathematicsSeriesId = _physicsSeriesId;
-                }),
-              ),
-              DropdownButtonFormField<String>(
-                value: _series.any((s) => s['id'].toString() == _physicsSeriesId) ? _physicsSeriesId : null,
-                decoration: const InputDecoration(labelText: 'Physics Test Series', border: OutlineInputBorder()),
-                items: _series.map((s) => DropdownMenuItem(
-                  value: s['id'].toString(), child: Text(s['name']?.toString() ?? 'Series'))).toList(),
-                validator: (value) => value == null ? 'Select Physics Test Series' : null,
-                onChanged: (value) => setSheetState(() {
-                  _physicsSeriesId = value;
-                  if (_sameSeriesForBoth) _mathematicsSeriesId = value;
-                }),
-              ),
-              const SizedBox(height: 10),
-              DropdownButtonFormField<String>(
-                value: _series.any((s) => s['id'].toString() == _mathematicsSeriesId) ? _mathematicsSeriesId : null,
-                decoration: const InputDecoration(labelText: 'Mathematics Test Series', border: OutlineInputBorder()),
-                items: _series.map((s) => DropdownMenuItem(
-                  value: s['id'].toString(), child: Text(s['name']?.toString() ?? 'Series'))).toList(),
-                validator: (value) => value == null ? 'Select Mathematics Test Series' : null,
-                onChanged: (value) => setSheetState(() {
-                  _mathematicsSeriesId = value;
-                  _sameSeriesForBoth = _physicsSeriesId == _mathematicsSeriesId;
-                }),
-              ),
+              if (_subjects.text == 'Both') ...[
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Same for both'),
+                  value: _sameSeriesForBoth,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  onChanged: (value) => setSheetState(() {
+                    _sameSeriesForBoth = value ?? false;
+                    if (_sameSeriesForBoth) _mathematicsSeriesId = _physicsSeriesId;
+                  }),
+                ),
+              ],
+              if (_subjects.text == 'Physics' || _subjects.text == 'Both') ...[
+                DropdownButtonFormField<String>(
+                  value: _series.any((s) => s['id'].toString() == _physicsSeriesId) ? _physicsSeriesId : null,
+                  decoration: const InputDecoration(labelText: 'Physics Test Series', border: OutlineInputBorder()),
+                  items: _series.map((s) => DropdownMenuItem(
+                    value: s['id'].toString(), child: Text(s['name']?.toString() ?? 'Series'))).toList(),
+                  validator: (value) => value == null ? 'Select Physics Test Series' : null,
+                  onChanged: (value) => setSheetState(() {
+                    _physicsSeriesId = value;
+                    if (_sameSeriesForBoth) _mathematicsSeriesId = value;
+                  }),
+                ),
+                const SizedBox(height: 10),
+              ],
+              if (_subjects.text == 'Mathematics' || _subjects.text == 'Both') ...[
+                DropdownButtonFormField<String>(
+                  value: _series.any((s) => s['id'].toString() == _mathematicsSeriesId) ? _mathematicsSeriesId : null,
+                  decoration: const InputDecoration(labelText: 'Mathematics Test Series', border: OutlineInputBorder()),
+                  items: _series.map((s) => DropdownMenuItem(
+                    value: s['id'].toString(), child: Text(s['name']?.toString() ?? 'Series'))).toList(),
+                  validator: (value) => value == null ? 'Select Mathematics Test Series' : null,
+                  onChanged: (value) => setSheetState(() {
+                    _mathematicsSeriesId = value;
+                    _sameSeriesForBoth = _physicsSeriesId == _mathematicsSeriesId;
+                  }),
+                ),
+              ],
               const SizedBox(height: 10),
               TextField(controller: _password, obscureText: true,
                 decoration: const InputDecoration(labelText: 'Password (optional)', border: OutlineInputBorder())),

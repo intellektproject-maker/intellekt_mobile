@@ -33,7 +33,8 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
   List<Map<String, dynamic>> _series = [];
   List<int> _selectedSubjectIds = [];
   String? _subjectChoice, _seriesId;
-  String? _testWritingDay;
+  String? _mathematicsTestDay;
+  String? _physicsTestDay;
   String _board = '', _batch = 'Regular Batch';
   String? _lastRollNumber;
   Timer? _draftTimer;
@@ -93,7 +94,8 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
     'selected_subject_ids': _selectedSubjectIds,
     'subject_choice': _subjectChoice,
     'series_id': _seriesId,
-    'test_writing_day': _testWritingDay,
+    'mathematics_test_day': _mathematicsTestDay,
+    'physics_test_day': _physicsTestDay,
   };
 
   void _scheduleDraftSave() {
@@ -161,7 +163,8 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
       _seriesId = _series.any((series) => series['id'].toString() == savedSeriesId)
           ? savedSeriesId
           : (_series.isEmpty ? null : _series.first['id']?.toString());
-      _testWritingDay = draft['test_writing_day']?.toString();
+      _mathematicsTestDay = draft['mathematics_test_day']?.toString();
+      _physicsTestDay = draft['physics_test_day']?.toString();
     } catch (_) {
       // A failed draft fetch should not prevent a fresh admission form opening.
     }
@@ -305,9 +308,18 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
       }
       _selectedSubjectIds = resolvedSubjectIds;
     }
-    if (!_testBatch && _testWritingDay == null) {
-      setState(() => _error = 'Select a test writing day.');
-      return;
+    if (!_testBatch) {
+      final choice = (_subjectChoice ?? '').trim().toLowerCase();
+      final needsMath = choice == 'mathematics' || choice == 'maths' || choice == 'both';
+      final needsPhysics = choice == 'physics' || choice == 'both';
+      if (needsMath && (_mathematicsTestDay == null || _mathematicsTestDay!.isEmpty)) {
+        setState(() => _error = 'Select Mathematics Test Day.');
+        return;
+      }
+      if (needsPhysics && (_physicsTestDay == null || _physicsTestDay!.isEmpty)) {
+        setState(() => _error = 'Select Physics Test Day.');
+        return;
+      }
     }
     final phone = _field('phone').text.trim();
     final secondary = _field('secondary_contact').text.trim();
@@ -358,7 +370,8 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
           'batch': 'Regular Batch',
           'reference': '',
           'subject_ids': _selectedSubjectIds,
-          'test_writing_day': _testWritingDay,
+          'mathematics_test_day': _subjectChoice == 'Mathematics' || _subjectChoice == 'Both' ? _mathematicsTestDay : null,
+          'physics_test_day': _subjectChoice == 'Physics' || _subjectChoice == 'Both' ? _physicsTestDay : null,
           'total_fee': num.tryParse(_field('total_fee').text) ?? 0,
           'fee_paid': num.tryParse(_field('fee_paid').text) ?? 0,
           'next_due': null,
@@ -386,6 +399,37 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
       if (mounted) setState(() => _saving = false);
     }
   }
+
+  String _displayTestDay(String? value) {
+    if (value == null || value.isEmpty) return 'Select date';
+    final date = DateTime.tryParse(value);
+    if (date == null) return 'Select date';
+    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+  }
+
+  Widget _testDayPicker(String label, String? value, ValueChanged<String?> onChanged) =>
+      InkWell(
+        onTap: () async {
+          final current = DateTime.tryParse(value ?? '');
+          final picked = await showDatePicker(
+            context: context,
+            initialDate: current ?? DateTime.now(),
+            firstDate: DateTime(2000),
+            lastDate: DateTime(2100),
+          );
+          if (picked != null) {
+            onChanged('${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}');
+          }
+        },
+        child: InputDecorator(
+          decoration: InputDecoration(
+            labelText: label,
+            border: const OutlineInputBorder(),
+            suffixIcon: const Icon(Icons.calendar_today),
+          ),
+          child: Text(_displayTestDay(value)),
+        ),
+      );
 
   Widget _input(String key, String label, {bool required = false, TextInputType? keyboard, bool obscure = false}) =>
       Padding(
@@ -457,15 +501,20 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
                 onChanged: (v) { setState(() => _subjectChoice = v); _scheduleDraftSave(); },
               ),
             ] else ...[
-              DropdownButtonFormField<String>(
-                value: _testWritingDay,
-                decoration: const InputDecoration(labelText: 'Test Writing Day', border: OutlineInputBorder()),
-                items: const ['Sunday', 'Monday', 'Tuesday']
-                    .map((day) => DropdownMenuItem(value: day, child: Text(day)))
-                    .toList(),
-                onChanged: (value) { setState(() => _testWritingDay = value); _scheduleDraftSave(); },
-              ),
-              const SizedBox(height: 12),
+              if (_subjectChoice == 'Mathematics' || _subjectChoice == 'Both') ...[
+                _testDayPicker('Mathematics Test Day', _mathematicsTestDay, (value) {
+                  setState(() => _mathematicsTestDay = value);
+                  _scheduleDraftSave();
+                }),
+                const SizedBox(height: 12),
+              ],
+              if (_subjectChoice == 'Physics' || _subjectChoice == 'Both') ...[
+                _testDayPicker('Physics Test Day', _physicsTestDay, (value) {
+                  setState(() => _physicsTestDay = value);
+                  _scheduleDraftSave();
+                }),
+                const SizedBox(height: 12),
+              ],
               DropdownButtonFormField<String>(
                 value: _subjectChoice,
                 decoration: const InputDecoration(labelText: 'Subjects', border: OutlineInputBorder()),
@@ -475,6 +524,8 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
                   setState(() {
                     _subjectChoice = v;
                     _selectedSubjectIds = _subjects.where((s) => selected.any((q) => (s['subject_name'] ?? '').toString().toLowerCase().contains(q))).map((s) => int.tryParse(s['subject_id'].toString())).whereType<int>().toList();
+                    if (v == 'Mathematics') _physicsTestDay = null;
+                    if (v == 'Physics') _mathematicsTestDay = null;
                   });
                   _scheduleDraftSave();
                 },

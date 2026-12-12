@@ -400,35 +400,18 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
     }
   }
 
-  String _displayTestDay(String? value) {
-    if (value == null || value.isEmpty) return 'Select date';
-    final date = DateTime.tryParse(value);
-    if (date == null) return 'Select date';
-    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
-  }
-
   Widget _testDayPicker(String label, String? value, ValueChanged<String?> onChanged) =>
-      InkWell(
-        onTap: () async {
-          final current = DateTime.tryParse(value ?? '');
-          final picked = await showDatePicker(
-            context: context,
-            initialDate: current ?? DateTime.now(),
-            firstDate: DateTime(2000),
-            lastDate: DateTime(2100),
-          );
-          if (picked != null) {
-            onChanged('${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}');
-          }
-        },
-        child: InputDecorator(
-          decoration: InputDecoration(
-            labelText: label,
-            border: const OutlineInputBorder(),
-            suffixIcon: const Icon(Icons.calendar_today),
-          ),
-          child: Text(_displayTestDay(value)),
+      DropdownButtonFormField<String>(
+        value: const ['Sunday', 'Monday', 'Tuesday'].contains(value) ? value : null,
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
         ),
+        items: const ['Sunday', 'Monday', 'Tuesday']
+            .map((day) => DropdownMenuItem(value: day, child: Text(day)))
+            .toList(),
+        validator: (selected) => selected == null ? 'Select $label' : null,
+        onChanged: onChanged,
       );
 
   Widget _input(String key, String label, {bool required = false, TextInputType? keyboard, bool obscure = false}) =>

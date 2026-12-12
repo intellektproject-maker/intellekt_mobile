@@ -33,6 +33,8 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
   List<Map<String, dynamic>> _series = [];
   List<int> _selectedSubjectIds = [];
   String? _subjectChoice, _seriesId;
+  String? _physicsSeriesId, _mathematicsSeriesId;
+  bool _sameSeriesForBoth = true;
   String? _mathematicsTestDay;
   String? _physicsTestDay;
   String _board = '', _batch = 'Regular Batch';
@@ -94,6 +96,9 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
     'selected_subject_ids': _selectedSubjectIds,
     'subject_choice': _subjectChoice,
     'series_id': _seriesId,
+    'physics_test_series_id': _physicsSeriesId,
+    'mathematics_test_series_id': _mathematicsSeriesId,
+    'same_series_for_both': _sameSeriesForBoth,
     'mathematics_test_day': _mathematicsTestDay,
     'physics_test_day': _physicsTestDay,
   };
@@ -163,6 +168,16 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
       _seriesId = _series.any((series) => series['id'].toString() == savedSeriesId)
           ? savedSeriesId
           : (_series.isEmpty ? null : _series.first['id']?.toString());
+      final defaultSeriesId = _series.isEmpty ? null : _series.first['id']?.toString();
+      final savedPhysicsSeriesId = draft['physics_test_series_id']?.toString();
+      final savedMathSeriesId = draft['mathematics_test_series_id']?.toString();
+      _physicsSeriesId = _series.any((s) => s['id'].toString() == savedPhysicsSeriesId)
+          ? savedPhysicsSeriesId : (savedSeriesId ?? defaultSeriesId);
+      _mathematicsSeriesId = _series.any((s) => s['id'].toString() == savedMathSeriesId)
+          ? savedMathSeriesId : (savedSeriesId ?? defaultSeriesId);
+      _sameSeriesForBoth = draft['same_series_for_both'] is bool
+          ? draft['same_series_for_both'] as bool
+          : _physicsSeriesId == _mathematicsSeriesId;
       _mathematicsTestDay = draft['mathematics_test_day']?.toString();
       _physicsTestDay = draft['physics_test_day']?.toString();
     } catch (_) {
@@ -198,8 +213,14 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
             ? (data['series'] as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
             : [];
         _seriesId = _series.isEmpty ? null : _series.first['id']?.toString();
+        _physicsSeriesId = _seriesId;
+        _mathematicsSeriesId = _seriesId;
         final wanted = (enquiry['subjects'] ?? '').toString().toLowerCase();
-        _subjectChoice = wanted.contains('both') ? 'Both' : wanted.contains('phys') ? 'Physics' : wanted.contains('math') ? 'Mathematics' : null;
+        final hasMath = wanted.contains('math');
+        final hasPhysics = wanted.contains('phys');
+        _subjectChoice = wanted.contains('both') || (hasMath && hasPhysics)
+            ? 'Both'
+            : hasPhysics ? 'Physics' : hasMath ? 'Mathematics' : null;
         final next = await _api.get('/test-batch/students/next-roll', queryParameters: {'adminId': widget.adminId});
         _field('roll_no').text = (next.data is Map ? next.data['roll_no'] : null)?.toString() ?? 'IAT001';
       } else {
@@ -283,8 +304,11 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_testBatch && (_seriesId == null || _subjectChoice == null)) {
-      setState(() => _error = 'Select a test series and at least one subject.');
+    if (_testBatch && (_subjectChoice == null ||
+        (_subjectChoice == 'Physics' && _physicsSeriesId == null) ||
+        (_subjectChoice == 'Mathematics' && _mathematicsSeriesId == null) ||
+        (_subjectChoice == 'Both' && (_physicsSeriesId == null || _mathematicsSeriesId == null)))) {
+      setState(() => _error = 'Select the required subject test series.');
       return;
     }
     if (!_testBatch) {
@@ -360,7 +384,17 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
           'adminId': widget.adminId,
           'roll_no': _field('roll_no').text.trim().toUpperCase(),
           'reference': (widget.enquiry['reference'] ?? '').toString(),
-          'test_series_id': int.parse(_seriesId!),
+          'test_series_id': int.parse(
+            _subjectChoice == 'Mathematics'
+                ? _mathematicsSeriesId!
+                : _physicsSeriesId!,
+          ),
+          'physics_test_series_id': int.parse(
+            _physicsSeriesId ?? _mathematicsSeriesId!,
+          ),
+          'mathematics_test_series_id': int.parse(
+            _mathematicsSeriesId ?? _physicsSeriesId!,
+          ),
           'subjects': _subjectChoice,
         });
       } else {
@@ -470,18 +504,67 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
             _input('academic_year_from', 'Academic Year From', keyboard: TextInputType.number),
             _input('academic_year_to', 'Academic Year To', keyboard: TextInputType.number),
             if (_testBatch) ...[
-              DropdownButtonFormField<String>(
-                value: _seriesId,
-                decoration: const InputDecoration(labelText: 'Test Series', border: OutlineInputBorder()),
-                items: _series.map((s) => DropdownMenuItem(value: s['id'].toString(), child: Text(s['name']?.toString() ?? 'Series'))).toList(),
-                onChanged: (v) { setState(() => _seriesId = v); _scheduleDraftSave(); },
-              ),
-              const SizedBox(height: 12),
+              if (_subjectChoice == 'Both') ...[
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Same for both'),
+                  value: _sameSeriesForBoth,
+                  onChanged: (checked) {
+                    setState(() {
+                      _sameSeriesForBoth = checked ?? false;
+                      if (_sameSeriesForBoth) {
+                        _mathematicsSeriesId = _physicsSeriesId;
+                      }
+                    });
+                    _scheduleDraftSave();
+                  },
+                  controlAffinity: ListTileControlAffinity.leading,
+                ),
+              ],
+              if (_subjectChoice == 'Physics' || _subjectChoice == 'Both') ...[
+                DropdownButtonFormField<String>(
+                  value: _series.any((s) => s['id'].toString() == _physicsSeriesId) ? _physicsSeriesId : null,
+                  decoration: const InputDecoration(labelText: 'Physics Test Series', border: OutlineInputBorder()),
+                  items: _series.map((s) => DropdownMenuItem(value: s['id'].toString(), child: Text(s['name']?.toString() ?? 'Series'))).toList(),
+                  onChanged: (v) {
+                    setState(() {
+                      _physicsSeriesId = v;
+                      if (_sameSeriesForBoth && _subjectChoice == 'Both') _mathematicsSeriesId = v;
+                    });
+                    _scheduleDraftSave();
+                  },
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (_subjectChoice == 'Mathematics' || _subjectChoice == 'Both') ...[
+                DropdownButtonFormField<String>(
+                  value: _series.any((s) => s['id'].toString() == _mathematicsSeriesId) ? _mathematicsSeriesId : null,
+                  decoration: const InputDecoration(labelText: 'Mathematics Test Series', border: OutlineInputBorder()),
+                  items: _series.map((s) => DropdownMenuItem(value: s['id'].toString(), child: Text(s['name']?.toString() ?? 'Series'))).toList(),
+                  onChanged: (v) {
+                    setState(() {
+                      _mathematicsSeriesId = v;
+                      if (_subjectChoice == 'Mathematics') _physicsSeriesId = v;
+                      if (_subjectChoice == 'Both') _sameSeriesForBoth = _physicsSeriesId == v;
+                    });
+                    _scheduleDraftSave();
+                  },
+                ),
+                const SizedBox(height: 12),
+              ],
               DropdownButtonFormField<String>(
                 value: _subjectChoice,
                 decoration: const InputDecoration(labelText: 'Subjects', border: OutlineInputBorder()),
                 items: const ['Mathematics', 'Physics', 'Both'].map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
-                onChanged: (v) { setState(() => _subjectChoice = v); _scheduleDraftSave(); },
+                onChanged: (v) {
+                  setState(() {
+                    _subjectChoice = v;
+                    if (v == 'Physics') _mathematicsSeriesId = _physicsSeriesId;
+                    if (v == 'Mathematics') _physicsSeriesId = _mathematicsSeriesId;
+                    if (v != 'Both') _sameSeriesForBoth = true;
+                  });
+                  _scheduleDraftSave();
+                },
               ),
             ] else ...[
               if (_subjectChoice == 'Mathematics' || _subjectChoice == 'Both') ...[

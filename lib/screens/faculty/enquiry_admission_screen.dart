@@ -237,33 +237,19 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
         final next = await _api.get('/test-batch/students/next-roll', queryParameters: {'adminId': widget.adminId});
         generatedRollNumber = (next.data is Map ? next.data['roll_no'] : null)?.toString() ?? 'IAT001';
       } else {
-        final lastRollResponse = await _api.get('/students/last-roll-number');
-        final lastRollData = lastRollResponse.data;
-        // The endpoint may return either an object or a list. In particular,
-        // an empty list means there are no regular students yet; never render
-        // the Dart list representation ("[]") in the admission form.
+        // Use the existing Regular Students list endpoint so this mobile
+        // feature does not depend on a new dashboard API route.
+        final studentsResponse = await _api.get('/students');
+        final studentsData = studentsResponse.data;
         dynamic lastRollValue;
-        if (lastRollData is Map) {
-          lastRollValue = lastRollData['last_roll_no'] ??
-              lastRollData['last_roll_number'] ??
-              lastRollData['lastRollNumber'] ??
-              lastRollData['lastRollNo'] ??
-              lastRollData['roll_no'];
-        } else if (lastRollData is List) {
-          if (lastRollData.isNotEmpty) {
-            final first = lastRollData.first;
-            if (first is Map) {
-              lastRollValue = first['last_roll_no'] ??
-                  first['last_roll_number'] ??
-                  first['lastRollNumber'] ??
-                  first['lastRollNo'] ??
-                  first['roll_no'];
-            } else {
-              lastRollValue = first;
-            }
+        if (studentsData is List && studentsData.isNotEmpty) {
+          final regularStudents = studentsData.whereType<Map>().toList();
+          if (regularStudents.isNotEmpty) {
+            // The existing /students endpoint returns Regular Batch records
+            // ordered by roll_no ascending. Use the final record as the
+            // current highest/last roll number.
+            lastRollValue = regularStudents.last['roll_no'];
           }
-        } else {
-          lastRollValue = lastRollData;
         }
         final parsedLastRoll = lastRollValue?.toString().trim();
         _lastRollNumber = parsedLastRoll == null || parsedLastRoll.isEmpty

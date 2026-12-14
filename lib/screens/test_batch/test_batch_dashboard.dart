@@ -183,6 +183,14 @@ class _ProfileCard extends StatelessWidget {
 
   const _ProfileCard({required this.student});
 
+  bool _hasSubject(Map<String, dynamic> student, String subject) {
+    final selected = (student['subjects'] ?? '').toString().trim().toLowerCase();
+    if (selected == 'both') return true;
+    if (subject == 'physics') return selected == 'physics';
+    if (subject == 'mathematics') return selected == 'mathematics';
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) => Card(
         elevation: 2,
@@ -203,8 +211,10 @@ class _ProfileCard extends StatelessWidget {
               _Detail('Roll No', student['roll_no']),
               _Detail('Class', student['class']),
               _Detail('Board', student['board']),
-              _Detail('Physics Test Series', student['physics_test_series_name'] ?? student['test_series_name']),
-              _Detail('Mathematics Test Series', student['mathematics_test_series_name'] ?? student['test_series_name']),
+              if (_hasSubject(student, 'physics'))
+                _Detail('Physics Test Series', student['physics_test_series_name'] ?? student['test_series_name']),
+              if (_hasSubject(student, 'mathematics'))
+                _Detail('Mathematics Test Series', student['mathematics_test_series_name'] ?? student['test_series_name']),
             ],
           ),
         ),

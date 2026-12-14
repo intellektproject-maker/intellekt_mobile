@@ -235,7 +235,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
             ? 'Both'
             : hasPhysics ? 'Physics' : hasMath ? 'Mathematics' : null;
         final next = await _api.get('/test-batch/students/next-roll', queryParameters: {'adminId': widget.adminId});
-        _field('roll_no').text = (next.data is Map ? next.data['roll_no'] : null)?.toString() ?? 'IAT001';
+        generatedRollNumber = (next.data is Map ? next.data['roll_no'] : null)?.toString() ?? 'IAT001';
       } else {
         final lastRollResponse = await _api.get('/students/last-roll-number');
         final lastRollData = lastRollResponse.data;
@@ -269,6 +269,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
         _lastRollNumber = parsedLastRoll == null || parsedLastRoll.isEmpty
             ? null
             : parsedLastRoll;
+        generatedRollNumber = _nextSequentialRollNumber(_lastRollNumber);
         final subjectsResponse = await _api.get('/subjects');
         _subjects = subjectsResponse.data is List
             ? (subjectsResponse.data as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
@@ -292,6 +293,9 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
                     : null;
       }
       await _loadSavedDraft();
+      if (generatedRollNumber != null && generatedRollNumber!.isNotEmpty) {
+        _field('roll_no').text = generatedRollNumber!;
+      }
       _draftReady = true;
     } catch (e) {
       _error = e.toString().replaceFirst('Exception: ', '');

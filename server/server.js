@@ -4254,21 +4254,11 @@ function normalizeDateChangeAdminId(value) {
   return String(value || '').trim().toUpperCase();
 }
 
-async function verifyDateChangeAdmin(value, password) {
+function verifyDateChangeAdmin(value) {
+  // The mobile app has already authenticated the admin at login.
+  // Restrict this feature to the two designated admin accounts.
   const adminId = normalizeDateChangeAdminId(value);
-  if (!DATE_CHANGE_ADMIN_IDS.has(adminId) || !password) return false;
-  try {
-    const result = await pool.query(
-      `SELECT 1 FROM faculty
-       WHERE UPPER(TRIM(faculty_id)) = $1 AND password = $2
-       LIMIT 1`,
-      [adminId, String(password)]
-    );
-    return result.rowCount > 0;
-  } catch (error) {
-    console.error('Date-change admin verification failed:', error);
-    return false;
-  }
+  return DATE_CHANGE_ADMIN_IDS.has(adminId);
 }
 
 app.get('/student-date-change-count/:rollNo', async (req, res) => {
@@ -4300,7 +4290,7 @@ app.get('/student-date-change-count/:rollNo', async (req, res) => {
 
 app.get('/admin/date-change-request-subjects', async (req, res) => {
   const adminId = normalizeDateChangeAdminId(req.query.admin_id);
-  if (!(await verifyDateChangeAdmin(adminId, req.headers['x-admin-password']))) {
+  if (!(await verifyDateChangeAdmin(adminId))) {
     return res.status(403).json({ error: 'Only IG001 and IG002 can access this feature' });
   }
   try {

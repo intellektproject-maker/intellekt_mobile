@@ -130,7 +130,7 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
                   .where((value) => value.isNotEmpty)
                   .fold<Map<String, String>>({}, (unique, value) {
                     final normalized = value.toLowerCase().replaceAll(RegExp(r'[\\s_-]+'), '');
-                    final displayValue = normalized == 'stateboard' ? 'State Board' : value;
+                    final displayValue = normalized == 'stateboard' ? 'Stateboard' : value;
                     unique.putIfAbsent(normalized, () => displayValue);
                     return unique;
                   })

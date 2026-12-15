@@ -260,6 +260,9 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
           ),
           const SizedBox(height: 22),
           _AttendanceSummaryCard(
+            title: _selectedSubjectId == null
+                ? 'Overall Attendance'
+                : '${_subjectName(_selectedSubjectId!)} Overall Attendance',
             present: present,
             absent: absent,
             lastUpdatedDate: sorted.isEmpty
@@ -468,11 +471,13 @@ class _CalendarLegend extends StatelessWidget {
 }
 
 class _AttendanceSummaryCard extends StatelessWidget {
+  final String title;
   final int present;
   final int absent;
   final String lastUpdatedDate;
 
   const _AttendanceSummaryCard({
+    required this.title,
     required this.present,
     required this.absent,
     required this.lastUpdatedDate,
@@ -488,7 +493,7 @@ class _AttendanceSummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Overall Attendance', style: TextStyle(color: Color(0xFF000153), fontSize: 22, fontWeight: FontWeight.w800)),
+          Text(title, style: const TextStyle(color: Color(0xFF000153), fontSize: 22, fontWeight: FontWeight.w800)),
           const SizedBox(height: 22),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -27,6 +27,16 @@ class DateChangeRequestService {
     }
   }
 
+  static Future<List<Map<String, dynamic>>> getClasses() async {
+    try {
+      final response = await _dio.get('/classes');
+      final rows = response.data as List? ?? [];
+      return rows.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    } on DioException catch (e) {
+      throw Exception(e.response?.data?['error'] ?? 'Unable to load classes and boards');
+    }
+  }
+
   static Future<List<Map<String, dynamic>>> searchStudents({
     required String adminId,
     required int subjectId,

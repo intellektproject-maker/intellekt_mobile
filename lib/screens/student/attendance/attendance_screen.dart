@@ -323,46 +323,7 @@ class _SubjectAttendanceSection extends StatelessWidget {
           Text(title, style: const TextStyle(color: AppColors.primary, fontSize: 23, fontWeight: FontWeight.w800)),
           const SizedBox(height: 16),
           _SubjectCalendar(month: month, attendance: monthRecords),
-          const SizedBox(height: 18),
-          const Text('Attendance Details', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.primary)),
-          const SizedBox(height: 10),
-          if (monthRecords.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text('No attendance recorded for this month.', style: TextStyle(color: Colors.grey)),
-            )
-          else
-            ...monthRecords.reversed.map((item) {
-              final isPresent = item['status']?.toString().trim().toLowerCase() == 'present';
-              final date = DateTime.tryParse(item['attendance_date']?.toString() ?? '');
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 7),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        date == null ? '-' : DateFormat('dd-MM-yyyy').format(date),
-                        style: const TextStyle(fontSize: 15, color: Color(0xFF374151)),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: (isPresent ? Colors.green : Colors.red).withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        isPresent ? 'Present' : 'Absent',
-                        style: TextStyle(
-                          color: isPresent ? Colors.green.shade800 : Colors.red.shade800,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
+
         ],
       ),
     );

@@ -89,12 +89,11 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
           const Text('Find Regular Student', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: primary)),
           const SizedBox(height: 14),
           const SizedBox(height: 12),
-            SegmentedButton<bool>(
+          SegmentedButton<bool>(
             segments: const [ButtonSegment(value: true, label: Text('Name + Subject')), ButtonSegment(value: false, label: Text('Class + Board'))],
             selected: {_nameMode},
             onSelectionChanged: (v) => setState(() { _nameMode = v.first; _students = []; _error = null; }),
-            ),
-          ],
+          ),
           const SizedBox(height: 12),
           if (_nameMode) TextField(controller: _name, decoration: const InputDecoration(labelText: 'Student Name', border: OutlineInputBorder()))
           else ...[

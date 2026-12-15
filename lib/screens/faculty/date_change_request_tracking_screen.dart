@@ -128,8 +128,11 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
                   .where((row) => _selectedClass == null || row['class']?.toString().trim() == _selectedClass)
                   .map((row) => row['board']?.toString().trim() ?? '')
                   .where((value) => value.isNotEmpty)
-                  .toSet()
-                  .toList()
+                  .fold<Map<String, String>>({}, (unique, value) {
+                    unique.putIfAbsent(value.toLowerCase(), () => value);
+                    return unique;
+                  })
+                  .values
                   .map((value) => DropdownMenuItem<String>(value: value, child: Text(value)))
                   .toList(),
               onChanged: (value) => setState(() { _selectedBoard = value; _students = []; }),

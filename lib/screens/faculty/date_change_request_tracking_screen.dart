@@ -10,8 +10,9 @@ class DateChangeRequestTrackingScreen extends StatefulWidget {
 
 class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrackingScreen> {
   final _name = TextEditingController();
-  final _className = TextEditingController();
-  final _board = TextEditingController();
+  List<Map<String, dynamic>> _classBoardOptions = [];
+  String? _selectedClass;
+  String? _selectedBoard;
   List<Map<String, dynamic>> _subjects = [];
   List<Map<String, dynamic>> _students = [];
   int? _subjectId;
@@ -20,30 +21,43 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
   final Set<String> _busy = {};
 
   @override
-  void initState() { super.initState(); }
+  void initState() { super.initState(); _loadFilterOptions(); }
   @override
-  void dispose() { _name.dispose(); _className.dispose(); _board.dispose(); super.dispose(); }
+  void dispose() { _name.dispose(); super.dispose(); }
 
-  Future<void> _loadSubjects() async {
+  Future<void> _loadFilterOptions() async {
     setState(() { _loading = true; _error = null; });
     try {
-      final rows = await DateChangeRequestService.getSubjects(widget.adminId);
+      final results = await Future.wait([
+        DateChangeRequestService.getSubjects(widget.adminId),
+        DateChangeRequestService.getClasses(),
+      ]);
       if (!mounted) return;
-      setState(() { _subjects = rows; _subjectId = rows.isEmpty ? null : int.tryParse(rows.first['subject_id'].toString()); _loading = false; });
-    } catch (e) { if (mounted) setState(() { _error = e.toString().replaceFirst('Exception: ', ''); _loading = false; }); }
+      setState(() {
+        _subjects = results[0];
+        _subjectId = _subjects.isEmpty ? null : int.tryParse(_subjects.first['subject_id'].toString());
+        _classBoardOptions = results[1];
+        _loading = false;
+      });
+    } catch (e) {
+      if (mounted) setState(() {
+        _error = e.toString().replaceFirst('Exception: ', '');
+        _loading = false;
+      });
+    }
   }
 
   Future<void> _search() async {
     if (_subjectId == null) { setState(() => _error = 'Select a subject.'); return; }
     if (_nameMode && _name.text.trim().isEmpty) { setState(() => _error = 'Enter a student name.'); return; }
-    if (!_nameMode && (_className.text.trim().isEmpty || _board.text.trim().isEmpty)) { setState(() => _error = 'Enter class and board.'); return; }
+    if (!_nameMode && (_selectedClass == null || _selectedBoard == null)) { setState(() => _error = 'Select class and board.'); return; }
     setState(() { _searching = true; _error = null; _students = []; });
     try {
       final rows = await DateChangeRequestService.searchStudents(
         adminId: widget.adminId, subjectId: _subjectId!,
         name: _nameMode ? _name.text : null,
-        studentClass: _nameMode ? null : _className.text,
-        board: _nameMode ? null : _board.text,
+        studentClass: _nameMode ? null : _selectedClass,
+        board: _nameMode ? null : _selectedBoard,
       );
       if (mounted) setState(() => _students = rows);
     } catch (e) { if (mounted) setState(() => _error = e.toString().replaceFirst('Exception: ', '')); }
@@ -74,13 +88,7 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
         children: [
           const Text('Find Regular Student', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: primary)),
           const SizedBox(height: 14),
-          OutlinedButton.icon(
-            onPressed: _loading ? null : _loadSubjects,
-            icon: const Icon(Icons.menu_book_outlined),
-            label: const Text('Load Subjects'),
-          ),
-          if (_subjects.isNotEmpty) ...[
-            const SizedBox(height: 12),
+          const SizedBox(height: 12),
             SegmentedButton<bool>(
             segments: const [ButtonSegment(value: true, label: Text('Name + Subject')), ButtonSegment(value: false, label: Text('Class + Board'))],
             selected: {_nameMode},
@@ -90,9 +98,43 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
           const SizedBox(height: 12),
           if (_nameMode) TextField(controller: _name, decoration: const InputDecoration(labelText: 'Student Name', border: OutlineInputBorder()))
           else ...[
-            TextField(controller: _className, decoration: const InputDecoration(labelText: 'Class', border: OutlineInputBorder())),
+            DropdownButtonFormField<String>(
+              value: _selectedClass,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Class', border: OutlineInputBorder()),
+              items: _classBoardOptions
+                  .map((row) => row['class']?.toString().trim() ?? '')
+                  .where((value) => value.isNotEmpty)
+                  .toSet()
+                  .toList()
+                  .map((value) => DropdownMenuItem<String>(value: value, child: Text(value)))
+                  .toList(),
+              onChanged: (value) => setState(() {
+                _selectedClass = value;
+                final availableBoards = _classBoardOptions
+                    .where((row) => row['class']?.toString().trim() == value)
+                    .map((row) => row['board']?.toString().trim() ?? '')
+                    .where((board) => board.isNotEmpty)
+                    .toSet();
+                if (!availableBoards.contains(_selectedBoard)) _selectedBoard = null;
+                _students = [];
+              }),
+            ),
             const SizedBox(height: 10),
-            TextField(controller: _board, decoration: const InputDecoration(labelText: 'Board', border: OutlineInputBorder())),
+            DropdownButtonFormField<String>(
+              value: _selectedBoard,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Board', border: OutlineInputBorder()),
+              items: _classBoardOptions
+                  .where((row) => _selectedClass == null || row['class']?.toString().trim() == _selectedClass)
+                  .map((row) => row['board']?.toString().trim() ?? '')
+                  .where((value) => value.isNotEmpty)
+                  .toSet()
+                  .toList()
+                  .map((value) => DropdownMenuItem<String>(value: value, child: Text(value)))
+                  .toList(),
+              onChanged: (value) => setState(() { _selectedBoard = value; _students = []; }),
+            ),
           ],
           const SizedBox(height: 10),
           DropdownButtonFormField<int>(

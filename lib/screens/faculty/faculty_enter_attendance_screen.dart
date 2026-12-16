@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
-import '../../widgets/academic_year_range_filter.dart';
+import '../../widgets/academic_year_prefix_filter.dart';
 
 class FacultyEnterAttendanceScreen extends StatefulWidget {
   final String facultyId;
@@ -27,8 +27,9 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
   String _busyRoll = '';
   String? _actionMessage;
   bool _actionIsError = true;
-  String _academicYearFrom = '', _academicYearTo = '';
-  List<Map<String, dynamic>> get _visibleStudents => filterStudentsByAcademicYear(_students, fromYear: _academicYearFrom, toYear: _academicYearTo);
+  String _academicYear = '';
+  List<Map<String, dynamic>> get _visibleStudents =>
+      filterStudentsByAcademicYearPrefix(_students, _academicYear);
 
   String get _facultyId => widget.facultyId.trim().toUpperCase();
   // Admin attendance permissions are determined only by the two designated IDs.
@@ -238,8 +239,10 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
   Future<void> _saveOverallAttendanceEdits() async {
     final request = _overallAttendanceRequest;
     if (!_overallAttendanceApproved || request == null || _saving) return;
+    final visibleRolls = _visibleStudents.map((s) => _value(s['roll_no']).trim()).toSet();
     final records = _editDrafts.entries
-        .where((entry) => _savedAttendance.containsKey(entry.key) &&
+        .where((entry) => visibleRolls.contains(entry.key) &&
+            _savedAttendance.containsKey(entry.key) &&
             entry.value != _savedAttendance[entry.key])
         .map((entry) => MapEntry(entry.key, entry.value))
         .toList();
@@ -323,8 +326,10 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
     if (!_isAdmin || _editDrafts.isEmpty) return;
     setState(() => _saving = true);
     try {
+      final visibleRolls = _visibleStudents.map((s) => _value(s['roll_no']).trim()).toSet();
       final records = _editDrafts.entries
-          .where((entry) => _savedAttendance.containsKey(entry.key) &&
+          .where((entry) => visibleRolls.contains(entry.key) &&
+              _savedAttendance.containsKey(entry.key) &&
               entry.value != _savedAttendance[entry.key])
           .map((entry) => {'roll_no': entry.key, 'status': entry.value})
           .toList();
@@ -453,12 +458,16 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
           Expanded(child: Text('${_visibleStudents.length} students', style: const TextStyle(fontWeight: FontWeight.w800))),
           TextButton(onPressed: () => setState(() { for (final s in _visibleStudents) { _attendance[(s['roll_no'] ?? '').toString()] = 'Present'; } }), child: const Text('Mark all present')),
         ])),
-        if (_students.isNotEmpty) AcademicYearRangeFilter(
-          students: _students,
-          fromYear: _academicYearFrom,
-          toYear: _academicYearTo,
-          onFromChanged: (value) => setState(() => _academicYearFrom = value ?? ''),
-          onToChanged: (value) => setState(() => _academicYearTo = value ?? ''),
+        AcademicYearPrefixFilter(
+          selectedYear: _academicYear,
+          onChanged: (value) => setState(() {
+            _academicYear = value ?? '';
+            _editDrafts.clear();
+            _attendance = {
+              for (final student in _visibleStudents)
+                _value(student['roll_no']): 'Present',
+            };
+          }),
         ),
         ..._visibleStudents.map((s) {
           final roll = (s['roll_no'] ?? '').toString();
@@ -532,7 +541,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
               label: Text(_saving ? 'Saving changes...' : 'Save attendance changes'),
             ),
           ),
-        if (_students.any((s) => !_savedAttendance.containsKey((s['roll_no'] ?? '').toString())))
+        if (_visibleStudents.any((s) => !_savedAttendance.containsKey((s['roll_no'] ?? '').toString())))
           FilledButton.icon(onPressed: _saving ? null : () => _save(), icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_outlined), label: Text(_saving ? 'Saving...' : 'Save new attendance')),
         if (_actionMessage != null) Padding(
           padding: const EdgeInsets.only(top: 10),

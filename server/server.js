@@ -314,7 +314,7 @@ app.post('/login', async (req, res) => {
 			});
 		}
 
-		if (prefix === 'IA' || /^\\d{2}IA\\d{3,}$/.test(idUpper)) {
+		if (prefix === 'IA' || /^\d{2}IA\d{3,}$/.test(idUpper)) {
 			const result = await pool.query(
 				`SELECT roll_no, password, must_reset_password FROM students WHERE roll_no = $1`,
 				[ idUpper ]
@@ -351,7 +351,7 @@ app.post('/mobile/login', async (req, res) => {
 	const rollNo = String(id || '').toUpperCase().trim();
 
 	if (!rollNo || !password) return res.status(400).json({ error: 'Student ID and password are required' });
-	if (!rollNo.startsWith('IA') && !/^\\d{2}IA\\d{3,}$/.test(rollNo)) return res.status(403).json({ error: 'Only student accounts can use the mobile app' });
+	if (!rollNo.startsWith('IA') && !/^\d{2}IA\d{3,}$/.test(rollNo)) return res.status(403).json({ error: 'Only student accounts can use the mobile app' });
 
 	try {
 		const result = await pool.query(

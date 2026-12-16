@@ -16,7 +16,7 @@ class AcademicYearPrefixFilter extends StatelessWidget {
 
   static List<String> get years {
     final current = DateTime.now().year;
-    return List.generate(current + 5 - 2020 + 1, (index) => (2020 + index).toString());
+    return List.generate(current + 5 - 2020 + 1, (index) => '${2020 + index}-${2021 + index}');
   }
 
   @override
@@ -39,7 +39,7 @@ class AcademicYearPrefixFilter extends StatelessWidget {
             const DropdownMenuItem(value: '', child: Text('All Academic Years')),
             ...years.map((year) => DropdownMenuItem(
               value: year,
-              child: Text('$year–${(int.parse(year) + 1).toString().substring(2)}'),
+              child: Text(year),
             )),
           ],
           onChanged: onChanged,
@@ -51,10 +51,21 @@ class AcademicYearPrefixFilter extends StatelessWidget {
 
 bool matchesAcademicYearPrefix(String rollNo, String selectedYear) {
   if (selectedYear.isEmpty) return true;
-  final prefix = selectedYear.length >= 2
-      ? selectedYear.substring(selectedYear.length - 2)
-      : selectedYear;
-  return rollNo.trim().toUpperCase().startsWith(prefix);
+
+  final normalizedRoll = rollNo.trim().toUpperCase();
+  final normalizedYear = selectedYear.replaceAll('–', '-').trim();
+
+  // The legacy 2026-2027 Regular Batch uses IA-prefixed roll numbers.
+  if (normalizedYear == '2026-2027') {
+    return normalizedRoll.startsWith('IA');
+  }
+
+  // From 2027-2028 onward, the first two roll-number digits identify
+  // the academic-year start (for example, 27... for 2027-2028).
+  final yearStart = normalizedYear.split('-').first;
+  if (yearStart.length < 2) return false;
+  final prefix = yearStart.substring(yearStart.length - 2);
+  return normalizedRoll.startsWith(prefix);
 }
 
 List<Map<String, dynamic>> filterStudentsByAcademicYearPrefix(

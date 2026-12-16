@@ -277,7 +277,6 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
   }
 
   Future<void> _prefill() async {
-    String? generatedRollNumber;
     try {
       final id = widget.enquiry['id'];
       final response = await _api.get('/enquiries/${Uri.encodeComponent(id.toString())}');
@@ -445,6 +444,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
           ...base,
           'adminId': widget.adminId,
           'roll_no': _field('roll_no').text.trim().toUpperCase(),
+          'password': _field('password').text.trim(),
           'reference': (widget.enquiry['reference'] ?? '').toString(),
           'test_series_id': int.parse(
             _subjectChoice == 'Mathematics'

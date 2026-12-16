@@ -10,6 +10,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
 import '../../widgets/marks_entry_input_formatter.dart';
+import '../../widgets/academic_year_prefix_filter.dart';
 
 class FacultyEnterMarksScreen extends StatefulWidget {
   final String facultyId;
@@ -35,6 +36,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   final TextEditingController _chapter = TextEditingController();
   final TextEditingController _portions = TextEditingController();
   List<_RegularMarkStudent> _students = [];
+  String _academicYear = '';
   Map<String, dynamic>? _test;
   DateTime _testDate = DateTime.now();
   bool _hasExistingMarks = false, _editingExisting = false;
@@ -267,6 +269,26 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
     }
   }
 
+  Future<void> _changeAcademicYear(String? value) async {
+    if (value == null || value == _academicYear) return;
+    setState(() {
+      _academicYear = value;
+      for (final student in _students) { student.dispose(); }
+      _students = [];
+      _markAuditByRoll.clear();
+      _approvedEditRequests = {};
+      _pendingEditRequests = {};
+      _overallEditRequest = null;
+      _hasExistingMarks = false;
+      _editingExisting = false;
+      _error = null;
+      _message = null;
+    });
+    if (_testCode.text.trim().isNotEmpty) {
+      await _loadStudents();
+    }
+  }
+
   void _changeTestCode() {
     for (final student in _students) { student.dispose(); }
     setState(() { _students = []; _test = null; _chapter.clear(); _portions.clear(); _hasExistingMarks = false; _editingExisting = false; _approvedEditRequests = {}; _overallEditRequest = null; _markAuditByRoll.clear(); _error = null; _message = null; });
@@ -290,7 +312,11 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
           : <String, dynamic>{};
       final raw = data is Map ? data['students'] : null;
       final loaded = raw is List
-          ? raw.whereType<Map>().map((row) => _RegularMarkStudent(
+          ? raw.whereType<Map>()
+              .where((row) => matchesAcademicYearPrefix(
+                (row['roll_no'] ?? '').toString(), _academicYear,
+              ))
+              .map((row) => _RegularMarkStudent(
                 rollNo: (row['roll_no'] ?? '').toString(),
                 name: (row['name'] ?? '').toString(),
               )).toList()
@@ -714,6 +740,11 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
               padding: const EdgeInsets.all(16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 const Text('Enter test code', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                const SizedBox(height: 12),
+                AcademicYearPrefixFilter(
+                  selectedYear: _academicYear,
+                  onChanged: _loading || _saving ? null : _changeAcademicYear,
+                ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(onPressed: _loading ? null : _pickTestDate, icon: const Icon(Icons.calendar_month_outlined), label: Text('Test date: $_testDateString')),
                 const SizedBox(height: 8),

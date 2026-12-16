@@ -562,7 +562,7 @@ app.put('/mobile/reset-password', async (req, res) => {
 ========================================================= */
 app.get('/test-batch/student/:rollNo', async (req, res) => {
 	const rollNo = String(req.params.rollNo || '').toUpperCase().trim();
-	if (!/^IAT[0-9]{3,}$/.test(rollNo)) {
+	if (!/^(?:[0-9]{2})?IAT[0-9]{3,}$/.test(rollNo)) {
 		return res.status(400).json({ error: 'Invalid Test Batch roll number' });
 	}
 	try {
@@ -595,7 +595,7 @@ app.get('/test-batch/student/:rollNo', async (req, res) => {
 
 app.get('/test-batch/marks/:rollNo', async (req, res) => {
 	const rollNo = String(req.params.rollNo || '').toUpperCase().trim();
-	if (!/^IAT[0-9]{3,}$/.test(rollNo)) {
+	if (!/^(?:[0-9]{2})?IAT[0-9]{3,}$/.test(rollNo)) {
 		return res.status(400).json({ error: 'Invalid Test Batch roll number' });
 	}
 	try {
@@ -616,7 +616,7 @@ app.get('/test-batch/marks/:rollNo', async (req, res) => {
 
 app.get('/test-batch/attendance/:rollNo', async (req, res) => {
 	const rollNo = String(req.params.rollNo || '').toUpperCase().trim();
-	if (!/^IAT[0-9]{3,}$/.test(rollNo)) {
+	if (!/^(?:[0-9]{2})?IAT[0-9]{3,}$/.test(rollNo)) {
 		return res.status(400).json({ error: 'Invalid Test Batch roll number' });
 	}
 	try {

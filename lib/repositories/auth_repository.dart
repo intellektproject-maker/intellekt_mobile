@@ -39,7 +39,36 @@ class AuthRepository {
       // Test Batch students are stored in test_batch_students and must use
       // the dedicated mobile reset endpoint. Keep the existing endpoint and
       // payload unchanged for Regular Students and faculty/admin accounts.
-      final isTestBatchStudent = id.trim().toUpperCase().startsWith('IAT');
+      final normalizedId = id.trim().toUpperCase();
+      final isTestBatchStudent = normalizedId.startsWith('IAT') ||
+          RegExp(r'^\d{2}IAT\d{3,}
+      final response = await _dio.put(
+        isTestBatchStudent
+            ? '/mobile/reset-password'
+            : ApiRoutes.resetPassword,
+        data: isTestBatchStudent
+            ? {
+                "id": id,
+                "newPassword": newPassword,
+              }
+            : {
+                "id": id,
+                "role": role,
+                "newPassword": newPassword,
+              },
+      );
+
+      return response.statusCode == 200;
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      final message = data is Map<String, dynamic>
+          ? data['error']?.toString()
+          : null;
+      throw Exception(message ?? 'Unable to change password.');
+    }
+  }
+}
+).hasMatch(normalizedId);
       final response = await _dio.put(
         isTestBatchStudent
             ? '/mobile/reset-password'

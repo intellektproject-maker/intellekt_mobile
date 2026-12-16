@@ -37,8 +37,9 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   final TextEditingController _portions = TextEditingController();
   List<_RegularMarkStudent> _students = [];
   List<Map<String, dynamic>> _classes = [];
+  List<Map<String, dynamic>> _subjects = [];
   String? _classKey;
-  String _subject = '1';
+  String? _subject;
   String _academicYear = '';
 
   String get _selectedBoard => (_classKey ?? '').split('||').first;
@@ -63,6 +64,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   void initState() {
     super.initState();
     _loadClasses();
+    _loadSubjects();
   }
 
   Future<void> _loadClasses() async {
@@ -77,6 +79,35 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
     } catch (error) {
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
     }
+  }
+  Future<void> _loadSubjects() async {
+    try {
+      final response = await _api.get('/subjects');
+      if (!mounted) return;
+      final rows = response.data is List
+          ? (response.data as List).whereType<Map>()
+              .map((row) => Map<String, dynamic>.from(row)).toList()
+          : <Map<String, dynamic>>[];
+      final supported = rows.where((row) {
+        final name = (row['subject_name'] ?? '').toString().toLowerCase();
+        return name.contains('math') || name.contains('physics');
+      }).toList();
+      setState(() {
+        _subjects = supported;
+        _subject = supported.isEmpty ? null : (supported.first['subject_id'] ?? '').toString();
+      });
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  String _selectedSubjectName() {
+    for (final row in _subjects) {
+      if ((row['subject_id'] ?? '').toString() == _subject) {
+        return (row['subject_name'] ?? '').toString();
+      }
+    }
+    return '';
   }
 
   @override
@@ -338,6 +369,10 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       setState(() => _error = 'Select a board and class.');
       return;
     }
+    if (_subject == null || _subject!.isEmpty) {
+      setState(() => _error = 'Mathematics or Physics subject is not available.');
+      return;
+    }
 
     setState(() { _loading = true; _markAuditByRoll.clear(); _error = null; _message = null; });
     List<_RegularMarkStudent> loaded = [];
@@ -347,7 +382,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       final rosterResponse = await _api.get('/students', queryParameters: {
         'class': _selectedClass,
         'board': _selectedBoard,
-        'subject_id': int.parse(_subject),
+        'subject_id': int.parse(_subject!),
       });
       final roster = rosterResponse.data is List
           ? (rosterResponse.data as List).whereType<Map>()
@@ -408,8 +443,9 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
             }
           }
         }
-      } on DioException catch (error) {
-        if (error.response?.statusCode != 404) rethrow;
+      } catch (_) {
+        // Marks are optional for displaying the selected student group.
+        // A missing marks record or marks API issue must not hide the roster.
       }
 
       final savedDate = DateTime.tryParse((testDetails['test_date'] ?? '').toString());
@@ -452,7 +488,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
           'total_marks': testDetails['total_marks'],
           'board': testDetails['board'] ?? _selectedBoard,
           'class': testDetails['class'] ?? _selectedClass,
-          'subject': testDetails['subject_name'] ?? (_subject == '1' ? 'Mathematics' : 'Physics'),
+          'subject': testDetails['subject_name'] ?? _selectedSubjectName(),
           'subject_id': testDetails['subject_id'] ?? _subject,
         };
         _hasExistingMarks = _markAuditByRoll.isNotEmpty;
@@ -847,13 +883,13 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                 DropdownButtonFormField<String>(
                   value: _subject,
                   decoration: const InputDecoration(labelText: 'Subject', border: OutlineInputBorder()),
-                  items: const [
-                    DropdownMenuItem(value: '1', child: Text('Mathematics')),
-                    DropdownMenuItem(value: '2', child: Text('Physics')),
-                  ],
+                  items: _subjects.map((row) => DropdownMenuItem<String>(
+                    value: (row['subject_id'] ?? '').toString(),
+                    child: Text((row['subject_name'] ?? '').toString()),
+                  )).toList(),
                   onChanged: _loading || _saving ? null : (value) {
                     setState(() {
-                      _subject = value ?? '1';
+                      _subject = value;
                       _students = [];
                       _test = null;
                       _error = null;

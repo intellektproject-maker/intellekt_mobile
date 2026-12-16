@@ -320,8 +320,16 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
     setState(() { _students = []; _test = null; _chapter.clear(); _portions.clear(); _hasExistingMarks = false; _editingExisting = false; _approvedEditRequests = {}; _overallEditRequest = null; _markAuditByRoll.clear(); _error = null; _message = null; });
   }
 
+  String _normalizeBoard(String value) {
+    final normalized = value.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
+    if (['state', 'stateboard', 's'].contains(normalized)) return 'stateboard';
+    if (['isc', 'icse', 'i'].contains(normalized)) return 'isc';
+    if (['cbse', 'c'].contains(normalized)) return 'cbse';
+    return normalized;
+  }
+
   Future<void> _loadStudents() async {
-    final code = _testCode.text.trim().toUpperCase().replaceAll(RegExp(r'\s+'), '');
+    final code = _testCode.text.trim().toUpperCase().replaceAll(RegExp(r'\\s+'), '');
     if (code.isEmpty) {
       setState(() { _error = 'Enter a test code to continue.'; _message = null; });
       return;
@@ -330,28 +338,12 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       setState(() => _error = 'Select a board and class.');
       return;
     }
+
     setState(() { _loading = true; _markAuditByRoll.clear(); _error = null; _message = null; });
+    List<_RegularMarkStudent> loaded = [];
     try {
-      final response = await _api.get(
-        '/regular-mark-entry/${Uri.encodeComponent(code)}',
-        queryParameters: {'facultyId': widget.facultyId},
-      );
-      final data = response.data;
-      final test = data is Map && data['test'] is Map
-          ? Map<String, dynamic>.from(data['test'] as Map)
-          : <String, dynamic>{};
-
-      final testBoard = (test['board'] ?? '').toString().trim();
-      final testClass = (test['class'] ?? '').toString().trim();
-      final testSubject = (test['subject_id'] ?? '').toString();
-      if (testBoard.toUpperCase() != _selectedBoard.toUpperCase() ||
-          testClass.toUpperCase() != _selectedClass.toUpperCase() ||
-          testSubject != _subject) {
-        throw Exception('The selected board, class and subject must match the test code.');
-      }
-
-      // Load the full Regular Batch roster by the selected class, board and
-      // enrolled subject. Test registration is not used to determine the roster.
+      // Student group comes only from the Regular Student roster filters.
+      // It does not depend on test registration or previously entered marks.
       final rosterResponse = await _api.get('/students', queryParameters: {
         'class': _selectedClass,
         'board': _selectedBoard,
@@ -361,7 +353,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
           ? (rosterResponse.data as List).whereType<Map>()
               .map((row) => Map<String, dynamic>.from(row)).toList()
           : <Map<String, dynamic>>[];
-      final loaded = roster
+      loaded = roster
           .where((row) => matchesAcademicYearPrefix(
                 (row['roll_no'] ?? '').toString(), _academicYear,
               ))
@@ -369,35 +361,69 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                 rollNo: (row['roll_no'] ?? '').toString(),
                 name: (row['name'] ?? '').toString(),
               )).toList();
-      final marksRaw = data is Map ? data['marks'] : null;
-      final marksByRoll = <String, Map<String, dynamic>>{};
-      if (marksRaw is List) {
-        for (final row in marksRaw.whereType<Map>()) {
-          marksByRoll[(row['roll_no'] ?? '').toString().trim().toUpperCase()] = Map<String, dynamic>.from(row);
+
+      if (loaded.isEmpty) {
+        throw Exception('No Regular Batch students found for the selected academic year, board, class and subject.');
+      }
+
+      // Test metadata (including maximum marks) is looked up separately by
+      // test code. It does not determine which students appear in the group.
+      final testsResponse = await _api.get('/tests');
+      final tests = testsResponse.data is List
+          ? (testsResponse.data as List).whereType<Map>()
+              .map((row) => Map<String, dynamic>.from(row)).toList()
+          : <Map<String, dynamic>>[];
+      Map<String, dynamic>? test;
+      for (final row in tests) {
+        if ((row['test_code'] ?? '').toString().trim().toUpperCase() == code) {
+          test = row;
+          break;
         }
       }
-      final visibleRolls = loaded.map((student) => student.rollNo.trim().toUpperCase()).toSet();
-      marksByRoll.removeWhere((roll, _) => !visibleRolls.contains(roll));
-      for (final student in loaded) {
-        final saved = marksByRoll[student.rollNo.trim().toUpperCase()];
-        if (saved != null) {
-          student.marks.text = (saved['marks_obtained'] ?? '').toString();
-          _markAuditByRoll[student.rollNo.trim().toUpperCase()] = saved;
-        }
+      if (test == null) {
+        throw Exception('Test code not found. Check the test code and try again.');
       }
+
+      final testBoard = (test['board'] ?? '').toString();
+      final testClass = (test['class'] ?? '').toString();
+      final testSubject = (test['subject_id'] ?? '').toString();
+      if (_normalizeBoard(testBoard) != _normalizeBoard(_selectedBoard) ||
+          testClass.replaceAll(RegExp(r'[^0-9]'), '') !=
+              _selectedClass.replaceAll(RegExp(r'[^0-9]'), '') ||
+          testSubject != _subject) {
+        throw Exception('The selected board, class and subject must match the test code.');
+      }
+
+      // Existing marks are optional metadata only. If no marks are stored yet,
+      // the student roster still loads normally.
+      try {
+        final marksResponse = await _api.get(
+          '/regular-mark-entry/${Uri.encodeComponent(code)}',
+          queryParameters: {'facultyId': widget.facultyId},
+        );
+        final data = marksResponse.data;
+        final marksRaw = data is Map ? data['marks'] : null;
+        if (marksRaw is List) {
+          final visibleRolls = loaded.map((student) => student.rollNo.trim().toUpperCase()).toSet();
+          for (final row in marksRaw.whereType<Map>()) {
+            final roll = (row['roll_no'] ?? '').toString().trim().toUpperCase();
+            if (visibleRolls.contains(roll)) {
+              final saved = Map<String, dynamic>.from(row);
+              final student = loaded.firstWhere((item) => item.rollNo.trim().toUpperCase() == roll);
+              student.marks.text = (saved['marks_obtained'] ?? '').toString();
+              _markAuditByRoll[roll] = saved;
+            }
+          }
+        }
+      } on DioException catch (error) {
+        if (error.response?.statusCode != 404) rethrow;
+      }
+
       final savedDate = DateTime.tryParse((test['test_date'] ?? '').toString());
       if (savedDate != null) _testDate = savedDate;
-      // Preserve existing test metadata so an admin can correct marks only.
       _chapter.text = (test['chapter'] ?? '').toString();
       _portions.text = (test['portion'] ?? '').toString();
-      if (loaded.isEmpty) throw DioException(
-        requestOptions: RequestOptions(path: '/regular-mark-entry'),
-        response: Response(
-          requestOptions: RequestOptions(path: '/regular-mark-entry'),
-          statusCode: 404,
-          data: {'error': 'No students'},
-        ),
-      );
+
       if (!mounted) {
         for (final student in loaded) { student.dispose(); }
         return;
@@ -406,7 +432,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       final approved = <String, Map<String, dynamic>>{};
       final pending = <String, Map<String, dynamic>>{};
       Map<String, dynamic>? overallEditRequest;
-      if (!_isAdmin && marksByRoll.isNotEmpty) {
+      if (!_isAdmin && _markAuditByRoll.isNotEmpty) {
         try {
           final requestsResponse = await _api.get('/record-edit-requests/mine', queryParameters: {'facultyId': widget.facultyId});
           final rows = requestsResponse.data is List ? (requestsResponse.data as List).whereType<Map>() : const <Map>[];
@@ -426,11 +452,25 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
         } catch (_) {}
       }
       setState(() {
-        _students = loaded; _test = test; _hasExistingMarks = marksByRoll.isNotEmpty;
-        _editingExisting = marksByRoll.isEmpty; _approvedEditRequests = approved;
-        _pendingEditRequests = pending; _overallEditRequest = overallEditRequest; _testCode.text = code;
+        _students = loaded;
+        _test = {
+          ...test!,
+          'test_code': code,
+          'total_marks': test['total_marks'],
+          'board': test['board'] ?? _selectedBoard,
+          'class': test['class'] ?? _selectedClass,
+          'subject': test['subject_name'] ?? (_subject == '1' ? 'Mathematics' : 'Physics'),
+          'subject_id': test['subject_id'] ?? _subject,
+        };
+        _hasExistingMarks = _markAuditByRoll.isNotEmpty;
+        _editingExisting = _markAuditByRoll.isEmpty;
+        _approvedEditRequests = approved;
+        _pendingEditRequests = pending;
+        _overallEditRequest = overallEditRequest;
+        _testCode.text = code;
       });
     } catch (error) {
+      for (final student in loaded) { student.dispose(); }
       if (mounted) setState(() => _error = _friendlyError(error));
     } finally {
       if (mounted) setState(() => _loading = false);

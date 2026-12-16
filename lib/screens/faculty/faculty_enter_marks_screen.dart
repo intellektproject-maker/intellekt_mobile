@@ -745,7 +745,11 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                 const SizedBox(height: 12),
                 AcademicYearPrefixFilter(
                   selectedYear: _academicYear,
-                  onChanged: _loading || _saving ? null : _changeAcademicYear,
+                  onChanged: _loading || _saving
+                      ? null
+                      : (value) {
+                          _changeAcademicYear(value);
+                        },
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(onPressed: _loading ? null : _pickTestDate, icon: const Icon(Icons.calendar_month_outlined), label: Text('Test date: $_testDateString')),

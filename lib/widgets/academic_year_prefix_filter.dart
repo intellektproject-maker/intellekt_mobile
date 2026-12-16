@@ -6,7 +6,7 @@ import '../core/constants/colors.dart';
 /// at the beginning of their roll number (for example, 27IAT001).
 class AcademicYearPrefixFilter extends StatelessWidget {
   final String selectedYear;
-  final ValueChanged<String?> onChanged;
+  final ValueChanged<String?>? onChanged;
 
   const AcademicYearPrefixFilter({
     super.key,

@@ -248,7 +248,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
     try {
       final response = await _api.get(
         '/test-batch/students/next-roll',
-        queryParameters: {'academicYear': academicYear},
+        queryParameters: {'academicYear': academicYear, 'adminId': widget.adminId},
       );
       final data = response.data;
       final rollNumber = data is Map ? data['roll_no']?.toString() : null;

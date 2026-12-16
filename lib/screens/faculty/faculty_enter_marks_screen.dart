@@ -328,6 +328,8 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
           marksByRoll[(row['roll_no'] ?? '').toString().trim().toUpperCase()] = Map<String, dynamic>.from(row);
         }
       }
+      final visibleRolls = loaded.map((student) => student.rollNo.trim().toUpperCase()).toSet();
+      marksByRoll.removeWhere((roll, _) => !visibleRolls.contains(roll));
       for (final student in loaded) {
         final saved = marksByRoll[student.rollNo.trim().toUpperCase()];
         if (saved != null) {

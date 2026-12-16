@@ -37,11 +37,16 @@ class AuthRepository {
   }) async {
     try {
       // Test Batch students are stored in test_batch_students and must use
-      // the dedicated mobile reset endpoint. Keep the existing endpoint and
-      // payload unchanged for Regular Students and faculty/admin accounts.
+      // the dedicated mobile reset endpoint. Keep Regular Student and faculty
+      // password-reset routing unchanged.
       final normalizedId = id.trim().toUpperCase();
+      final hasAcademicYearTestBatchPrefix = normalizedId.length >= 8 &&
+          normalizedId.substring(2, 5) == 'IAT' &&
+          normalizedId.substring(0, 2).split('').every(
+            (character) => character.compareTo('0') >= 0 && character.compareTo('9') <= 0,
+          );
       final isTestBatchStudent = normalizedId.startsWith('IAT') ||
-          RegExp(r'^\d{2}IAT\d{3,}
+          hasAcademicYearTestBatchPrefix;
       final response = await _dio.put(
         isTestBatchStudent
             ? '/mobile/reset-password'

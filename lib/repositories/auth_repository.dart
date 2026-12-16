@@ -73,30 +73,3 @@ class AuthRepository {
     }
   }
 }
-).hasMatch(normalizedId);
-      final response = await _dio.put(
-        isTestBatchStudent
-            ? '/mobile/reset-password'
-            : ApiRoutes.resetPassword,
-        data: isTestBatchStudent
-            ? {
-                "id": id,
-                "newPassword": newPassword,
-              }
-            : {
-                "id": id,
-                "role": role,
-                "newPassword": newPassword,
-              },
-      );
-
-      return response.statusCode == 200;
-    } on DioException catch (e) {
-      final data = e.response?.data;
-      final message = data is Map<String, dynamic>
-          ? data['error']?.toString()
-          : null;
-      throw Exception(message ?? 'Unable to change password.');
-    }
-  }
-}

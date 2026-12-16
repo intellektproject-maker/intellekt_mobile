@@ -38,7 +38,6 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
   String? _mathematicsTestDay;
   String? _physicsTestDay;
   String _board = '', _batch = 'Regular Batch';
-  String? _lastRollNumber;
   Timer? _draftTimer;
   bool _draftReady = false;
   bool _draftRequestInFlight = false;
@@ -59,6 +58,8 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
     for (final key in _fieldNames) {
       _field(key).addListener(_scheduleDraftSave);
     }
+    _field('academic_year_from').addListener(_onAcademicYearChanged);
+    _field('academic_year_to').addListener(_onAcademicYearChanged);
     _batch = _testBatch ? 'Test Batch' : 'Regular Batch';
     _prefill();
   }
@@ -187,18 +188,59 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
 
 
 
-  String? _nextSequentialRollNumber(String? lastRoll) {
-    final value = lastRoll?.trim() ?? '';
-    if (value.isEmpty) return null;
-    final match = RegExp(r'^(.*?)([0-9]+)$').firstMatch(value);
-    if (match == null) return null;
-    final prefix = match.group(1) ?? '';
-    final digits = match.group(2)!;
-    final current = int.tryParse(digits);
-    if (current == null) return null;
-    final next = (current + 1).toString().padLeft(digits.length, '0');
-    return prefix + next;
+  String? _academicYearRange() {
+    final from = _field('academic_year_from').text.trim();
+    final to = _field('academic_year_to').text.trim();
+    final start = int.tryParse(from);
+    final end = int.tryParse(to);
+    if (start == null || end == null || from.length != 4 || to.length != 4 ||
+        end != start + 1) {
+      return null;
+    }
+    return '$from-$to';
   }
+
+  Future<void> _refreshRegularRollNumber() async {
+    if (_testBatch || !mounted) return;
+    final academicYear = _academicYearRange();
+    if (academicYear == null) {
+      if (_field('roll_no').text.isNotEmpty) {
+        _field('roll_no').clear();
+      }
+      if (_draftReady && mounted) {
+        setState(() => _error = 'Enter a valid consecutive academic year (YYYY-YYYY).');
+      }
+      return;
+    }
+    try {
+      final response = await _api.get(
+        '/api/enquiry/next-roll-number',
+        queryParameters: {'academicYear': academicYear},
+      );
+      final data = response.data;
+      final rollNumber = data is Map
+          ? (data['rollNumber'] ?? data['roll_no'] ?? data['rollNumberPreview'])?.toString()
+          : null;
+      if (rollNumber == null || rollNumber.trim().isEmpty) {
+        throw Exception('The server did not return a generated roll number.');
+      }
+      if (!mounted || _academicYearRange() != academicYear) return;
+      _field('roll_no').text = rollNumber.trim().toUpperCase();
+      if (_error != null && _error!.contains('academic year')) {
+        setState(() => _error = null);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = 'Unable to generate roll number: ${e.toString().replaceFirst('Exception: ', '')}');
+    }
+  }
+
+  void _onAcademicYearChanged() {
+    if (_testBatch || !_draftReady || _saving) return;
+    _scheduleDraftSave();
+    _refreshRegularRollNumber();
+  }
+
   Future<void> _prefill() async {
     String? generatedRollNumber;
     try {
@@ -237,25 +279,6 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
         final next = await _api.get('/test-batch/students/next-roll', queryParameters: {'adminId': widget.adminId});
         generatedRollNumber = (next.data is Map ? next.data['roll_no'] : null)?.toString() ?? 'IAT001';
       } else {
-        // Use the existing Regular Students list endpoint so this mobile
-        // feature does not depend on a new dashboard API route.
-        final studentsResponse = await _api.get('/students');
-        final studentsData = studentsResponse.data;
-        dynamic lastRollValue;
-        if (studentsData is List && studentsData.isNotEmpty) {
-          final regularStudents = studentsData.whereType<Map>().toList();
-          if (regularStudents.isNotEmpty) {
-            // The existing /students endpoint returns Regular Batch records
-            // ordered by roll_no ascending. Use the final record as the
-            // current highest/last roll number.
-            lastRollValue = regularStudents.last['roll_no'];
-          }
-        }
-        final parsedLastRoll = lastRollValue?.toString().trim();
-        _lastRollNumber = parsedLastRoll == null || parsedLastRoll.isEmpty
-            ? null
-            : parsedLastRoll;
-        generatedRollNumber = _nextSequentialRollNumber(_lastRollNumber);
         final subjectsResponse = await _api.get('/subjects');
         _subjects = subjectsResponse.data is List
             ? (subjectsResponse.data as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
@@ -279,10 +302,11 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
                     : null;
       }
       await _loadSavedDraft();
-      if (generatedRollNumber != null && generatedRollNumber!.isNotEmpty) {
+      if (_testBatch && generatedRollNumber != null && generatedRollNumber!.isNotEmpty) {
         _field('roll_no').text = generatedRollNumber!;
       }
       _draftReady = true;
+      if (!_testBatch) await _refreshRegularRollNumber();
     } catch (e) {
       _error = e.toString().replaceFirst('Exception: ', '');
     } finally {
@@ -484,16 +508,21 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
             const SizedBox(height: 4),
             Text('Batch: $_batch • Class: $_board-${_field('class').text}'),
             const SizedBox(height: 14),
-            if (!_testBatch) ...[
-              Text(
-                'Last roll number in database: ${_lastRollNumber ?? 'No regular students yet'}',
-                style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary),
+            if (_testBatch)
+              _input('roll_no', 'Test Batch Roll Number (IAT...)', required: true)
+            else
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: TextFormField(
+                  controller: _field('roll_no'),
+                  readOnly: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Student Roll Number',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: _required,
+                ),
               ),
-              const SizedBox(height: 6),
-              const Text('Enter the next roll number below.'),
-              const SizedBox(height: 8),
-            ],
-            _input('roll_no', _testBatch ? 'Test Batch Roll Number (IAT...)' : 'Student Roll Number', required: true),
             _input('name', 'Student Name', required: true),
             _input('class', 'Class', required: true, keyboard: TextInputType.number),
             _input('board', 'Board', required: !_testBatch),

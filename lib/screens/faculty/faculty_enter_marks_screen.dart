@@ -383,10 +383,11 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       if (test == null) {
         throw Exception('Test code not found. Check the test code and try again.');
       }
+      final testDetails = test;
 
-      final testBoard = (test['board'] ?? '').toString();
-      final testClass = (test['class'] ?? '').toString();
-      final testSubject = (test['subject_id'] ?? '').toString();
+      final testBoard = (testDetails['board'] ?? '').toString();
+      final testClass = (testDetails['class'] ?? '').toString();
+      final testSubject = (testDetails['subject_id'] ?? '').toString();
       if (_normalizeBoard(testBoard) != _normalizeBoard(_selectedBoard) ||
           testClass.replaceAll(RegExp(r'[^0-9]'), '') !=
               _selectedClass.replaceAll(RegExp(r'[^0-9]'), '') ||
@@ -419,10 +420,10 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
         if (error.response?.statusCode != 404) rethrow;
       }
 
-      final savedDate = DateTime.tryParse((test['test_date'] ?? '').toString());
+      final savedDate = DateTime.tryParse((testDetails['test_date'] ?? '').toString());
       if (savedDate != null) _testDate = savedDate;
-      _chapter.text = (test['chapter'] ?? '').toString();
-      _portions.text = (test['portion'] ?? '').toString();
+      _chapter.text = (testDetails['chapter'] ?? '').toString();
+      _portions.text = (testDetails['portion'] ?? '').toString();
 
       if (!mounted) {
         for (final student in loaded) { student.dispose(); }
@@ -454,13 +455,13 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       setState(() {
         _students = loaded;
         _test = {
-          ...test!,
+          ...testDetails,
           'test_code': code,
-          'total_marks': test['total_marks'],
-          'board': test['board'] ?? _selectedBoard,
-          'class': test['class'] ?? _selectedClass,
-          'subject': test['subject_name'] ?? (_subject == '1' ? 'Mathematics' : 'Physics'),
-          'subject_id': test['subject_id'] ?? _subject,
+          'total_marks': testDetails['total_marks'],
+          'board': testDetails['board'] ?? _selectedBoard,
+          'class': testDetails['class'] ?? _selectedClass,
+          'subject': testDetails['subject_name'] ?? (_subject == '1' ? 'Mathematics' : 'Physics'),
+          'subject_id': testDetails['subject_id'] ?? _subject,
         };
         _hasExistingMarks = _markAuditByRoll.isNotEmpty;
         _editingExisting = _markAuditByRoll.isEmpty;

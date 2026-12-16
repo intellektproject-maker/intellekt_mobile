@@ -206,7 +206,10 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
   }
 
   Future<void> _requestOverallAttendanceEdit() async {
-    if (_savedAttendance.isEmpty) { _show('Load existing attendance first.'); return; }
+    if (!_visibleStudents.any((s) => _savedAttendance.containsKey(_value(s['roll_no']).trim()))) {
+      _show('Load existing attendance for the selected academic year first.');
+      return;
+    }
     final existing = _overallAttendanceRequest;
     if (existing != null) {
       _show(existing['status'] == 'Approved' ? 'Overall attendance edit is approved.' : 'An overall attendance edit request is already pending.');
@@ -426,7 +429,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
         if (_error != null) Card(color: Colors.red.shade50, child: ListTile(leading: const Icon(Icons.error_outline, color: Colors.red), title: const Text('Request failed'), subtitle: Text(_error!))),
         if (_loadingStudents) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
         if (!_loadingStudents && _students.isEmpty) const Card(child: ListTile(title: Text('Select class, subject and date, then load students.'))),
-        if (_savedAttendance.isNotEmpty && !_isAdmin) Card(
+        if (_visibleStudents.any((s) => _savedAttendance.containsKey(_value(s['roll_no']).trim())) && !_isAdmin) Card(
           color: Colors.amber.shade50,
           child: Padding(
             padding: const EdgeInsets.all(14),

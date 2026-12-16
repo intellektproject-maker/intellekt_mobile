@@ -70,6 +70,7 @@ class ApiClient {
         normalized.startsWith('/enquiries/') ||
         normalized == '/api/enquiry/next-roll-number' ||
         normalized == '/classes' ||
+        normalized == '/tests' ||
         normalized == '/students' ||
         normalized.startsWith('/students/') ||
         normalized == '/attendance' ||

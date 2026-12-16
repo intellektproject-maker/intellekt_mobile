@@ -385,16 +385,8 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       }
       final testDetails = test;
 
-      final testBoard = (testDetails['board'] ?? '').toString();
-      final testClass = (testDetails['class'] ?? '').toString();
-      final testSubject = (testDetails['subject_id'] ?? '').toString();
-      if (_normalizeBoard(testBoard) != _normalizeBoard(_selectedBoard) ||
-          testClass.replaceAll(RegExp(r'[^0-9]'), '') !=
-              _selectedClass.replaceAll(RegExp(r'[^0-9]'), '') ||
-          testSubject != _subject) {
-        throw Exception('The selected board, class and subject must match the test code.');
-      }
-
+      // The selected Board/Class/Subject/Academic Year determine the roster.
+      // Test code is used only to retrieve test metadata (including total marks).
       // Existing marks are optional metadata only. If no marks are stored yet,
       // the student roster still loads normally.
       try {

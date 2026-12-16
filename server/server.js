@@ -539,7 +539,7 @@ app.put('/mobile/reset-password', async (req, res) => {
 	}
 
 	try {
-		const isTestBatch = rollNo.startsWith('IAT');
+		const isTestBatch = rollNo.startsWith('IAT') || /^\d{2}IAT\d{3,}$/.test(rollNo);
 		const table = isTestBatch ? 'test_batch_students' : 'students';
 
 		const result = await pool.query(

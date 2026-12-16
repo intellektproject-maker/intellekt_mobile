@@ -482,7 +482,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
     } on DioException catch (e) {
       final responseData = e.response?.data;
       final serverMessage = responseData is Map
-          ? (responseData['error'] ?? responseData['message'] ?? responseData['details'])?.toString()
+          ? (responseData['details'] ?? responseData['error'] ?? responseData['message'])?.toString()
           : null;
       if (mounted) {
         setState(() => _error = serverMessage?.isNotEmpty == true

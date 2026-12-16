@@ -478,7 +478,10 @@ app.put('/reset-password', async (req, res) => {
 
 		const normalizedId = String(id).toUpperCase().trim();
 
-		if (normalizedId.startsWith('IAT') || /^\\d{2}IAT\\d{3,}$/.test(normalizedId)) {
+const isAcademicYearTestBatchId = normalizedId.length >= 8 &&
+			normalizedId.substring(2, 5) === 'IAT' &&
+			normalizedId.substring(0, 2).split('').every(character => character >= '0' && character <= '9');
+		if (normalizedId.startsWith('IAT') || isAcademicYearTestBatchId) {
 			const result = await pool.query(
 				`
 				UPDATE test_batch_students

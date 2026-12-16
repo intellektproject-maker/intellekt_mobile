@@ -288,7 +288,7 @@ app.post('/login', async (req, res) => {
 			});
 		}
 
-		if (idUpper.startsWith('IAT') || /^\\d{2}IAT\\d{3,}$/.test(idUpper)) {
+		if (idUpper.startsWith('IAT') || /^\d{2}IAT\d{3,}$/.test(idUpper)) {
 			const result = await pool.query(
 				`SELECT roll_no, name, password, must_reset_password FROM test_batch_students WHERE roll_no = $1`,
 				[ idUpper ]

@@ -235,10 +235,45 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
     }
   }
 
+  Future<void> _refreshTestBatchRollNumber() async {
+    if (!_testBatch || !mounted) return;
+    final academicYear = _academicYearRange();
+    if (academicYear == null) {
+      if (_field('roll_no').text.isNotEmpty) _field('roll_no').clear();
+      if (_draftReady && mounted) {
+        setState(() => _error = 'Enter a valid consecutive academic year (YYYY-YYYY).');
+      }
+      return;
+    }
+    try {
+      final response = await _api.get(
+        '/test-batch/students/next-roll',
+        queryParameters: {'academicYear': academicYear},
+      );
+      final data = response.data;
+      final rollNumber = data is Map ? data['roll_no']?.toString() : null;
+      if (rollNumber == null || rollNumber.trim().isEmpty) {
+        throw Exception('The server did not return a generated Test Batch roll number.');
+      }
+      if (!mounted || _academicYearRange() != academicYear) return;
+      _field('roll_no').text = rollNumber.trim().toUpperCase();
+      if (_error != null && _error!.contains('academic year')) {
+        setState(() => _error = null);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = 'Unable to generate Test Batch roll number: ${e.toString().replaceFirst('Exception: ', '')}');
+    }
+  }
+
   void _onAcademicYearChanged() {
-    if (_testBatch || !_draftReady || _saving) return;
+    if (!_draftReady || _saving) return;
     _scheduleDraftSave();
-    _refreshRegularRollNumber();
+    if (_testBatch) {
+      _refreshTestBatchRollNumber();
+    } else {
+      _refreshRegularRollNumber();
+    }
   }
 
   Future<void> _prefill() async {
@@ -276,8 +311,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
         _subjectChoice = wanted.contains('both') || (hasMath && hasPhysics)
             ? 'Both'
             : hasPhysics ? 'Physics' : hasMath ? 'Mathematics' : null;
-        final next = await _api.get('/test-batch/students/next-roll', queryParameters: {'adminId': widget.adminId});
-        generatedRollNumber = (next.data is Map ? next.data['roll_no'] : null)?.toString() ?? 'IAT001';
+
       } else {
         final subjectsResponse = await _api.get('/subjects');
         _subjects = subjectsResponse.data is List
@@ -302,11 +336,12 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
                     : null;
       }
       await _loadSavedDraft();
-      if (_testBatch && generatedRollNumber != null && generatedRollNumber!.isNotEmpty) {
-        _field('roll_no').text = generatedRollNumber!;
-      }
       _draftReady = true;
-      if (!_testBatch) await _refreshRegularRollNumber();
+      if (_testBatch) {
+        await _refreshTestBatchRollNumber();
+      } else {
+        await _refreshRegularRollNumber();
+      }
     } catch (e) {
       _error = e.toString().replaceFirst('Exception: ', '');
     } finally {
@@ -508,21 +543,18 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
             const SizedBox(height: 4),
             Text('Batch: $_batch • Class: $_board-${_field('class').text}'),
             const SizedBox(height: 14),
-            if (_testBatch)
-              _input('roll_no', 'Test Batch Roll Number (IAT...)', required: true)
-            else
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: TextFormField(
-                  controller: _field('roll_no'),
-                  readOnly: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Student Roll Number',
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: _required,
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: TextFormField(
+                controller: _field('roll_no'),
+                readOnly: true,
+                decoration: InputDecoration(
+                  labelText: _testBatch ? 'Test Batch Student Roll Number' : 'Student Roll Number',
+                  border: const OutlineInputBorder(),
                 ),
+                validator: _required,
               ),
+            ),
             _input('name', 'Student Name', required: true),
             _input('class', 'Class', required: true, keyboard: TextInputType.number),
             _input('board', 'Board', required: !_testBatch),

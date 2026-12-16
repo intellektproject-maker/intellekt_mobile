@@ -36,7 +36,13 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   final TextEditingController _chapter = TextEditingController();
   final TextEditingController _portions = TextEditingController();
   List<_RegularMarkStudent> _students = [];
+  List<Map<String, dynamic>> _classes = [];
+  String? _classKey;
+  String _subject = '1';
   String _academicYear = '';
+
+  String get _selectedBoard => (_classKey ?? '').split('||').first;
+  String get _selectedClass => (_classKey ?? '').split('||').length > 1 ? (_classKey ?? '').split('||')[1] : '';
   Map<String, dynamic>? _test;
   DateTime _testDate = DateTime.now();
   bool _hasExistingMarks = false, _editingExisting = false;
@@ -52,6 +58,26 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   String? _chapterError;
   String? _portionsError;
   final Map<String, String> _markErrorsByRoll = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadClasses();
+  }
+
+  Future<void> _loadClasses() async {
+    try {
+      final response = await _api.get('/classes');
+      if (!mounted) return;
+      setState(() {
+        _classes = response.data is List
+            ? (response.data as List).whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList()
+            : [];
+      });
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    }
+  }
 
   @override
   void dispose() {
@@ -300,6 +326,10 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       setState(() { _error = 'Enter a test code to continue.'; _message = null; });
       return;
     }
+    if (_classKey == null) {
+      setState(() => _error = 'Select a board and class.');
+      return;
+    }
     setState(() { _loading = true; _markAuditByRoll.clear(); _error = null; _message = null; });
     try {
       final response = await _api.get(
@@ -310,17 +340,35 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       final test = data is Map && data['test'] is Map
           ? Map<String, dynamic>.from(data['test'] as Map)
           : <String, dynamic>{};
-      final raw = data is Map ? data['students'] : null;
-      final loaded = raw is List
-          ? raw.whereType<Map>()
-              .where((row) => matchesAcademicYearPrefix(
+
+      final testBoard = (test['board'] ?? '').toString().trim();
+      final testClass = (test['class'] ?? '').toString().trim();
+      final testSubject = (test['subject_id'] ?? '').toString();
+      if (testBoard.toUpperCase() != _selectedBoard.toUpperCase() ||
+          testClass.toUpperCase() != _selectedClass.toUpperCase() ||
+          testSubject != _subject) {
+        throw Exception('The selected board, class and subject must match the test code.');
+      }
+
+      // Load the full Regular Batch roster by the selected class, board and
+      // enrolled subject. Test registration is not used to determine the roster.
+      final rosterResponse = await _api.get('/students', queryParameters: {
+        'class': _selectedClass,
+        'board': _selectedBoard,
+        'subject_id': int.parse(_subject),
+      });
+      final roster = rosterResponse.data is List
+          ? (rosterResponse.data as List).whereType<Map>()
+              .map((row) => Map<String, dynamic>.from(row)).toList()
+          : <Map<String, dynamic>>[];
+      final loaded = roster
+          .where((row) => matchesAcademicYearPrefix(
                 (row['roll_no'] ?? '').toString(), _academicYear,
               ))
-              .map((row) => _RegularMarkStudent(
+          .map((row) => _RegularMarkStudent(
                 rollNo: (row['roll_no'] ?? '').toString(),
                 name: (row['name'] ?? '').toString(),
-              )).toList()
-          : <_RegularMarkStudent>[];
+              )).toList();
       final marksRaw = data is Map ? data['marks'] : null;
       final marksByRoll = <String, Map<String, dynamic>>{};
       if (marksRaw is List) {
@@ -741,15 +789,49 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                const Text('Enter test code', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                const Text('Select student group', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.primary)),
                 const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: _classKey,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Board and Class', border: OutlineInputBorder()),
+                  items: _classes.map((row) {
+                    final board = (row['board'] ?? '').toString();
+                    final cls = (row['class'] ?? row['class_name'] ?? '').toString();
+                    return DropdownMenuItem(value: '$board||$cls', child: Text('$board - $cls'));
+                  }).toList(),
+                  onChanged: _loading || _saving ? null : (value) {
+                    setState(() {
+                      _classKey = value;
+                      _students = [];
+                      _test = null;
+                      _error = null;
+                      _message = null;
+                    });
+                  },
+                ),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  value: _subject,
+                  decoration: const InputDecoration(labelText: 'Subject', border: OutlineInputBorder()),
+                  items: const [
+                    DropdownMenuItem(value: '1', child: Text('Mathematics')),
+                    DropdownMenuItem(value: '2', child: Text('Physics')),
+                  ],
+                  onChanged: _loading || _saving ? null : (value) {
+                    setState(() {
+                      _subject = value ?? '1';
+                      _students = [];
+                      _test = null;
+                      _error = null;
+                      _message = null;
+                    });
+                  },
+                ),
+                const SizedBox(height: 8),
                 AcademicYearPrefixFilter(
                   selectedYear: _academicYear,
-                  onChanged: _loading || _saving
-                      ? null
-                      : (value) {
-                          _changeAcademicYear(value);
-                        },
+                  onChanged: _loading || _saving ? null : _changeAcademicYear,
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(onPressed: _loading ? null : _pickTestDate, icon: const Icon(Icons.calendar_month_outlined), label: Text('Test date: $_testDateString')),

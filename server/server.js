@@ -351,9 +351,23 @@ app.post('/mobile/login', async (req, res) => {
 	const rollNo = String(id || '').toUpperCase().trim();
 
 	if (!rollNo || !password) return res.status(400).json({ error: 'Student ID and password are required' });
-	if (!rollNo.startsWith('IA') && !/^\d{2}IA\d{3,}$/.test(rollNo)) return res.status(403).json({ error: 'Only student accounts can use the mobile app' });
 
 	try {
+		const isAcademicTestBatchId = /^\d{2}IAT\d{3,}$/.test(rollNo);
+		const isLegacyTestBatchId = rollNo.startsWith('IAT');
+		if (isAcademicTestBatchId || isLegacyTestBatchId) {
+			const result = await pool.query(
+				`SELECT roll_no, password, must_reset_password FROM test_batch_students WHERE UPPER(TRIM(roll_no)) = $1`,
+				[ rollNo ]
+			);
+			if (result.rows.length === 0 || String(result.rows[0].password) !== String(password)) {
+				return res.status(401).json({ error: 'Invalid student ID or password' });
+			}
+			return res.json({ success: true, role: 'test-batch-student', studentType: 'test_batch', id: rollNo, mustResetPassword: result.rows[0].must_reset_password === true });
+		}
+		if (!rollNo.startsWith('IA') && !/^\d{2}IA\d{3,}$/.test(rollNo)) {
+			return res.status(403).json({ error: 'Only student accounts can use the mobile app' });
+		}
 		const result = await pool.query(
 			`SELECT roll_no, password, must_reset_password FROM students WHERE roll_no = $1`,
 			[ rollNo ]

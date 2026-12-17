@@ -523,6 +523,11 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
     return obtained / maximum * 100;
   }
 
+  void _showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   String _reportDate() {
     final date = DateTime.tryParse((_test?['test_date'] ?? '').toString());
     if (date == null) return _testDateString;

@@ -28,8 +28,15 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
   String? _actionMessage;
   bool _actionIsError = true;
   String _academicYear = '';
+  final TextEditingController _studentSearch = TextEditingController();
+  String _studentQuery = '';
   List<Map<String, dynamic>> get _visibleStudents =>
-      filterStudentsByAcademicYearPrefix(_students, _academicYear);
+      filterStudentsByAcademicYearPrefix(_students, _academicYear).where((student) {
+        final query = _studentQuery.trim().toLowerCase();
+        final name = _value(student['name'] ?? student['student_name']).toLowerCase();
+        final roll = _value(student['roll_no']).toLowerCase();
+        return query.isEmpty || name.contains(query) || roll.contains(query);
+      }).toList();
 
   String get _facultyId => widget.facultyId.trim().toUpperCase();
   // Admin attendance permissions are determined only by the two designated IDs.
@@ -81,6 +88,12 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
 
   @override
   void initState() { super.initState(); _loadClasses(); }
+
+  @override
+  void dispose() {
+    _studentSearch.dispose();
+    super.dispose();
+  }
 
   Future<void> _loadClasses() async {
     setState(() { _loadingClasses = true; _error = null; });
@@ -461,17 +474,57 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
           Expanded(child: Text('${_visibleStudents.length} students', style: const TextStyle(fontWeight: FontWeight.w800))),
           TextButton(onPressed: () => setState(() { for (final s in _visibleStudents) { _attendance[(s['roll_no'] ?? '').toString()] = 'Present'; } }), child: const Text('Mark all present')),
         ])),
-        AcademicYearPrefixFilter(
-          selectedYear: _academicYear,
-          onChanged: (value) => setState(() {
-            _academicYear = value ?? '';
-            _editDrafts.clear();
-            _attendance = {
-              for (final student in _visibleStudents)
-                _value(student['roll_no']): 'Present',
-            };
-          }),
-        ),
+        if (_students.isNotEmpty)
+          Card(
+            color: AppColors.surface,
+            elevation: 0,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(children: [
+                TextField(
+                  controller: _studentSearch,
+                  decoration: const InputDecoration(
+                    labelText: 'Search student by name or roll number',
+                    prefixIcon: Icon(Icons.search),
+                    border: OutlineInputBorder(),
+                  ),
+                  onChanged: (value) => setState(() => _studentQuery = value),
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  value: _academicYear,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Academic Year',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: [
+                    const DropdownMenuItem(value: '', child: Text('All Academic Years')),
+                    ...AcademicYearPrefixFilter.years.map((year) {
+                      final parts = year.split('-');
+                      final label = parts.length == 2
+                          ? '${parts[0].substring(parts[0].length - 2)}-${parts[1].substring(parts[1].length - 2)}'
+                          : year;
+                      return DropdownMenuItem(value: year, child: Text(label));
+                    }),
+                  ],
+                  onChanged: (value) => setState(() {
+                    _academicYear = value ?? '';
+                    _editDrafts.clear();
+                    _attendance = {
+                      for (final student in _visibleStudents)
+                        _value(student['roll_no']): 'Present',
+                    };
+                  }),
+                ),
+              ]),
+            ),
+          ),
+        if (_visibleStudents.isEmpty && _students.isNotEmpty)
+          const Padding(
+            padding: EdgeInsets.all(12),
+            child: Text('No students match this search and academic year.'),
+          ),
         ..._visibleStudents.map((s) {
           final roll = (s['roll_no'] ?? '').toString();
           final name = (s['name'] ?? s['student_name'] ?? 'Student').toString();

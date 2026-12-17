@@ -260,7 +260,11 @@ class _MarkCard extends StatelessWidget {
 
   double _number(dynamic value) => double.tryParse(value?.toString() ?? '') ?? 0;
   String _display(dynamic value) {
-    final number = _number(value);
+    final raw = value?.toString().trim() ?? '';
+    if (raw.isEmpty) return 'Pending';
+    if (raw.toUpperCase() == 'A') return 'Absent';
+    final number = double.tryParse(raw);
+    if (number == null) return 'Pending';
     return number % 1 == 0 ? number.toInt().toString() : number.toStringAsFixed(2);
   }
 
@@ -303,7 +307,14 @@ class _MarkCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 12),
-          Text('${_display(mark['marks_obtained'])} / ${_display(mark['total_marks'])}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(
+            mark['marks_obtained']?.toString().trim().toUpperCase() == 'A'
+                ? 'Absent'
+                : mark['marks_obtained'] == null || mark['marks_obtained'].toString().trim().isEmpty
+                    ? 'Marks pending'
+                    : '${_display(mark['marks_obtained'])} / ${_display(mark['total_marks'])}',
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+          ),
 
         ]),
       ),

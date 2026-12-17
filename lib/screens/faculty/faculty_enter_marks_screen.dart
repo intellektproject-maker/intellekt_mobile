@@ -443,13 +443,20 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       }
     }
     setState(() { _chapterError = null; _portionsError = null; _markErrorsByRoll.clear(); _error = null; });
-    final missing = _students.where((s) => s.marks.text.trim().isEmpty).toList();
+    // Save only the students currently shown by the search and academic-year filters.
+    // Students hidden by the filters are not included in this submission.
+    final studentsToSave = _visibleStudents;
+    if (studentsToSave.isEmpty) {
+      setState(() => _message = 'No students are selected to save.');
+      return;
+    }
+    final missing = studentsToSave.where((s) => s.marks.text.trim().isEmpty).toList();
     if (missing.isNotEmpty) {
       setState(() { for (final student in missing) { _markErrorsByRoll[student.rollNo] = 'Enter marks or A for absent.'; } });
       return;
     }
 
-    final invalid = _students.where((s) {
+    final invalid = studentsToSave.where((s) {
       final value = s.marks.text.trim().toUpperCase();
       if (value == 'A') return false;
       final number = int.tryParse(value);
@@ -462,7 +469,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
 
     final maxMarks = int.tryParse((_test?['total_marks'] ?? '').toString());
     if (maxMarks != null) {
-      final overMax = _students.where((s) {
+      final overMax = studentsToSave.where((s) {
         final value = s.marks.text.trim().toUpperCase();
         return value != 'A' && (int.tryParse(value) ?? 0) > maxMarks;
       }).toList();
@@ -472,13 +479,13 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       }
     }
 
-    final absent = _students.where((s) => s.marks.text.trim().toUpperCase() == 'A').toList();
+    final absent = studentsToSave.where((s) => s.marks.text.trim().toUpperCase() == 'A').toList();
     if (!await _confirmAbsent(absent)) return;
     if (!await _confirmSubmit()) return;
 
     setState(() { _saving = true; _error = null; _message = null; });
     try {
-      final records = _students.map((s) => {
+      final records = studentsToSave.map((s) => {
         'roll_no': s.rollNo,
         'marks': s.marks.text.trim().toUpperCase(),
       }).toList();

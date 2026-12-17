@@ -55,13 +55,14 @@ bool matchesAcademicYearPrefix(String rollNo, String selectedYear) {
   final normalizedRoll = rollNo.trim().toUpperCase();
   final normalizedYear = selectedYear.replaceAll('–', '-').trim();
 
-  // The legacy 2026-2027 Regular Batch uses IA-prefixed roll numbers.
-  if (normalizedYear == '2026-2027') {
-    return normalizedRoll.startsWith('IA');
+  // Support both legacy IA-prefixed IDs and year-prefixed IDs such as
+  // 26IA001 for 2026-2027. New roll numbers use the academic-year start.
+  if (normalizedYear == '2026-2027' && normalizedRoll.startsWith('IA')) {
+    return true;
   }
 
-  // From 2027-2028 onward, the first two roll-number digits identify
-  // the academic-year start (for example, 27... for 2027-2028).
+  // The first two roll-number digits identify the academic-year start
+  // (for example, 26... for 2026-2027 and 27... for 2027-2028).
   final yearStart = normalizedYear.split('-').first;
   if (yearStart.length < 2) return false;
   final prefix = yearStart.substring(yearStart.length - 2);

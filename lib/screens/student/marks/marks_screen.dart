@@ -232,7 +232,35 @@ class _SubjectMarksSection extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(height: 30),
+        const SizedBox(height: 18),
+
+        Builder(
+          builder: (context) {
+            double obtained = 0;
+            double maximum = 0;
+            for (final mark in marks) {
+              final score = double.tryParse(mark['marks_obtained']?.toString() ?? '');
+              final total = double.tryParse(mark['total_marks']?.toString() ?? '');
+              if (score != null && total != null && total > 0) {
+                obtained += score;
+                maximum += total;
+              }
+            }
+            final percentage = maximum > 0 ? obtained / maximum * 100 : null;
+            return Text(
+              percentage == null
+                  ? 'Percentage: -'
+                  : 'Overall: ${obtained.toStringAsFixed(obtained % 1 == 0 ? 0 : 2)} / ${maximum.toStringAsFixed(maximum % 1 == 0 ? 0 : 2)}  •  ${percentage.toStringAsFixed(1)}%',
+              style: const TextStyle(
+                color: Color(0xFF000153),
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            );
+          },
+        ),
+
+        const SizedBox(height: 12),
 
         Container(
           width: double.infinity,

@@ -29,6 +29,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
   bool _actionIsError = true;
   String _academicYear = '';
   final TextEditingController _studentSearch = TextEditingController();
+  final FocusNode _studentSearchFocus = FocusNode();
   String _studentQuery = '';
   List<Map<String, dynamic>> get _visibleStudents =>
       filterStudentsByAcademicYearPrefix(_students, _academicYear).where((student) {
@@ -92,6 +93,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
   @override
   void dispose() {
     _studentSearch.dispose();
+    _studentSearchFocus.dispose();
     super.dispose();
   }
 
@@ -483,6 +485,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
               child: Column(children: [
                 TextField(
                   controller: _studentSearch,
+                  focusNode: _studentSearchFocus,
                   decoration: const InputDecoration(
                     labelText: 'Search student by name or roll number',
                     prefixIcon: Icon(Icons.search),

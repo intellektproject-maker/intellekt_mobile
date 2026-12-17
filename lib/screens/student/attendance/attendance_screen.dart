@@ -182,7 +182,25 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(provider.error!, textAlign: TextAlign.center),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.wifi_off_rounded, size: 42, color: Color(0xFF6B7280)),
+              const SizedBox(height: 12),
+              const Text(
+                'Unable to load attendance. Please check your internet connection and try again.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 14),
+              FilledButton(
+                onPressed: () async {
+                  await context.read<AttendanceProvider>().loadAttendance(_rollNo);
+                  if (mounted) await _loadEnrolledSubjects();
+                },
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
         ),
       );
     }

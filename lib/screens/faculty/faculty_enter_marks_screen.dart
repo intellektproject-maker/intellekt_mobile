@@ -48,6 +48,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   Map<String, dynamic>? _test;
   DateTime _testDate = DateTime.now();
   bool _hasExistingMarks = false, _editingExisting = false;
+  bool get _visibleHasSavedMarks => _visibleStudents.any((student) => _markAuditByRoll.containsKey(student.rollNo.trim().toUpperCase()));
   Map<String, Map<String, dynamic>> _approvedEditRequests = {};
   Map<String, Map<String, dynamic>> _pendingEditRequests = {};
   Map<String, dynamic>? _overallEditRequest;
@@ -529,7 +530,15 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   }
 
   Future<void> _exportSavedMarks() async {
-    if (!_hasExistingMarks || _students.isEmpty || _test == null) return;
+    final reportStudents = _visibleStudents;
+    if (reportStudents.isEmpty) {
+      _showMessage('No students found for the selected academic year.');
+      return;
+    }
+    if (!_visibleHasSavedMarks || _test == null) {
+      _showMessage('No saved marks are available for the selected academic year.');
+      return;
+    }
     String format = 'PDF';
     bool withColour = true;
     final choice = await showDialog<bool>(
@@ -561,7 +570,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       final chapter = _chapter.text.trim().isNotEmpty ? _chapter.text.trim() : (_test?['chapter'] ?? '').toString();
       final fullPortion = chapter.isEmpty || chapter == '-' ? portion : '$chapter - $portion';
       final maximum = (_test?['total_marks'] ?? '-').toString();
-      final rows = _students.map((student) {
+      final rows = reportStudents.map((student) {
         final value = student.marks.text.trim().toUpperCase();
         final percentage = _studentPercentage(student);
         return <String, String>{
@@ -592,6 +601,8 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
+                  pw.Text('Academic Year: ${_academicYear.isEmpty ? 'All Academic Years' : _academicYear}', style: const pw.TextStyle(fontSize: 10)),
+                  pw.SizedBox(height: 3),
                   pw.Text('Class: $className', style: const pw.TextStyle(fontSize: 10)),
                   pw.SizedBox(height: 3),
                   pw.Text('Subject: $subject', style: const pw.TextStyle(fontSize: 10)),
@@ -666,9 +677,10 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
           painter.paint(canvas, Offset(x, y));
         }
         drawText('INTELLEKT – Student Marks Report', margin, 38, 34, bold: true);
-        drawText('Class: $className', margin, 112, 23); drawText('Subject: $subject', margin, 150, 23);
-        drawText('Portion: $fullPortion', margin, 188, 23); drawText('Date: ${_reportDate()}', margin, 226, 23);
-        drawText('Maximum marks: $maximum', margin, 264, 23);
+        drawText('Academic Year: ${_academicYear.isEmpty ? 'All Academic Years' : _academicYear}', margin, 112, 23);
+        drawText('Class: $className', margin, 150, 23); drawText('Subject: $subject', margin, 188, 23);
+        drawText('Portion: $fullPortion', margin, 226, 23); drawText('Date: ${_reportDate()}', margin, 264, 23);
+        drawText('Maximum marks: $maximum', margin, 302, 23);
         final tableTop = headerHeight;
         final xs = [margin, 520.0, 820.0];
         drawText('Student', xs[0], tableTop, 21, bold: true); drawText('Roll No', xs[1], tableTop, 21, bold: true);
@@ -943,7 +955,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
               ElevatedButton(onPressed: _saving ? null : _saveMarks,
                 child: _saving ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : Text(_hasExistingMarks && !_isAdmin ? 'Save All Approved Edits' : (_hasExistingMarks ? 'Save Changes' : 'Save Marks'))),
-            if (_hasExistingMarks && !_saving)
+            if (_visibleHasSavedMarks && !_saving)
               OutlinedButton.icon(onPressed: _exportSavedMarks, icon: const Icon(Icons.file_download_outlined), label: const Text('Export Report')),
             if (_error != null) _notice(_error!, error: true),
             if (_message != null) _notice(_message!, error: false),

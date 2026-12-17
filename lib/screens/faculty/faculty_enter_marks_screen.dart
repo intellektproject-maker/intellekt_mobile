@@ -10,6 +10,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
 import '../../widgets/marks_entry_input_formatter.dart';
+import '../../widgets/academic_year_prefix_filter.dart';
 
 class FacultyEnterMarksScreen extends StatefulWidget {
   final String facultyId;
@@ -34,6 +35,15 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   final TextEditingController _testCode = TextEditingController();
   final TextEditingController _chapter = TextEditingController();
   final TextEditingController _portions = TextEditingController();
+  final TextEditingController _studentSearch = TextEditingController();
+  String _academicYear = '';
+  String _studentQuery = '';
+  List<_RegularMarkStudent> get _visibleStudents => _students.where((student) {
+    final matchesYear = matchesAcademicYearPrefix(student.rollNo, _academicYear);
+    final query = _studentQuery.trim().toLowerCase();
+    final matchesSearch = query.isEmpty || student.name.toLowerCase().contains(query) || student.rollNo.toLowerCase().contains(query);
+    return matchesYear && matchesSearch;
+  }).toList();
   List<_RegularMarkStudent> _students = [];
   Map<String, dynamic>? _test;
   DateTime _testDate = DateTime.now();
@@ -56,6 +66,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
     _testCode.dispose();
     _chapter.dispose();
     _portions.dispose();
+    _studentSearch.dispose();
     for (final student in _students) {
       student.dispose();
     }
@@ -269,7 +280,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
 
   void _changeTestCode() {
     for (final student in _students) { student.dispose(); }
-    setState(() { _students = []; _test = null; _chapter.clear(); _portions.clear(); _hasExistingMarks = false; _editingExisting = false; _approvedEditRequests = {}; _overallEditRequest = null; _markAuditByRoll.clear(); _error = null; _message = null; });
+    setState(() { _students = []; _test = null; _chapter.clear(); _portions.clear(); _studentSearch.clear(); _studentQuery = ''; _academicYear = ''; _hasExistingMarks = false; _editingExisting = false; _approvedEditRequests = {}; _overallEditRequest = null; _markAuditByRoll.clear(); _error = null; _message = null; });
   }
 
   Future<void> _loadStudents() async {
@@ -820,6 +831,42 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                 label: Text(_editingExisting ? 'Finish editing' : 'Edit saved marks'),
               )),
             const SizedBox(height: 8),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(children: [
+                  TextField(
+                    controller: _studentSearch,
+                    decoration: const InputDecoration(
+                      labelText: 'Search student by name or roll number',
+                      prefixIcon: Icon(Icons.search),
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (value) => setState(() => _studentQuery = value),
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    value: _academicYear,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Academic Year',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: [
+                      const DropdownMenuItem(value: '', child: Text('All Academic Years')),
+                      ...AcademicYearPrefixFilter.years.map((year) {
+                        final parts = year.split('-');
+                        final label = parts.length == 2
+                            ? '${parts[0].substring(parts[0].length - 2)}-${parts[1].substring(parts[1].length - 2)}'
+                            : year;
+                        return DropdownMenuItem(value: year, child: Text(label));
+                      }),
+                    ],
+                    onChanged: (value) => setState(() => _academicYear = value ?? ''),
+                  ),
+                ]),
+              ),
+            ),
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
               child: Row(children: [
@@ -827,7 +874,12 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                 SizedBox(width: 120, child: Text('Marks (A if absent)', style: TextStyle(fontWeight: FontWeight.w700))),
               ]),
             ),
-            ..._students.map((student) => Card(
+            if (_visibleStudents.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(12),
+                child: Text('No students match this search and academic year.'),
+              ),
+            ..._visibleStudents.map((student) => Card(
               margin: const EdgeInsets.only(bottom: 8),
               child: Padding(
                 padding: const EdgeInsets.all(12),

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -21,6 +24,25 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
   Set<int> _enrolledSubjectIds = <int>{};
   int? _selectedSubjectId;
   bool _subjectsLoading = true;
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _connectivitySubscription = Connectivity().onConnectivityChanged.listen((results) {
+      if (results.any((result) => result != ConnectivityResult.none) && _rollNo.isNotEmpty) {
+        context.read<AttendanceProvider>().loadAttendance(_rollNo).then((_) {
+          if (mounted) _loadEnrolledSubjects();
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _connectivitySubscription?.cancel();
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {

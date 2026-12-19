@@ -200,10 +200,20 @@ class _SubjectMarksScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<TestBatchProvider>();
     final totals = _scoredTotals(marks);
     final obtained = totals.obtained;
     final maximum = totals.maximum;
     final percentage = maximum > 0 ? obtained / maximum * 100 : 0.0;
+
+    bool hasAttendanceMismatch(Map<String, dynamic> mark) {
+      final code = (mark['test_code'] ?? '').toString().trim().toUpperCase();
+      final isAbsentInMarks = (mark['marks_obtained'] ?? '').toString().trim().toUpperCase() == 'A';
+      if (!isAbsentInMarks || code.isEmpty) return false;
+      return provider.attendance.any((attendance) =>
+        (attendance['test_code'] ?? '').toString().trim().toUpperCase() == code &&
+        (attendance['status'] ?? '').toString().trim().toLowerCase() == 'present');
+    }
 
     return Scaffold(
       backgroundColor: const Color(0xFFECECEF),
@@ -224,7 +234,10 @@ class _SubjectMarksScreen extends StatelessWidget {
           if (marks.isEmpty)
             const _EmptyCard(message: 'No marks are available yet.')
           else
-            ...marks.map((mark) => _MarkCard(mark: mark)),
+            ...marks.map((mark) => _MarkCard(
+              mark: mark,
+              attendanceMismatch: hasAttendanceMismatch(mark),
+            )),
         ],
       ),
     );
@@ -252,7 +265,8 @@ class _SummaryCard extends StatelessWidget {
 
 class _MarkCard extends StatelessWidget {
   final Map<String, dynamic> mark;
-  const _MarkCard({required this.mark});
+  final bool attendanceMismatch;
+  const _MarkCard({required this.mark, this.attendanceMismatch = false});
 
   double _number(dynamic value) => double.tryParse(value?.toString() ?? '') ?? 0;
   String _display(dynamic value) {
@@ -292,7 +306,23 @@ class _MarkCard extends StatelessWidget {
               ),
             ],
           ),
-          if (mark['portion']?.toString().trim().isNotEmpty == true) ...[
+          if (attendanceMismatch) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.orange.shade50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.orange.shade300),
+              ),
+              child: Text(
+                'Data mismatch – attendance is Present but marks are Absent. Please contact admin.',
+                style: TextStyle(color: Colors.orange.shade900, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+          if (mark['portion']?.toString().trim().isNotEmpty == true) [
             const SizedBox(height: 6),
             Text(
               'Portion: ' + mark['portion'].toString(),

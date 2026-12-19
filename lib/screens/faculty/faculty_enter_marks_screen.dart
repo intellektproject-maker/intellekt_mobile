@@ -36,6 +36,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   final TextEditingController _chapter = TextEditingController();
   final TextEditingController _portions = TextEditingController();
   final TextEditingController _studentSearch = TextEditingController();
+  final FocusNode _studentSearchFocus = FocusNode();
   String _academicYear = '';
   String _studentQuery = '';
   List<_RegularMarkStudent> get _visibleStudents => _students.where((student) {
@@ -68,6 +69,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
     _chapter.dispose();
     _portions.dispose();
     _studentSearch.dispose();
+    _studentSearchFocus.dispose();
     for (final student in _students) {
       student.dispose();
     }
@@ -861,6 +863,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                 child: Column(children: [
                   TextField(
                     controller: _studentSearch,
+                    focusNode: _studentSearchFocus,
                     decoration: const InputDecoration(
                       labelText: 'Search student by name or roll number',
                       prefixIcon: Icon(Icons.search),

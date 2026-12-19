@@ -20,13 +20,26 @@ class TestBatchMarksScreen extends StatelessWidget {
 
   double _number(dynamic value) => double.tryParse(value?.toString() ?? '') ?? 0;
 
+  ({double obtained, double maximum}) _scoredTotals(
+    List<Map<String, dynamic>> marks,
+  ) {
+    double obtained = 0;
+    double maximum = 0;
+    for (final mark in marks) {
+      final raw = mark['marks_obtained']?.toString().trim() ?? '';
+      final score = double.tryParse(raw);
+      final total = double.tryParse(mark['total_marks']?.toString() ?? '');
+      if (score == null || total == null || total <= 0) continue;
+      obtained += score;
+      maximum += total;
+    }
+    return (obtained: obtained, maximum: maximum);
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TestBatchProvider>();
     final marks = provider.marks;
-    final totalObtained = marks.fold<double>(0, (sum, item) => sum + _number(item['marks_obtained']));
-    final totalMaximum = marks.fold<double>(0, (sum, item) => sum + _number(item['total_marks']));
-    final percentage = totalMaximum > 0 ? (totalObtained / totalMaximum) * 100 : 0.0;
 
     return Scaffold(
       backgroundColor: const Color(0xFFECECEF),
@@ -82,22 +95,31 @@ class _SubjectCard extends StatelessWidget {
     required this.marks,
   });
 
-  double _number(dynamic value) =>
-      double.tryParse(value?.toString() ?? '') ?? 0;
+  ({double obtained, double maximum}) _scoredTotals(
+    List<Map<String, dynamic>> marks,
+  ) {
+    double obtained = 0;
+    double maximum = 0;
+    for (final mark in marks) {
+      final score = double.tryParse(
+        mark['marks_obtained']?.toString().trim() ?? '',
+      );
+      final total = double.tryParse(mark['total_marks']?.toString() ?? '');
+      if (score == null || total == null || total <= 0) continue;
+      obtained += score;
+      maximum += total;
+    }
+    return (obtained: obtained, maximum: maximum);
+  }
 
   String _display(double value) =>
       value % 1 == 0 ? value.toInt().toString() : value.toStringAsFixed(2);
 
   @override
   Widget build(BuildContext context) {
-    final obtained = marks.fold<double>(
-      0,
-      (sum, item) => sum + _number(item['marks_obtained']),
-    );
-    final maximum = marks.fold<double>(
-      0,
-      (sum, item) => sum + _number(item['total_marks']),
-    );
+    final totals = _scoredTotals(marks);
+    final obtained = totals.obtained;
+    final maximum = totals.maximum;
     final percentage = maximum > 0 ? obtained / maximum * 100 : 0.0;
 
     return Material(
@@ -199,14 +221,9 @@ class _SubjectMarksScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final obtained = marks.fold<double>(
-      0,
-      (sum, item) => sum + _number(item['marks_obtained']),
-    );
-    final maximum = marks.fold<double>(
-      0,
-      (sum, item) => sum + _number(item['total_marks']),
-    );
+    final totals = _scoredTotals(marks);
+    final obtained = totals.obtained;
+    final maximum = totals.maximum;
     final percentage = maximum > 0 ? obtained / maximum * 100 : 0.0;
 
     return Scaffold(

@@ -308,6 +308,14 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
   String? _message;
   final Map<String, String> _markErrorsByRoll = {};
 
+  int? get _selectedTestMaximumMarks {
+    final code = (_testCode ?? _test?['test_code'] ?? '').toString().trim().toUpperCase();
+    final codeMatch = RegExp(r'^[SCI]\\d{2}[MP](\\d{2,3})(?:[A-Z]|$)').firstMatch(code);
+    final marksFromCode = int.tryParse(codeMatch?.group(1) ?? '');
+    if (marksFromCode != null) return marksFromCode;
+    return _selectedTestMaximumMarks;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -383,7 +391,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
       ),
     );
     if (requested == null || requested.isEmpty || _testCode == null) return;
-    final maxMarks = int.tryParse((_test?['total_marks'] ?? '').toString()) ?? 100000;
+    final maxMarks = _selectedTestMaximumMarks ?? 100000;
     final number = int.tryParse(requested);
     if (requested != 'A' && (number == null || number < 0 || number > maxMarks)) {
       if (mounted) setState(() => _error = 'Enter marks from 0 to $maxMarks, or A for absent.');
@@ -754,7 +762,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
                 Text('Class: ${_test?['class'] ?? '-'}'),
                 Text('Board: ${_test?['board'] ?? '-'}'),
                 Text('Subject: ${_test?['subject_name'] ?? _subject ?? '-'}'),
-                Text('Maximum marks: ${_test?['total_marks'] ?? '-'}'),
+                Text('Maximum marks: ${_selectedTestMaximumMarks ?? '-'}'),
                 Text('Test date: ${_test?['test_date'] ?? _test?['writing_close_date'] ?? '-'}'),
               ],
             ),

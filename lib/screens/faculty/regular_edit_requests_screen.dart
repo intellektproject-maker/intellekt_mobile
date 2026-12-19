@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
 
@@ -26,6 +27,20 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
   String? _error;
   String? _actionMessage;
   bool _actionIsError = false;
+
+  String _formatAttendanceDate(dynamic value) {
+    final raw = (value ?? '').toString().trim();
+    if (raw.isEmpty) return '-';
+
+    // Attendance dates are calendar dates, not instants. Read the YYYY-MM-DD
+    // portion directly so timezone conversion cannot move the date.
+    final datePart = raw.length >= 10 ? raw.substring(0, 10) : raw;
+    final parsed = DateTime.tryParse(datePart);
+    if (parsed == null) return raw;
+    return DateFormat('dd MMM yyyy').format(
+      DateTime(parsed.year, parsed.month, parsed.day),
+    );
+  }
 
   String get _id => widget.userId.trim().toUpperCase();
   bool get _isAdmin => _id == 'IG001' || _id == 'IG002';
@@ -281,7 +296,7 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
                 : type == 'schedule'
                     ? 'Test Schedule • ${r['test_code'] ?? '-'}'
                     : type == 'attendance'
-                        ? 'Attendance • ${r['attendance_date'] ?? '-'}'
+                        ? 'Attendance • ${_formatAttendanceDate(r['attendance_date'])}'
                         : 'Marks • ${r['test_code'] ?? '-'}';
             return Card(
               color: AppColors.surface,

@@ -958,8 +958,8 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                     child: TextField(
                       controller: student.marks,
                       onChanged: (_) { if (_markErrorsByRoll.containsKey(student.rollNo)) setState(() => _markErrorsByRoll.remove(student.rollNo)); },
-                      enabled: !_hasExistingMarks || _isAdmin || _editingExisting || _approvedEditRequests.containsKey(student.rollNo.trim().toUpperCase()) || _overallEditRequest?['status'] == 'Approved',
-                      readOnly: _hasExistingMarks && (!_isAdmin || !_editingExisting) && !_approvedEditRequests.containsKey(student.rollNo.trim().toUpperCase()) && _overallEditRequest?['status'] != 'Approved',
+                      enabled: !_markAuditByRoll.containsKey(student.rollNo.trim().toUpperCase()) || _isAdmin || _editingExisting || _approvedEditRequests.containsKey(student.rollNo.trim().toUpperCase()) || _overallEditRequest?['status'] == 'Approved',
+                      readOnly: _markAuditByRoll.containsKey(student.rollNo.trim().toUpperCase()) && (!_isAdmin || !_editingExisting) && !_approvedEditRequests.containsKey(student.rollNo.trim().toUpperCase()) && _overallEditRequest?['status'] != 'Approved',
                       keyboardType: TextInputType.text,
                       textCapitalization: TextCapitalization.characters,
                       inputFormatters: [MarksEntryInputFormatter()],

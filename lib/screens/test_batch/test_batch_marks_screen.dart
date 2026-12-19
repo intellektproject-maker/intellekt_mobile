@@ -18,24 +18,6 @@ class TestBatchMarksScreen extends StatelessWidget {
     }).toList();
   }
 
-  double _number(dynamic value) => double.tryParse(value?.toString() ?? '') ?? 0;
-
-  ({double obtained, double maximum}) _scoredTotals(
-    List<Map<String, dynamic>> marks,
-  ) {
-    double obtained = 0;
-    double maximum = 0;
-    for (final mark in marks) {
-      final raw = mark['marks_obtained']?.toString().trim() ?? '';
-      final score = double.tryParse(raw);
-      final total = double.tryParse(mark['total_marks']?.toString() ?? '');
-      if (score == null || total == null || total <= 0) continue;
-      obtained += score;
-      maximum += total;
-    }
-    return (obtained: obtained, maximum: maximum);
-  }
-
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TestBatchProvider>();

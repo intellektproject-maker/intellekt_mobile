@@ -310,10 +310,10 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
 
   int? get _selectedTestMaximumMarks {
     final code = (_testCode ?? _test?['test_code'] ?? '').toString().trim().toUpperCase();
-    final codeMatch = RegExp(r'^[SCI]\\d{2}[MP](\\d{2,3})(?:[A-Z]|$)').firstMatch(code);
+    final codeMatch = RegExp(r'^[SCI]\d{2}[MP](\d{2,3})(?:[A-Z]|$)').firstMatch(code);
     final marksFromCode = int.tryParse(codeMatch?.group(1) ?? '');
     if (marksFromCode != null) return marksFromCode;
-    return _selectedTestMaximumMarks;
+    return int.tryParse((_test?['total_marks'] ?? '').toString());
   }
 
   @override

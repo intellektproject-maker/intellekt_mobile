@@ -289,7 +289,14 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   Future<void> _loadStudents() async {
     final code = _testCode.text.trim().toUpperCase().replaceAll(RegExp(r'\s+'), '');
     if (code.isEmpty) {
-      setState(() { _error = 'Enter a test code to continue.'; _message = null; });
+      const validationMessage = 'Enter a test code to continue.';
+      setState(() { _error = validationMessage; _message = null; });
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(
+          content: Text(validationMessage),
+          behavior: SnackBarBehavior.floating,
+        ));
       return;
     }
     setState(() { _loading = true; _markAuditByRoll.clear(); _error = null; _message = null; });

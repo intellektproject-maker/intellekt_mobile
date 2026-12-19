@@ -36,8 +36,57 @@ if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
   );
 }
 
+
 app.use(cors());
 app.use(express.json());
+
+// Register faculty device-token routes directly on this app. This avoids
+// relying on Express.listen monkey-patching, which can leave DELETE routes
+// unavailable in some Railway start modes.
+app.post('/faculty/device-token', async (req, res) => {
+	const facultyId = String(req.body?.faculty_id || '').trim().toUpperCase();
+	const token = String(req.body?.token || '').trim();
+	const platform = String(req.body?.platform || 'android').trim();
+	if (!facultyId || !token) {
+		return res.status(400).json({ error: 'faculty_id and token are required' });
+	}
+	try {
+		const faculty = await pool.query(
+			'SELECT faculty_id FROM faculty WHERE UPPER(TRIM(faculty_id)) = $1 LIMIT 1',
+			[facultyId]
+		);
+		if (!faculty.rows.length) return res.status(404).json({ error: 'Faculty not found' });
+		await pool.query(
+			`INSERT INTO faculty_device_tokens (faculty_id, token, platform, updated_at)
+			 VALUES ($1, $2, $3, CURRENT_TIMESTAMP)
+			 ON CONFLICT (token) DO UPDATE SET faculty_id = EXCLUDED.faculty_id,
+			 platform = EXCLUDED.platform, updated_at = CURRENT_TIMESTAMP`,
+			[facultyId, token, platform]
+		);
+		return res.json({ success: true });
+	} catch (error) {
+		console.error('POST /faculty/device-token error:', error);
+		return res.status(500).json({ error: 'Failed to register faculty notification device' });
+	}
+});
+
+app.delete('/faculty/device-token', async (req, res) => {
+	const facultyId = String(req.body?.faculty_id || '').trim().toUpperCase();
+	const token = String(req.body?.token || '').trim();
+	if (!facultyId || !token) {
+		return res.status(400).json({ error: 'faculty_id and token are required' });
+	}
+	try {
+		await pool.query(
+			'DELETE FROM faculty_device_tokens WHERE UPPER(TRIM(faculty_id)) = $1 AND token = $2',
+			[facultyId, token]
+		);
+		return res.json({ success: true });
+	} catch (error) {
+		console.error('DELETE /faculty/device-token error:', error);
+		return res.status(500).json({ error: 'Failed to unregister faculty notification device' });
+	}
+});
 
 // Return enrolled-student counts for admission continuation.
 // Kept in the mobile backend because the mobile app calls this service directly.

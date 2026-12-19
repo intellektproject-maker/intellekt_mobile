@@ -586,7 +586,53 @@ app.get('/test-batch/student/:rollNo', async (req, res) => {
 		if (result.rows.length === 0) {
 			return res.status(404).json({ error: 'Test Batch student not found' });
 		}
-		res.json({ student: result.rows[0] });
+		const student = result.rows[0];
+		const marksResult = await pool.query(
+			`SELECT m.id, m.test_code, m.subject_name, m.total_marks,
+					m.marks_obtained, m.comments, m.created_at,
+					t.portion
+				 FROM test_batch_marks m
+				 LEFT JOIN test_batch_tests t
+					ON UPPER(TRIM(t.test_code)) = UPPER(TRIM(m.test_code))
+				 WHERE UPPER(TRIM(m.roll_no)) = UPPER(TRIM($1))
+				 ORDER BY m.created_at DESC, m.id DESC`,
+			[rollNo]
+		);
+
+		const attendanceResult = await pool.query(
+			`SELECT a.id, a.test_code, a.attendance_date, a.status,
+					a.marked_by, a.marked_by_name, a.marked_at,
+					a.edited_by, a.edited_by_name, a.edited_at,
+					t.subject_name
+				 FROM test_batch_attendance a
+				 LEFT JOIN test_batch_tests t
+					ON UPPER(TRIM(t.test_code)) = UPPER(TRIM(a.test_code))
+				 WHERE UPPER(TRIM(a.roll_no)) = UPPER(TRIM($1))
+				   AND EXISTS (
+					 SELECT 1
+					 FROM test_batch_registrations tr
+					 WHERE UPPER(TRIM(tr.roll_no)) = UPPER(TRIM(a.roll_no))
+					   AND UPPER(TRIM(tr.test_code)) = UPPER(TRIM(a.test_code))
+					   AND tr.writing_date = a.attendance_date
+					   AND tr.status = 'Registered'
+				   )
+				 ORDER BY a.attendance_date DESC, a.id DESC
+				 LIMIT 100`,
+			[rollNo]
+		);
+		const attendanceTotal = attendanceResult.rows.length;
+		const attendancePresent = attendanceResult.rows.filter(
+			(row) => String(row.status).toLowerCase() === 'present'
+		).length;
+
+		res.json({
+			student,
+			marks: marksResult.rows,
+			attendance: attendanceResult.rows,
+			attendancePercentage: attendanceTotal
+				? (attendancePresent / attendanceTotal) * 100
+				: 0
+		});
 	} catch (err) {
 		console.error('GET /test-batch/student/:rollNo error:', err);
 		res.status(500).json({ error: 'Failed to load Test Batch student' });

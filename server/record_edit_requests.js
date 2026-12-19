@@ -108,7 +108,7 @@ function registerRecordEditRoutes(app, pool) {
       } else {
         const date = String(attendance_date || '').trim();
         const subject = Number(subject_id);
-        if (!date || !Number.isInteger(subject) || subject <= 0 || (roll === '*' ? (requested !== 'BULK_EDIT' || !String(class_name || '').trim() || !String(board || '').trim()) : !['Present', 'Absent', 'EDIT_PERMISSION'].includes(requested.toUpperCase()))) {
+        if (!date || !Number.isInteger(subject) || subject <= 0 || (roll === '*' ? (requested !== 'BULK_EDIT' || !String(class_name || '').trim() || !String(board || '').trim()) : !['PRESENT', 'ABSENT', 'EDIT_PERMISSION'].includes(requested.toUpperCase()))) {
           return res.status(400).json({ error: 'A valid attendance_date, subject_id and Present/Absent value are required.' });
         }
         if (roll === '*') {

@@ -56,6 +56,13 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
         lower.startsWith('overall attendance was not') || lower.startsWith('an error') ||
         lower.startsWith('exception:');
     setState(() { _actionMessage = message; _actionIsError = isError; });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: isError ? Colors.red.shade800 : AppColors.primary,
+      ));
   }
 
   Map<String, dynamic>? _requestFor(String roll) {
@@ -494,6 +501,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
         ])),
         if (_students.isNotEmpty)
           Card(
+            key: const ValueKey('attendance-student-search'),
             color: AppColors.surface,
             elevation: 0,
             child: Padding(

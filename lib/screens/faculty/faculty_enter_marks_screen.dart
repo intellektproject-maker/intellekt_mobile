@@ -987,10 +987,14 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
               ),
             )),
             const SizedBox(height: 8),
-            if (!_hasExistingMarks || (_isAdmin && _editingExisting) || (_hasExistingMarks && !_isAdmin && _overallEditRequest?['status'] == 'Approved'))
+            if (_visibleStudents.any((student) => !_markAuditByRoll.containsKey(student.rollNo.trim().toUpperCase())) ||
+                (_isAdmin && _editingExisting) ||
+                (_hasExistingMarks && !_isAdmin && _overallEditRequest?['status'] == 'Approved'))
               ElevatedButton(onPressed: _saving ? null : _saveMarks,
                 child: _saving ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(_hasExistingMarks && !_isAdmin ? 'Save All Approved Edits' : (_hasExistingMarks ? 'Save Changes' : 'Save Marks'))),
+                  : Text(_hasExistingMarks && !_isAdmin && _overallEditRequest?['status'] == 'Approved'
+                      ? 'Save All Approved Edits'
+                      : _hasExistingMarks ? 'Save New Marks' : 'Save Marks')),
             if (_visibleHasSavedMarks && !_saving)
               OutlinedButton.icon(onPressed: _exportSavedMarks, icon: const Icon(Icons.file_download_outlined), label: const Text('Export Report')),
             if (_error != null) _notice(_error!, error: true),

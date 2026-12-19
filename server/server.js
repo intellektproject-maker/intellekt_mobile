@@ -810,12 +810,16 @@ app.get('/marks/:roll', async (req, res) => {
 				m.test_code,
 				m.marks_obtained,
 				m.comments,
+				m.updated_at,
+				m.updated_by,
+				m.updated_by_name,
 				COALESCE(m.total_marks, t.total_marks) AS total_marks,
 				t.test_date,
 				t.subject_id,
 				TRIM(t.class) AS class,
 				TRIM(t.board) AS board,
 				t.chapter,
+				t.portion,
 				CASE
 					WHEN t.subject_id = 1 THEN 'Maths'
 					WHEN t.subject_id = 2 THEN 'Physics'

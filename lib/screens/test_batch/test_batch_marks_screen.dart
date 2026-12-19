@@ -4,6 +4,23 @@ import 'package:provider/provider.dart';
 import '../../core/constants/colors.dart';
 import '../../providers/test_batch_provider.dart';
 
+({double obtained, double maximum}) _scoredTotals(
+  List<Map<String, dynamic>> marks,
+) {
+  double obtained = 0;
+  double maximum = 0;
+  for (final mark in marks) {
+    final score = double.tryParse(
+      mark['marks_obtained']?.toString().trim() ?? '',
+    );
+    final total = double.tryParse(mark['total_marks']?.toString() ?? '');
+    if (score == null || total == null || total <= 0) continue;
+    obtained += score;
+    maximum += total;
+  }
+  return (obtained: obtained, maximum: maximum);
+}
+
 class TestBatchMarksScreen extends StatelessWidget {
   const TestBatchMarksScreen({super.key});
 
@@ -76,23 +93,6 @@ class _SubjectCard extends StatelessWidget {
     required this.icon,
     required this.marks,
   });
-
-  ({double obtained, double maximum}) _scoredTotals(
-    List<Map<String, dynamic>> marks,
-  ) {
-    double obtained = 0;
-    double maximum = 0;
-    for (final mark in marks) {
-      final score = double.tryParse(
-        mark['marks_obtained']?.toString().trim() ?? '',
-      );
-      final total = double.tryParse(mark['total_marks']?.toString() ?? '');
-      if (score == null || total == null || total <= 0) continue;
-      obtained += score;
-      maximum += total;
-    }
-    return (obtained: obtained, maximum: maximum);
-  }
 
   String _display(double value) =>
       value % 1 == 0 ? value.toInt().toString() : value.toStringAsFixed(2);
@@ -194,9 +194,6 @@ class _SubjectMarksScreen extends StatelessWidget {
     required this.subject,
     required this.marks,
   });
-
-  double _number(dynamic value) =>
-      double.tryParse(value?.toString() ?? '') ?? 0;
 
   String _display(double value) =>
       value % 1 == 0 ? value.toInt().toString() : value.toStringAsFixed(2);

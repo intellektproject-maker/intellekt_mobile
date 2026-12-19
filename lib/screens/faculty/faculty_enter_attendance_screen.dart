@@ -495,9 +495,12 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
             ]),
           ),
         ),
-        if (_visibleStudents.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Row(children: [
+        if (_students.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Row(children: [
           Expanded(child: Text('${_visibleStudents.length} ${_visibleStudents.length == 1 ? 'student' : 'students'}', style: const TextStyle(fontWeight: FontWeight.w800))),
-          TextButton(onPressed: () => setState(() { for (final s in _visibleStudents) { _attendance[(s['roll_no'] ?? '').toString()] = 'Present'; } }), child: const Text('Mark all present')),
+          TextButton(
+            onPressed: _visibleStudents.isEmpty ? null : () => setState(() { for (final s in _visibleStudents) { _attendance[(s['roll_no'] ?? '').toString()] = 'Present'; } }),
+            child: const Text('Mark all present'),
+          ),
         ])),
         if (_students.isNotEmpty)
           Card(

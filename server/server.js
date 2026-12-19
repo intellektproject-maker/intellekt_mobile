@@ -649,13 +649,20 @@ app.get('/test-batch/student/:rollNo', async (req, res) => {
 		);
 
 		const attendanceResult = await pool.query(
-			`SELECT a.id, a.test_code, a.attendance_date, a.status,
+			`SELECT a.id, a.test_code, a.attendance_date,
+					CASE
+						WHEN UPPER(TRIM(COALESCE(m.marks_obtained, ''))) = 'A' THEN 'Absent'
+						ELSE a.status
+					END AS status,
 					a.marked_by, a.marked_by_name, a.marked_at,
 					a.edited_by, a.edited_by_name, a.edited_at,
 					t.subject_name
 				 FROM test_batch_attendance a
 				 LEFT JOIN test_batch_tests t
 					ON UPPER(TRIM(t.test_code)) = UPPER(TRIM(a.test_code))
+				 LEFT JOIN test_batch_marks m
+					ON UPPER(TRIM(m.roll_no)) = UPPER(TRIM(a.roll_no))
+					AND UPPER(TRIM(m.test_code)) = UPPER(TRIM(a.test_code))
 				 WHERE UPPER(TRIM(a.roll_no)) = UPPER(TRIM($1))
 				   AND EXISTS (
 					 SELECT 1

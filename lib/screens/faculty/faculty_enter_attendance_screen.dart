@@ -188,8 +188,16 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
         'requested_value': 'EDIT_PERMISSION',
       });
       if (!mounted) return;
-      _show(response.data is Map && _value(response.data['message']).isNotEmpty
-          ? _value(response.data['message']) : 'Edit request sent to admin.');
+      final confirmation = response.data is Map && _value(response.data['message']).isNotEmpty
+          ? _value(response.data['message'])
+          : 'Edit request sent to admin.';
+      _show(confirmation);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: Text(confirmation),
+          behavior: SnackBarBehavior.floating,
+        ));
       await _loadEditRequests();
     } catch (e) {
       _show('Could not send edit request: ' + e.toString().replaceFirst('Exception: ', ''));
@@ -247,8 +255,16 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
         'class_name': _selectedClass, 'board': _selectedBoard,
         'requested_value': 'BULK_EDIT',
       });
-      _show(response.data is Map && _value(response.data['message']).isNotEmpty
-          ? _value(response.data['message']) : 'Overall attendance edit request sent.');
+      final confirmation = response.data is Map && _value(response.data['message']).isNotEmpty
+          ? _value(response.data['message'])
+          : 'Overall attendance edit request sent.';
+      _show(confirmation);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: Text(confirmation),
+          behavior: SnackBarBehavior.floating,
+        ));
       await _loadEditRequests();
     } catch (e) { _show('Could not send overall request: ' + e.toString().replaceFirst('Exception: ', '')); }
     finally { if (mounted) setState(() => _busyRoll = ''); }

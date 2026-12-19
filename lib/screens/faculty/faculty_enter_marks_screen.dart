@@ -357,14 +357,35 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
           final rows = requestsResponse.data is List ? (requestsResponse.data as List).whereType<Map>() : const <Map>[];
           for (final row in rows) {
             if ((row['record_type'] ?? '').toString() != 'marks' ||
-                !['Pending', 'Approved'].contains((row['status'] ?? '').toString()) ||
                 (row['test_code'] ?? '').toString().trim().toUpperCase() != code) continue;
             final roll = (row['roll_no'] ?? '').toString().trim().toUpperCase();
+            final status = (row['status'] ?? '').toString();
+            if (status == 'Applied') {
+              final appliedAt = row['applied_at'];
+              if (appliedAt != null) {
+                final targets = roll == '*'
+                    ? loaded.map((student) => student.rollNo.trim().toUpperCase())
+                    : [roll];
+                for (final targetRoll in targets) {
+                  final audit = _markAuditByRoll[targetRoll];
+                  if (audit != null) {
+                    final previous = DateTime.tryParse((audit['updated_at'] ?? audit['entered_at'] ?? '').toString());
+                    final applied = DateTime.tryParse(appliedAt.toString());
+                    if (applied != null && (previous == null || applied.isAfter(previous))) {
+                      audit['updated_at'] = appliedAt;
+                      audit['updated_by_name'] = row['requested_by_name'] ?? widget.facultyId;
+                    }
+                  }
+                }
+              }
+              continue;
+            }
+            if (!['Pending', 'Approved'].contains(status)) continue;
             if (roll == '*') {
               overallEditRequest = Map<String, dynamic>.from(row);
-            } else if (row['status'] == 'Approved') {
+            } else if (status == 'Approved') {
               approved[roll] = Map<String, dynamic>.from(row);
-            } else if (row['status'] == 'Pending') {
+            } else if (status == 'Pending') {
               pending[roll] = Map<String, dynamic>.from(row);
             }
           }

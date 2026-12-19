@@ -35,6 +35,9 @@ function registerRecordEditRoutes(app, pool) {
           ON record_edit_requests(requested_by, status);
       `).then(() => pool.query("ALTER TABLE record_edit_requests ADD COLUMN IF NOT EXISTS class_name TEXT"))
         .then(() => pool.query("ALTER TABLE record_edit_requests ADD COLUMN IF NOT EXISTS board TEXT"))
+        .then(() => pool.query("ALTER TABLE marks ADD COLUMN IF NOT EXISTS updated_by TEXT"))
+        .then(() => pool.query("ALTER TABLE marks ADD COLUMN IF NOT EXISTS updated_by_name TEXT"))
+        .then(() => pool.query("ALTER TABLE marks ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ"))
         .then(() => pool.query(
         "ALTER TABLE record_edit_requests DROP CONSTRAINT IF EXISTS record_edit_requests_record_type_check"
       )).then(() => pool.query(

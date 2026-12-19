@@ -199,12 +199,6 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
           ? _value(response.data['message'])
           : 'Edit request sent to admin.';
       _show(confirmation);
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-          content: Text(confirmation),
-          behavior: SnackBarBehavior.floating,
-        ));
       await _loadEditRequests();
     } catch (e) {
       _show('Could not send edit request: ' + e.toString().replaceFirst('Exception: ', ''));

@@ -876,7 +876,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${_students.length} students • Signed in: ${widget.userId}',
+                      '${_visibleStudents.length} ${_visibleStudents.length == 1 ? 'student' : 'students'} • Signed in: ${widget.userId}',
                       style: const TextStyle(color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 14),

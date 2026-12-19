@@ -142,7 +142,7 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
         if (!_loading && _visibleRows.isEmpty) const Card(child: ListTile(title: Text('No attendance records loaded.'))),
         ..._visibleRows.map((r) => Card(color: AppColors.surface, elevation: 0, margin: const EdgeInsets.only(bottom: 8), child: ListTile(
           title: Text((r['name'] ?? r['student_name'] ?? 'Student').toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text('Roll: ${r['roll_no'] ?? '-'} • ${_displayAttendanceDate(r['attendance_date'])}\\nSubject: ${_displaySubject(r)}'),
+          subtitle: Text('Roll: ${r['roll_no'] ?? '-'} • ${_displayAttendanceDate(r['attendance_date'])}\nSubject: ${_displaySubject(r)}'),
           isThreeLine: true,
           trailing: (widget.facultyId.trim().toUpperCase() == 'IG001' || widget.facultyId.trim().toUpperCase() == 'IG002')
               ? TextButton(onPressed: () => _edit(r), child: Text((r['status'] ?? '-').toString()))

@@ -97,6 +97,28 @@ class _TestBatchStudentStatusScreenState extends State<TestBatchStudentStatusScr
     _tests = tests is List ? tests.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : [];
   }
 
+  String _displayRegistrationDate(dynamic value) {
+    final raw = (value ?? '').toString().trim();
+    if (raw.isEmpty || raw == '-') return '-';
+    final datePart = raw.length >= 10 ? raw.substring(0, 10) : raw;
+    final parsed = DateTime.tryParse(datePart);
+    if (parsed == null) return raw;
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return '${parsed.day.toString().padLeft(2, '0')} ${months[parsed.month - 1]} ${parsed.year}';
+  }
+
+  String _displayRegistrationTime(dynamic value) {
+    final raw = (value ?? '').toString().trim();
+    if (raw.isEmpty || raw == '-') return '-';
+    final parts = raw.split(':');
+    if (parts.length < 2) return raw;
+    final hour = int.tryParse(parts[0]);
+    final minute = int.tryParse(parts[1]);
+    if (hour == null || minute == null || hour < 0 || hour > 23 || minute < 0 || minute > 59) return raw;
+    final hour12 = hour % 12 == 0 ? 12 : hour % 12;
+    return '$hour12:${minute.toString().padLeft(2, '0')} ${hour >= 12 ? 'PM' : 'AM'}';
+  }
+
   String? _dateOnly(dynamic value) {
     final raw = value?.toString().trim() ?? '';
     if (raw.isEmpty || raw == '-') return null;
@@ -562,14 +584,14 @@ class _TestBatchStudentStatusScreenState extends State<TestBatchStudentStatusScr
                 if (_category == 'Registered') ...[
                   const SizedBox(height: 2),
                   Text(
-                    'Writing Date: ' + _value(student, 'registered_writing_date'),
+                    'Writing Date: ' + _displayRegistrationDate(student['registered_writing_date']),
                     style: const TextStyle(fontSize: 13),
                   ),
                   Text(
                     'Slot: ' +
-                        _value(student, 'slot_start') +
-                        ' - ' +
-                        _value(student, 'slot_end'),
+                        _displayRegistrationTime(student['slot_start']) +
+                        ' – ' +
+                        _displayRegistrationTime(student['slot_end']),
                     style: const TextStyle(fontSize: 13),
                   ),
                 ],

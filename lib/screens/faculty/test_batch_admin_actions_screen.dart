@@ -622,7 +622,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
       return;
     }
 
-    final maxMarks = int.tryParse((_test?['total_marks'] ?? '').toString());
+    final maxMarks = _selectedTestMaximumMarks;
     if (maxMarks != null) {
       final overMax = entered.where((s) {
         final value = s.marks.text.trim().toUpperCase();

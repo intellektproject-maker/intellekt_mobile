@@ -201,15 +201,14 @@ class _TestBatchRegistrationScreenState
 
     String? selectedSlot;
     var dateConflict = false;
+    DateTime dialogDate = selectedDate!;
+    List<Map<String, String>> dialogSlots = slots;
 
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (sheetContext) {
-        DateTime dialogDate = selectedDate!;
-        List<Map<String, String>> dialogSlots = slots;
-
         return StatefulBuilder(
           builder: (context, setSheetState) {
             return SafeArea(

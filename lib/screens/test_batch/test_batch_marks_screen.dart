@@ -322,7 +322,7 @@ class _MarkCard extends StatelessWidget {
               ),
             ),
           ],
-          if (mark['portion']?.toString().trim().isNotEmpty == true) [
+          if (mark['portion']?.toString().trim().isNotEmpty == true) ...[
             const SizedBox(height: 6),
             Text(
               'Portion: ' + mark['portion'].toString(),

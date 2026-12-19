@@ -255,7 +255,7 @@ function registerRecordEditRoutes(app, pool) {
     try {
       await ensureSchema();
       const result = await pool.query(
-        `SELECT * FROM record_edit_requests WHERE requested_by = $1 AND status IN ('Pending', 'Approved') ORDER BY created_at DESC`,
+        `SELECT * FROM record_edit_requests WHERE requested_by = $1 AND status IN ('Pending', 'Approved', 'Applied') ORDER BY created_at DESC`,
         [facultyId]
       );
       res.json(result.rows);

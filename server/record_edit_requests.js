@@ -105,7 +105,7 @@ function registerRecordEditRoutes(app, pool) {
       } else {
         const date = String(attendance_date || '').trim();
         const subject = Number(subject_id);
-        if (!date || !Number.isInteger(subject) || subject <= 0 || (roll === '*' ? (requested !== 'BULK_EDIT' || !String(class_name || '').trim() || !String(board || '').trim()) : !['Present', 'Absent'].includes(requested))) {
+        if (!date || !Number.isInteger(subject) || subject <= 0 || (roll === '*' ? (requested !== 'BULK_EDIT' || !String(class_name || '').trim() || !String(board || '').trim()) : !['Present', 'Absent', 'EDIT_PERMISSION'].includes(requested.toUpperCase()))) {
           return res.status(400).json({ error: 'A valid attendance_date, subject_id and Present/Absent value are required.' });
         }
         if (roll === '*') {
@@ -403,7 +403,7 @@ function registerRecordEditRoutes(app, pool) {
           if (!value || (value !== 'A' && (!Number.isFinite(Number(value)) || Number(value) < 0 || Number(value) > total))) { await client.query('ROLLBACK'); return res.status(400).json({ error: 'Marks must be within the test total, or A for absent.' }); }
           const percent = value === 'A' ? 0 : Number(value) / total * 100;
           const comment = value === 'A' ? 'Absent' : percent >= 90 ? 'Excellent' : percent >= 75 ? 'Very Good' : percent >= 60 ? 'Good' : percent >= 40 ? 'Average' : 'Needs Improvement';
-          await client.query('UPDATE marks SET marks_obtained = $1, comments = $2 WHERE UPPER(TRIM(roll_no)) = UPPER(TRIM($3)) AND UPPER(TRIM(test_code)) = UPPER(TRIM($4))', [value, comment, targetRoll, request.test_code]);
+          await client.query(`UPDATE marks SET marks_obtained = $1, comments = $2, updated_by = $5, updated_by_name = $6, updated_at = CURRENT_TIMESTAMP WHERE UPPER(TRIM(roll_no)) = UPPER(TRIM($3)) AND UPPER(TRIM(test_code)) = UPPER(TRIM($4))`, [value, comment, targetRoll, request.test_code, facultyId, request.requested_by_name || facultyId]);
           await client.query('COMMIT');
           return res.json({ message: 'Approved mark updated successfully.' });
         }
@@ -455,9 +455,10 @@ function registerRecordEditRoutes(app, pool) {
           const total = Number(totalResult.rows[0].total_marks);
           const comment = clean === 'A' ? 'Absent' : Number(clean) / total * 100 >= 90 ? 'Excellent' : Number(clean) / total * 100 >= 75 ? 'Very Good' : Number(clean) / total * 100 >= 60 ? 'Good' : Number(clean) / total * 100 >= 40 ? 'Average' : 'Needs Improvement';
           await client.query(
-            `UPDATE marks SET marks_obtained = $1, comments = $2
+            `UPDATE marks SET marks_obtained = $1, comments = $2,
+                 updated_by = $5, updated_by_name = $6, updated_at = CURRENT_TIMESTAMP
              WHERE UPPER(TRIM(roll_no)) = UPPER(TRIM($3)) AND UPPER(TRIM(test_code)) = UPPER(TRIM($4))`,
-            [clean, comment, request.roll_no, request.test_code]
+            [clean, comment, request.roll_no, request.test_code, facultyId, request.requested_by_name || facultyId]
           );
         } else {
           if (!['Present', 'Absent'].includes(newValue)) {

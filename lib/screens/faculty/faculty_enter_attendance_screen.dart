@@ -507,7 +507,17 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
                     prefixIcon: Icon(Icons.search),
                     border: OutlineInputBorder(),
                   ),
-                  onChanged: (value) => setState(() => _studentQuery = value),
+                  onChanged: (value) {
+                    final keepKeyboard = _studentSearchFocus.hasFocus;
+                    setState(() => _studentQuery = value);
+                    if (keepKeyboard) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted && _studentSearchFocus.canRequestFocus) {
+                          _studentSearchFocus.requestFocus();
+                        }
+                      });
+                    }
+                  },
                 ),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(

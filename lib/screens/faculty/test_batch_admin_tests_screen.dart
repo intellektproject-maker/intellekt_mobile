@@ -54,17 +54,28 @@ class _TestBatchAdminTestsScreenState extends State<TestBatchAdminTestsScreen> {
 
   String _formatDate(String value) {
     if (value == '-') return value;
-    final parsed = DateTime.tryParse(value);
+    final raw = value.length >= 10 ? value.substring(0, 10) : value;
+    final parsed = DateTime.tryParse(raw);
     if (parsed == null) return value;
-    return parsed.day.toString().padLeft(2, '0') + '/' +
-        parsed.month.toString().padLeft(2, '0') + '/' +
-        parsed.year.toString();
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return '${parsed.day.toString().padLeft(2, '0')} ${months[parsed.month - 1]} ${parsed.year}';
+  }
+
+  String _formatTime(String value) {
+    if (value == '-') return value;
+    final parts = value.trim().split(':');
+    if (parts.length < 2) return value;
+    final hour = int.tryParse(parts[0]);
+    final minute = int.tryParse(parts[1]);
+    if (hour == null || minute == null || hour < 0 || hour > 23 || minute < 0 || minute > 59) return value;
+    final hour12 = hour % 12 == 0 ? 12 : hour % 12;
+    return '$hour12:${minute.toString().padLeft(2, '0')} ${hour >= 12 ? 'PM' : 'AM'}';
   }
 
   String _dateTimeText(Map<String, dynamic> test) {
     final date = _formatDate(_value(test, 'writing_date'));
-    final start = _value(test, 'slot_start');
-    final end = _value(test, 'slot_end');
+    final start = _formatTime(_value(test, 'slot_start'));
+    final end = _formatTime(_value(test, 'slot_end'));
     return (start == '-' && end == '-') ? date : date + ' • ' + start + ' - ' + end;
   }
 

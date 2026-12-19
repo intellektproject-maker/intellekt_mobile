@@ -25,6 +25,7 @@ class PushNotificationService {
   final Dio _dio = ApiClient().dio;
   String? _rollNo;
   String? _facultyId;
+  String? _facultyToken;
   GoRouter? _router;
   AuthProvider? _authProvider;
   Map<String, dynamic>? _pendingNotificationData;
@@ -101,6 +102,7 @@ class PushNotificationService {
 
       final facultyId = _facultyId;
       if (facultyId != null) {
+        _facultyToken = token;
         await _saveFacultyToken(facultyId, token);
       }
     });
@@ -163,10 +165,12 @@ class PushNotificationService {
   Future<void> registerForFaculty(String facultyId) async {
     _facultyId = facultyId.toUpperCase().trim();
     _rollNo = null;
+    _facultyToken = null;
 
     try {
       final token = await _messaging.getToken();
       if (token != null && token.isNotEmpty) {
+        _facultyToken = token;
         await _saveFacultyToken(_facultyId!, token);
       }
     } catch (error) {
@@ -177,7 +181,7 @@ class PushNotificationService {
 
   Future<void> unregisterCurrentFaculty() async {
     final facultyId = _facultyId;
-    final token = await _messaging.getToken();
+    final token = _facultyToken ?? await _messaging.getToken();
 
     if (facultyId != null && token != null && token.isNotEmpty) {
       await _dio.delete(
@@ -187,6 +191,7 @@ class PushNotificationService {
     }
 
     _facultyId = null;
+    _facultyToken = null;
   }
 
   Future<void> _saveStudentToken(String rollNo, String token) async {

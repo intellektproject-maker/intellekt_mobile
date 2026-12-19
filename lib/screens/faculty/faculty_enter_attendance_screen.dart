@@ -473,7 +473,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
           ),
         ),
         if (_visibleStudents.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Row(children: [
-          Expanded(child: Text('${_visibleStudents.length} students', style: const TextStyle(fontWeight: FontWeight.w800))),
+          Expanded(child: Text('${_visibleStudents.length} ${_visibleStudents.length == 1 ? 'student' : 'students'}', style: const TextStyle(fontWeight: FontWeight.w800))),
           TextButton(onPressed: () => setState(() { for (final s in _visibleStudents) { _attendance[(s['roll_no'] ?? '').toString()] = 'Present'; } }), child: const Text('Mark all present')),
         ])),
         if (_students.isNotEmpty)
@@ -514,10 +514,6 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
                   onChanged: (value) => setState(() {
                     _academicYear = value ?? '';
                     _editDrafts.clear();
-                    _attendance = {
-                      for (final student in _visibleStudents)
-                        _value(student['roll_no']): 'Present',
-                    };
                   }),
                 ),
               ]),

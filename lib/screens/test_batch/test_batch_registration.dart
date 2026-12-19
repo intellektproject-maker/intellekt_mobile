@@ -728,7 +728,18 @@ class _TestBatchRegistrationScreenState
       margin: EdgeInsets.zero,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TestBatchRegistrationScreen(rollNo: widget.rollNo, subjectFilter: widget.subjectFilter, categoryFilter: category))),
+        onTap: () async {
+          await Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => TestBatchRegistrationScreen(
+                rollNo: widget.rollNo,
+                subjectFilter: widget.subjectFilter,
+                categoryFilter: category,
+              ),
+            ),
+          );
+          if (mounted) await _loadTests();
+        },
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
           child: Row(children: [

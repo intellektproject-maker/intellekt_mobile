@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
@@ -42,6 +43,24 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
   }
 
   String _date(DateTime d) => d.toIso8601String().split('T').first;
+
+  String _displayAttendanceDate(dynamic value) {
+    final raw = (value ?? '').toString().trim();
+    if (raw.isEmpty) return '-';
+    final datePart = raw.length >= 10 ? raw.substring(0, 10) : raw;
+    final parsed = DateTime.tryParse(datePart);
+    if (parsed == null) return raw;
+    return DateFormat('dd MMM yyyy').format(parsed);
+  }
+
+  String _displaySubject(Map<String, dynamic> row) {
+    final name = (row['subject_name'] ?? '').toString().trim();
+    if (name.isNotEmpty && name != '1' && name != '2') return name;
+    final id = (row['subject_id'] ?? name).toString().trim();
+    if (id == '1') return 'Maths';
+    if (id == '2') return 'Physics';
+    return id.isEmpty ? '-' : id;
+  }
   Future<void> _pickDate(bool from) async {
     final now = DateTime.now();
     final picked = await showDatePicker(context: context, initialDate: from ? _from : _to, firstDate: DateTime(now.year - 5), lastDate: now);
@@ -123,7 +142,7 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
         if (!_loading && _visibleRows.isEmpty) const Card(child: ListTile(title: Text('No attendance records loaded.'))),
         ..._visibleRows.map((r) => Card(color: AppColors.surface, elevation: 0, margin: const EdgeInsets.only(bottom: 8), child: ListTile(
           title: Text((r['name'] ?? r['student_name'] ?? 'Student').toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text('Roll: ${r['roll_no'] ?? '-'} • ${r['attendance_date'] ?? '-'}\nSubject: ${r['subject_name'] ?? r['subject_id'] ?? '-'}'),
+          subtitle: Text('Roll: ${r['roll_no'] ?? '-'} • ${_displayAttendanceDate(r['attendance_date'])}\\nSubject: ${_displaySubject(r)}'),
           isThreeLine: true,
           trailing: (widget.facultyId.trim().toUpperCase() == 'IG001' || widget.facultyId.trim().toUpperCase() == 'IG002')
               ? TextButton(onPressed: () => _edit(r), child: Text((r['status'] ?? '-').toString()))

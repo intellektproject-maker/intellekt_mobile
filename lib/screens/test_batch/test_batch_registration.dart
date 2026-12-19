@@ -108,8 +108,8 @@ class _TestBatchRegistrationScreenState
       test['attendance_status']?.toString().trim().toLowerCase() == 'absent';
 
   String _categoryForTest(Map<String, dynamic> test) {
-    if (_isLapsed(test)) return 'Lapsed';
     if (_isCompleted(test)) return 'Completed';
+    if (_isLapsed(test)) return 'Lapsed';
     if (_isRegistered(test)) return 'Registered';
     return 'Yet to Register';
   }
@@ -818,10 +818,10 @@ class _TestBatchRegistrationScreenState
                     ),
                   ),
                   _statusChip(
-                    _isLapsed(test)
-                        ? 'Lapsed'
-                        : _isCompleted(test)
-                            ? 'Completed'
+                    _isCompleted(test)
+                        ? 'Completed'
+                        : _isLapsed(test)
+                            ? 'Lapsed'
                             : registered
                                 ? 'Registered'
                                 : 'Available',

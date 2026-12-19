@@ -66,46 +66,31 @@ class MarksProvider extends ChangeNotifier {
       final recordSubjectId = int.tryParse(
         mark['subject_id']?.toString() ?? '',
       );
-
       final subjectName = mark['subject_name']
           ?.toString()
           .trim()
           .toLowerCase();
-
       return recordSubjectId == subjectId ||
           acceptedNames.contains(subjectName);
-    }).toList();
+    });
 
-    if (subjectMarks.isEmpty) {
-      return 0;
-    }
-
-    double percentageTotal = 0;
+    double totalObtained = 0;
+    double totalPossible = 0;
 
     for (final mark in subjectMarks) {
-      final obtainedValue =
-          mark['marks_obtained']?.toString().trim() ?? '';
+      final obtainedText = mark['marks_obtained']?.toString().trim() ?? '';
+      final obtained = double.tryParse(obtainedText);
+      final total = double.tryParse(mark['total_marks']?.toString() ?? '');
 
-      final totalMarks = double.tryParse(
-        mark['total_marks']?.toString() ?? '',
-      );
+      // Match the Marks screen: only completed numeric scores contribute.
+      // Absent and pending marks are not treated as zero.
+      if (obtained == null || total == null || total <= 0) continue;
 
-      final obtainedMarks =
-      obtainedValue.toUpperCase() == 'A'
-          ? 0.0
-          : double.tryParse(obtainedValue);
-
-      if (obtainedMarks == null ||
-          totalMarks == null ||
-          totalMarks <= 0) {
-        continue;
-      }
-
-      percentageTotal +=
-          (obtainedMarks / totalMarks) * 100;
+      totalObtained += obtained;
+      totalPossible += total;
     }
 
-    return percentageTotal / subjectMarks.length;
+    return totalPossible > 0 ? (totalObtained / totalPossible) * 100 : 0;
   }
 
   double? overallPercentageForSubjects(List<dynamic> subjectIds) {

@@ -688,8 +688,9 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
       _message('No students available to export.');
       return;
     }
+
     final document = pw.Document();
-    final data = rows.map((student) => [
+    final studentDetails = rows.map((student) => [
       _text(student['roll_no']),
       _text(student['name']),
       _text(student['class']),
@@ -698,6 +699,10 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
       _text(student['batch']).isEmpty ? 'Regular Batch' : _text(student['batch']),
       _text(student['academic_year_from']),
       _text(student['academic_year_to']),
+    ]).toList();
+
+    final contactDetails = rows.map((student) => [
+      _text(student['roll_no']),
       _text(student['parent_name']),
       _text(student['phone']),
       _text(student['secondary_contact']),
@@ -705,58 +710,102 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
       _text(student['email']),
       _text(student['school_name']),
     ]).toList();
+
+    final navy = PdfColor.fromHex('#000351');
+    final border = PdfColor.fromHex('#D9E0EF');
+
+    pw.Widget sectionTitle(String title) => pw.Padding(
+      padding: const pw.EdgeInsets.only(top: 14, bottom: 7),
+      child: pw.Text(
+        title,
+        style: pw.TextStyle(
+          fontSize: 11,
+          fontWeight: pw.FontWeight.bold,
+          color: navy,
+        ),
+      ),
+    );
+
+    pw.Widget exportTable({
+      required List<String> headers,
+      required List<List<String>> data,
+      required Map<int, pw.TableColumnWidth> widths,
+    }) {
+      return pw.TableHelper.fromTextArray(
+        headers: headers,
+        data: data,
+        columnWidths: widths,
+        headerDecoration: pw.BoxDecoration(color: navy),
+        headerStyle: pw.TextStyle(
+          color: PdfColors.white,
+          fontWeight: pw.FontWeight.bold,
+          fontSize: 8,
+        ),
+        cellStyle: const pw.TextStyle(fontSize: 7.5),
+        cellAlignment: pw.Alignment.centerLeft,
+        cellPadding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 6),
+        border: pw.TableBorder.all(color: border, width: 0.5),
+        headerAlignment: pw.Alignment.centerLeft,
+      );
+    }
+
     document.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4.landscape,
-        margin: const pw.EdgeInsets.all(24),
+        margin: const pw.EdgeInsets.fromLTRB(24, 24, 24, 28),
         build: (context) => [
           pw.Text(
             'INTELLEKT ACADEMY',
             style: pw.TextStyle(
-              fontSize: 18,
+              fontSize: 20,
               fontWeight: pw.FontWeight.bold,
-              color: PdfColor.fromHex('#000351'),
+              color: navy,
             ),
           ),
           pw.SizedBox(height: 5),
-          pw.Text('Regular Student List • Total: ${rows.length}'),
-          pw.SizedBox(height: 14),
-          pw.TableHelper.fromTextArray(
+          pw.Text(
+            'Regular Student List  |  Total: ${rows.length}',
+            style: const pw.TextStyle(fontSize: 10),
+          ),
+          sectionTitle('STUDENT & ACADEMIC DETAILS'),
+          exportTable(
             headers: const [
-              'Roll No',
-              'Name',
-              'Class',
-              'Board',
-              'DOB',
-              'Batch',
-              'Academic From',
-              'Academic To',
-              'Parent',
-              'Phone',
-              'Secondary Contact',
-              'Reference',
-              'Email',
-              'School',
+              'Roll No', 'Student Name', 'Class', 'Board',
+              'DOB', 'Batch', 'Academic From', 'Academic To',
             ],
-            data: data,
-            headerDecoration: pw.BoxDecoration(
-              color: PdfColor.fromHex('#000351'),
-            ),
-            headerStyle: pw.TextStyle(
-              color: PdfColors.white,
-              fontWeight: pw.FontWeight.bold,
-              fontSize: 8,
-            ),
-            cellStyle: const pw.TextStyle(fontSize: 7),
-            cellPadding: const pw.EdgeInsets.all(5),
-            border: pw.TableBorder.all(
-              color: PdfColor.fromHex('#D9E0EF'),
-              width: 0.5,
-            ),
+            data: studentDetails,
+            widths: const {
+              0: pw.FlexColumnWidth(0.85),
+              1: pw.FlexColumnWidth(2.0),
+              2: pw.FlexColumnWidth(0.55),
+              3: pw.FlexColumnWidth(0.9),
+              4: pw.FlexColumnWidth(0.9),
+              5: pw.FlexColumnWidth(1.2),
+              6: pw.FlexColumnWidth(0.95),
+              7: pw.FlexColumnWidth(0.95),
+            },
+          ),
+          sectionTitle('PARENT & CONTACT DETAILS'),
+          exportTable(
+            headers: const [
+              'Roll No', 'Parent Name', 'Phone', 'Secondary Contact',
+              'Reference', 'Email', 'School',
+            ],
+            data: contactDetails,
+            widths: const {
+              0: pw.FlexColumnWidth(0.9),
+              1: pw.FlexColumnWidth(1.5),
+              2: pw.FlexColumnWidth(1.0),
+              3: pw.FlexColumnWidth(1.25),
+              4: pw.FlexColumnWidth(1.0),
+              5: pw.FlexColumnWidth(2.2),
+              6: pw.FlexColumnWidth(1.8),
+            },
           ),
         ],
       ),
     );
+
     try {
       await Printing.sharePdf(
         bytes: await document.save(),

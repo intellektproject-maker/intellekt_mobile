@@ -3126,6 +3126,8 @@ app.get('/students/:value', async (req, res) => {
 			s.phone,
 			s.email,
 			s.school_name,
+			s.academic_year_from,
+			s.academic_year_to,
 			s.password,
 			COALESCE(f.total_fee, 0) AS total_fee,
 			COALESCE(f.fee_paid, 0) AS fee_paid,
@@ -3211,6 +3213,8 @@ app.post('/students', async (req, res) => {
 			phone,
 			email,
 			school_name,
+			academic_year_from,
+			academic_year_to,
 			password,
 			subject_ids,
 			total_fee,
@@ -3259,9 +3263,11 @@ app.post('/students', async (req, res) => {
 			email,
 			school_name,
 			password,
+			academic_year_from,
+			academic_year_to,
 			test_writing_day
 		)
-		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
 		`,
 			[
 				newRoll,
@@ -3273,6 +3279,8 @@ app.post('/students', async (req, res) => {
 				String(email).trim(),
 				String(school_name).trim(),
 				finalPassword,
+				academic_year_from || null,
+				academic_year_to || null,
 				normalizedTestWritingDay
 			]
 		);
@@ -3353,6 +3361,8 @@ app.put('/students/:roll_no', async (req, res) => {
 			phone,
 			email,
 			school_name,
+			academic_year_from,
+			academic_year_to,
 			password,
 			subject_ids,
 			total_fee,
@@ -3425,8 +3435,10 @@ app.put('/students/:roll_no', async (req, res) => {
 			phone = $6,
 			email = $7,
 			school_name = $8,
-			password = $9
-		WHERE UPPER(TRIM(roll_no)) = UPPER(TRIM($10))
+			password = $9,
+			academic_year_from = $10,
+			academic_year_to = $11
+		WHERE UPPER(TRIM(roll_no)) = UPPER(TRIM($12))
 		`,
 			[
 				newRollNo,
@@ -3438,6 +3450,8 @@ app.put('/students/:roll_no', async (req, res) => {
 				String(email).trim(),
 				String(school_name).trim(),
 				String(password).trim(),
+				academic_year_from || null,
+				academic_year_to || null,
 				oldRollNo
 			]
 		);

@@ -27,7 +27,7 @@ class ApiClient {
   // Existing admission and Test Batch student/series management backend.
   static const String admissionApiBaseUrl = String.fromEnvironment(
     'ADMISSION_API_BASE_URL',
-    defaultValue: 'https://intellektdashboard-production.up.railway.app',
+    defaultValue: 'https://responsible-wonder-production.up.railway.app',
   );
 
   // Dedicated Test Batch test scheduling and edit-request backend.

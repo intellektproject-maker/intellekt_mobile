@@ -1084,7 +1084,7 @@ class _TaskCard extends StatelessWidget {
                   'Total Test Note',
                   task.totalTestNote.isEmpty ? '-' : task.totalTestNote,
                 ),
-                _TaskLine('Due Date', task.dueDate ?? '-'),
+                _TaskLine('Due Date', task.dueDateLabel ?? '-'),
                 _TaskLine(
                   'Other Tasks',
                   task.otherTasks.isEmpty ? '-' : task.otherTasks,

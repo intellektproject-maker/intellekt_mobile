@@ -50,6 +50,20 @@ class FacultyTaskModel {
     );
   }
 
+  /// Due date for display, e.g. "23 Dec 2026". The server sends DATE
+  /// columns as "2026-12-23T00:00:00.000Z"; only the calendar date is used.
+  String? get dueDateLabel {
+    final raw = dueDate?.trim();
+    if (raw == null || raw.isEmpty) return null;
+    final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(raw);
+    if (match == null) return raw;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    final month = int.parse(match.group(2)!);
+    if (month < 1 || month > 12) return raw;
+    return '${int.parse(match.group(3)!)} ${months[month - 1]} ${match.group(1)}';
+  }
+
   Map<String, dynamic> toJson() {
     return {
       'id': id,

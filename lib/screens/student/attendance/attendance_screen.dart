@@ -125,7 +125,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
 
   List<int> get _availableYears {
     final currentYear = DateTime.now().year;
-    return List<int>.generate(currentYear - 2020 + 1, (index) => 2020 + index);
+    return [currentYear - 1, currentYear, currentYear + 1];
   }
 
   void _selectYear(int? year) {
@@ -230,7 +230,10 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     final subjectIds = _enrolledSubjectIds.where((id) => id == 1 || id == 2).toList()..sort();
     final visibleRecords = provider.attendance.where((item) {
       final id = int.tryParse(item['subject_id']?.toString() ?? '');
+      final date = DateTime.tryParse(item['attendance_date']?.toString() ?? '');
       return id != null &&
+          date != null &&
+          date.year == _selectedMonth.year &&
           subjectIds.contains(id) &&
           (_selectedSubjectId == null || id == _selectedSubjectId);
     }).toList();
@@ -299,17 +302,17 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
             ],
           ),
           const SizedBox(height: 22),
-          _AttendanceSummaryCard(
-            title: _selectedSubjectId == null
-                ? 'Overall Attendance'
-                : '${_subjectName(_selectedSubjectId!)} Overall Attendance',
-            present: present,
-            absent: absent,
-            lastUpdatedDate: sorted.isEmpty
-                ? 'No Data'
-                : DateFormat('dd-MM-yyyy').format(DateTime.parse(sorted.first['attendance_date'].toString())),
-          ),
-          const SizedBox(height: 24),
+          if (_selectedSubjectId == null) ...[
+            _AttendanceSummaryCard(
+              title: 'Overall Attendance',
+              present: present,
+              absent: absent,
+              lastUpdatedDate: sorted.isEmpty
+                  ? 'No Data'
+                  : DateFormat('dd-MM-yyyy').format(DateTime.parse(sorted.first['attendance_date'].toString())),
+            ),
+            const SizedBox(height: 24),
+          ],
           if (subjectIds.isEmpty)
             const Center(
               child: Padding(
@@ -325,6 +328,14 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                 title: _subjectName(subjectId),
                 attendance: _subjectAttendance(provider.attendance, subjectId),
                 month: _selectedMonth,
+                onSwipeMonth: (direction) {
+                  setState(() {
+                    _selectedMonth = DateTime(
+                      _selectedMonth.year,
+                      _selectedMonth.month + direction,
+                    );
+                  });
+                },
               ),
               const SizedBox(height: 24),
             ],
@@ -339,11 +350,13 @@ class _SubjectAttendanceSection extends StatelessWidget {
   final String title;
   final List<Map<String, dynamic>> attendance;
   final DateTime month;
+  final ValueChanged<int> onSwipeMonth;
 
   const _SubjectAttendanceSection({
     required this.title,
     required this.attendance,
     required this.month,
+    required this.onSwipeMonth,
   });
 
   @override
@@ -362,7 +375,14 @@ class _SubjectAttendanceSection extends StatelessWidget {
         children: [
           Text(title, style: const TextStyle(color: AppColors.primary, fontSize: 23, fontWeight: FontWeight.w800)),
           const SizedBox(height: 16),
-          _SubjectCalendar(month: month, attendance: monthRecords),
+          GestureDetector(
+            onHorizontalDragEnd: (details) {
+              final velocity = details.primaryVelocity ?? 0;
+              if (velocity.abs() < 100) return;
+              onSwipeMonth(velocity < 0 ? 1 : -1);
+            },
+            child: _SubjectCalendar(month: month, attendance: monthRecords),
+          ),
 
         ],
       ),

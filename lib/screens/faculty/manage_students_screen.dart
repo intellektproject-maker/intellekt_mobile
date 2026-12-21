@@ -706,7 +706,6 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
       _text(student['parent_name']),
       _text(student['phone']),
       _text(student['secondary_contact']),
-      _text(student['reference']),
       _text(student['email']),
       _text(student['school_name']),
     ]).toList();
@@ -789,17 +788,16 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
           exportTable(
             headers: const [
               'Roll No', 'Parent Name', 'Phone', 'Secondary Contact',
-              'Reference', 'Email', 'School',
+              'Email', 'School',
             ],
             data: contactDetails,
             widths: const {
               0: pw.FlexColumnWidth(0.9),
               1: pw.FlexColumnWidth(1.5),
               2: pw.FlexColumnWidth(1.0),
-              3: pw.FlexColumnWidth(1.25),
-              4: pw.FlexColumnWidth(1.0),
-              5: pw.FlexColumnWidth(2.2),
-              6: pw.FlexColumnWidth(1.8),
+              3: pw.FlexColumnWidth(1.35),
+              4: pw.FlexColumnWidth(2.2),
+              5: pw.FlexColumnWidth(1.8),
             },
           ),
         ],

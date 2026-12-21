@@ -79,7 +79,7 @@ class _MarksScreenState extends State<MarksScreen> {
         elevation: 0,
 
         title: const Text(
-          'INTELLEKT',
+          'Marks',
           style: TextStyle(
             fontWeight: FontWeight.bold,
           ),
@@ -100,17 +100,6 @@ class _MarksScreenState extends State<MarksScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
 
           children: [
-            const Text(
-              'Marks',
-              style: TextStyle(
-                color: Color(0xFF000153),
-                fontSize: 36,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-
-            const SizedBox(height: 38),
-
             if (_mathsMarks.isNotEmpty)
               _SubjectMarksSection(
                 title: 'Mathematics',
@@ -232,35 +221,7 @@ class _SubjectMarksSection extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(height: 18),
-
-        Builder(
-          builder: (context) {
-            double obtained = 0;
-            double maximum = 0;
-            for (final mark in marks) {
-              final score = double.tryParse(mark['marks_obtained']?.toString() ?? '');
-              final total = double.tryParse(mark['total_marks']?.toString() ?? '');
-              if (score != null && total != null && total > 0) {
-                obtained += score;
-                maximum += total;
-              }
-            }
-            final percentage = maximum > 0 ? obtained / maximum * 100 : null;
-            return Text(
-              percentage == null
-                  ? 'Percentage: -'
-                  : 'Overall: ${obtained.toStringAsFixed(obtained % 1 == 0 ? 0 : 2)} / ${maximum.toStringAsFixed(maximum % 1 == 0 ? 0 : 2)}  •  ${percentage.toStringAsFixed(1)}%',
-              style: const TextStyle(
-                color: Color(0xFF000153),
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
-            );
-          },
-        ),
-
-        const SizedBox(height: 12),
+        const SizedBox(height: 24),
 
         Container(
           width: double.infinity,
@@ -328,10 +289,13 @@ class _MarksTable extends StatelessWidget {
   Widget build(BuildContext context) {
     return DataTable(
       headingRowColor: WidgetStateProperty.all(
-        const Color(0xFFE5E7EB),
+        const Color(0xFF000153),
+      ),
+      dataRowColor: WidgetStateProperty.all(
+        Colors.white,
       ),
       border: TableBorder.all(
-        color: Colors.black54,
+        color: const Color(0xFFD9DFF0),
         width: 1,
       ),
       columnSpacing: 18,
@@ -339,12 +303,12 @@ class _MarksTable extends StatelessWidget {
       dataRowMinHeight: 58,
       dataRowMaxHeight: 70,
       headingTextStyle: const TextStyle(
-        color: Colors.black,
+        color: Colors.white,
         fontWeight: FontWeight.bold,
         fontSize: 15,
       ),
       dataTextStyle: const TextStyle(
-        color: Colors.black87,
+        color: Color(0xFF182044),
         fontSize: 14,
       ),
       columns: const [

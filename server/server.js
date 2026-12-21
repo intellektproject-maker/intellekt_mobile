@@ -3033,7 +3033,10 @@ app.get('/students', async (req, res) => {
         s.name,
         s.class,
         s.board,
+        s.date_of_birth,
+        s.parent_name,
         s.phone,
+        s.secondary_contact,
         s.email,
         s.school_name,
         s.academic_year_from,
@@ -3213,6 +3216,9 @@ app.post('/students', async (req, res) => {
 			phone,
 			email,
 			school_name,
+			parent_name,
+			secondary_contact,
+			date_of_birth,
 			academic_year_from,
 			academic_year_to,
 			password,
@@ -3263,11 +3269,14 @@ app.post('/students', async (req, res) => {
 			email,
 			school_name,
 			password,
+			parent_name,
+			secondary_contact,
+			date_of_birth,
 			academic_year_from,
 			academic_year_to,
 			test_writing_day
 		)
-		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
 		`,
 			[
 				newRoll,
@@ -3279,6 +3288,9 @@ app.post('/students', async (req, res) => {
 				String(email).trim(),
 				String(school_name).trim(),
 				finalPassword,
+				String(parent_name || '').trim(),
+				String(secondary_contact || '').trim(),
+				date_of_birth || null,
 				academic_year_from || null,
 				academic_year_to || null,
 				normalizedTestWritingDay
@@ -3361,6 +3373,9 @@ app.put('/students/:roll_no', async (req, res) => {
 			phone,
 			email,
 			school_name,
+			parent_name,
+			secondary_contact,
+			date_of_birth,
 			academic_year_from,
 			academic_year_to,
 			password,
@@ -3436,9 +3451,12 @@ app.put('/students/:roll_no', async (req, res) => {
 			email = $7,
 			school_name = $8,
 			password = $9,
-			academic_year_from = $10,
-			academic_year_to = $11
-		WHERE UPPER(TRIM(roll_no)) = UPPER(TRIM($12))
+			parent_name = $10,
+			secondary_contact = $11,
+			date_of_birth = $12,
+			academic_year_from = $13,
+			academic_year_to = $14
+		WHERE UPPER(TRIM(roll_no)) = UPPER(TRIM($15))
 		`,
 			[
 				newRollNo,
@@ -3450,6 +3468,9 @@ app.put('/students/:roll_no', async (req, res) => {
 				String(email).trim(),
 				String(school_name).trim(),
 				String(password).trim(),
+				String(parent_name || '').trim(),
+				String(secondary_contact || '').trim(),
+				date_of_birth || null,
 				academic_year_from || null,
 				academic_year_to || null,
 				oldRollNo

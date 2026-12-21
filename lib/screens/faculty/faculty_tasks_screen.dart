@@ -237,7 +237,7 @@ class _FacultyTasksScreenState extends State<FacultyTasksScreen> with SingleTick
                 Text('Subject: ${t.subjectName.isEmpty ? '-' : t.subjectName}'),
                 if (t.totalTestNote.isNotEmpty) Text('No. of notes: ${t.totalTestNote}'),
                 if (t.otherTasks.isNotEmpty) Text('Other tasks: ${t.otherTasks}'),
-                Text('Due: ${t.dueDate ?? 'No due date'}'),
+                Text('Due: ${t.dueDateLabel ?? 'No due date'}'),
                 if (t.assignedBy.isNotEmpty) Text('Assigned by: ${t.assignedBy}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
                 if (t.isCompleted) const Text('Completed', style: TextStyle(color: Colors.green, fontWeight: FontWeight.w700)),
                 if (_admin && !checklist) Wrap(spacing: 8, children: [

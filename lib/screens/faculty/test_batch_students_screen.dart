@@ -36,6 +36,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
   String? _error;
   String? _formError;
   String? _actionError;
+  String? _exportingReportRollNo;
   int _page = 0;
   String _academicYear = '';
 
@@ -365,7 +366,11 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
   Future<void> _exportStudentReport(Map<String, dynamic> selectedStudent) async {
     final roll = _reportValue(selectedStudent['roll_no']);
     if (roll == '-') return;
-    setState(() => _actionError = null);
+    if (_exportingReportRollNo != null) return;
+    setState(() {
+      _actionError = null;
+      _exportingReportRollNo = roll;
+    });
     try {
       final response = await _api.get(
         '/test-batch/student-report/${Uri.encodeComponent(roll)}',
@@ -482,14 +487,29 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
         ],
       ));
 
-      await Printing.sharePdf(
-        bytes: await pdf.save(),
-        filename: 'INTELLEKT_Test_Batch_Report_${roll.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}.pdf',
+      final bytes = await pdf.save();
+      if (bytes.isEmpty) throw Exception('The generated PDF is empty.');
+      await Printing.layoutPdf(
+        name: 'INTELLEKT_Test_Batch_Report_${roll.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}.pdf',
+        onLayout: (_) async => bytes,
       );
-    } catch (error) {
       if (mounted) {
-        setState(() => _actionError = 'Could not create student report: ${error.toString().replaceFirst('Exception: ', '')}');
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Student report opened successfully.')),
+        );
       }
+    } catch (error, stackTrace) {
+      debugPrint('Test Batch PDF export failed for $roll: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (mounted) {
+        final message = error.toString().replaceFirst('Exception: ', '');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not open student report: $message')),
+        );
+        setState(() => _actionError = 'Could not open student report: $message');
+      }
+    } finally {
+      if (mounted) setState(() => _exportingReportRollNo = null);
     }
   }
 
@@ -578,7 +598,13 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
                 style: const TextStyle(fontWeight: FontWeight.w800)),
               subtitle: Text('Roll: ${student['roll_no'] ?? '-'} · Class: ${student['class'] ?? '-'}\nBoard: ${student['board'] ?? '-'} · Test Series: ${_testSeriesNumber(student)}'),
               isThreeLine: true,
-              trailing: PopupMenuButton<String>(
+              trailing: _exportingReportRollNo == student['roll_no']?.toString()
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : PopupMenuButton<String>(
                 onSelected: (value) {
                   if (value == 'report') _exportStudentReport(student);
                   if (value == 'edit') _edit(student);

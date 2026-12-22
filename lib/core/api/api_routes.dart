@@ -35,6 +35,7 @@ class ApiRoutes {
   static String studentDetails(String rollNo) => "/student/$rollNo";
   static String studentAttendance(String rollNo) => "/attendance/$rollNo";
   static String studentMarks(String rollNo) => "/marks/$rollNo";
+  static const String syllabus = "/syllabus";
   static String studentFees(String rollNo) => "/fees/$rollNo";
   static String studentTests(String rollNo) => "/test-schedule/$rollNo";
   static String studentTestSlots(String testCode, String rollNo) =>

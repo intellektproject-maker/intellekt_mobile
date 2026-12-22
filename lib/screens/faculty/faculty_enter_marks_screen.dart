@@ -39,6 +39,23 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   final FocusNode _studentSearchFocus = FocusNode();
   String _academicYear = '';
   String _studentQuery = '';
+  List<String> get _availableAcademicYears {
+    final years = <String>{};
+    for (final student in _students) {
+      final roll = student.rollNo.trim().toUpperCase();
+      if (roll.startsWith('IA')) {
+        years.add('2026-2027');
+      } else if (roll.length >= 2) {
+        final start = int.tryParse(roll.substring(0, 2));
+        if (start != null) {
+          final startYear = 2000 + start;
+          years.add('$startYear-${startYear + 1}');
+        }
+      }
+    }
+    final result = years.toList()..sort();
+    return result;
+  }
   List<_RegularMarkStudent> get _visibleStudents => _students.where((student) {
     final matchesYear = matchesAcademicYearPrefix(student.rollNo, _academicYear);
     final query = _studentQuery.trim().toLowerCase();
@@ -926,7 +943,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                     ),
                     items: [
                       const DropdownMenuItem(value: '', child: Text('All Academic Years')),
-                      ...AcademicYearPrefixFilter.years.map((year) {
+                      ..._availableAcademicYears.map((year) {
                         final parts = year.split('-');
                         final label = parts.length == 2
                             ? '${parts[0].substring(parts[0].length - 2)}-${parts[1].substring(parts[1].length - 2)}'

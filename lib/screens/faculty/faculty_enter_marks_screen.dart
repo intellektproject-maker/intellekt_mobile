@@ -880,10 +880,9 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
             ),
             if ((_visibleHasSavedMarks && !_saving) || (_hasExistingMarks && _isAdmin))
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   if (_visibleHasSavedMarks && !_saving)
-                    Flexible(
+                    Expanded(
                       child: OutlinedButton.icon(
                         onPressed: _exportSavedMarks,
                         icon: const Icon(Icons.file_download_outlined),
@@ -893,7 +892,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                   else
                     const Spacer(),
                   if (_hasExistingMarks && _isAdmin)
-                    Flexible(
+                    Expanded(
                       child: TextButton.icon(
                         onPressed: _saving ? null : () => setState(() => _editingExisting = !_editingExisting),
                         icon: Icon(_editingExisting ? Icons.lock_outline : Icons.edit_outlined),

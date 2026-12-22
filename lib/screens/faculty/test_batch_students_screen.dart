@@ -395,7 +395,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
           ? '-'
           : '$academicFrom-$academicTo';
 
-      pw.Widget subjectSection(String subject) {
+      List<pw.Widget> subjectSection(String subject) {
         final rows = tests.where((test) {
           final value = (test['subject_name'] ?? '').toString().trim().toLowerCase();
           return subject == 'Mathematics'
@@ -424,44 +424,43 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
         final percentage = maximumTotal > 0
             ? (obtainedTotal / maximumTotal * 100).toStringAsFixed(2)
             : '-';
-        return pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            pw.SizedBox(height: 14),
-            pw.Text(subject, style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
-            pw.SizedBox(height: 5),
-            pw.Text(
-              'Assigned series: ${_reportValue(subject == 'Mathematics' ? student['mathematics_test_series_name'] : student['physics_test_series_name'])}',
-              style: const pw.TextStyle(fontSize: 9),
+
+        // A long table must be a direct MultiPage child so it can split across pages.
+        return [
+          pw.SizedBox(height: 14),
+          pw.Text(subject, style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
+          pw.SizedBox(height: 5),
+          pw.Text(
+            'Assigned series: ${_reportValue(subject == 'Mathematics' ? student['mathematics_test_series_name'] : student['physics_test_series_name'])}',
+            style: const pw.TextStyle(fontSize: 9),
+          ),
+          pw.SizedBox(height: 5),
+          pw.Text(
+            'Scored tests: $scoredTests   Absent: $absentTests   Marks: ${obtainedTotal.toStringAsFixed(2)} / ${maximumTotal.toStringAsFixed(2)}   Percentage: $percentage%',
+            style: const pw.TextStyle(fontSize: 9),
+          ),
+          pw.SizedBox(height: 7),
+          if (rows.isEmpty)
+            pw.Text('No tests found in the assigned series.', style: const pw.TextStyle(fontSize: 9))
+          else
+            pw.TableHelper.fromTextArray(
+              headers: const ['Test Code', 'Date', 'Max', 'Marks', 'Attendance', 'Portion'],
+              data: rows.map((test) => [
+                _reportValue(test['test_code']),
+                _reportDate(test['writing_date'] ?? test['test_date']),
+                _reportValue(test['total_marks']),
+                _reportValue(test['marks_obtained']),
+                _reportValue(test['attendance_status']),
+                _reportValue(test['portion'] ?? test['chapter']),
+              ]).toList(),
+              headerStyle: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold),
+              cellStyle: const pw.TextStyle(fontSize: 7),
+              cellAlignment: pw.Alignment.centerLeft,
+              headerDecoration: const pw.BoxDecoration(color: PdfColors.grey300),
+              border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
+              cellPadding: const pw.EdgeInsets.all(4),
             ),
-            pw.SizedBox(height: 5),
-            pw.Text(
-              'Scored tests: $scoredTests   Absent: $absentTests   Marks: ${obtainedTotal.toStringAsFixed(2)} / ${maximumTotal.toStringAsFixed(2)}   Percentage: $percentage%',
-              style: const pw.TextStyle(fontSize: 9),
-            ),
-            pw.SizedBox(height: 7),
-            if (rows.isEmpty)
-              pw.Text('No tests found in the assigned series.', style: const pw.TextStyle(fontSize: 9))
-            else
-              pw.TableHelper.fromTextArray(
-                headers: const ['Test Code', 'Date', 'Max', 'Marks', 'Attendance', 'Portion'],
-                data: rows.map((test) => [
-                  _reportValue(test['test_code']),
-                  _reportDate(test['writing_date'] ?? test['test_date']),
-                  _reportValue(test['total_marks']),
-                  _reportValue(test['marks_obtained']),
-                  _reportValue(test['attendance_status']),
-                  _reportValue(test['portion'] ?? test['chapter']),
-                ]).toList(),
-                headerStyle: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold),
-                cellStyle: const pw.TextStyle(fontSize: 7),
-                cellAlignment: pw.Alignment.centerLeft,
-                headerDecoration: const pw.BoxDecoration(color: PdfColors.grey300),
-                border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
-                cellPadding: const pw.EdgeInsets.all(4),
-              ),
-          ],
-        );
+        ];
       }
 
       pdf.addPage(pw.MultiPage(
@@ -480,8 +479,8 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
           pw.Text('Academic Year: $academicYear'),
           pw.Text('Enrolled Subjects: ${_reportValue(student['subjects'])}'),
           pw.SizedBox(height: 8),
-          subjectSection('Mathematics'),
-          subjectSection('Physics'),
+          ...subjectSection('Mathematics'),
+          ...subjectSection('Physics'),
           pw.SizedBox(height: 16),
           pw.Text('Report includes tests from the student\'s assigned subject test series only.',
               style: const pw.TextStyle(fontSize: 8)),

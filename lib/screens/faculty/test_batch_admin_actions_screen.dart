@@ -787,7 +787,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
                 Text('Board: ${_test?['board'] ?? '-'}'),
                 Text('Subject: ${_test?['subject_name'] ?? _subject ?? '-'}'),
                 Text('Maximum marks: ${_selectedTestMaximumMarks ?? '-'}'),
-                Text('Test date: ${_test?['test_date'] ?? _test?['writing_close_date'] ?? '-'}'),
+                Text('Test date: ${_dateLabel(_test?['test_date'] ?? _test?['writing_close_date'])}'),
               ],
             ),
           ),
@@ -1314,6 +1314,17 @@ class _AttendanceTabState extends State<_AttendanceTab> {
     }),
     if (_students.isNotEmpty) FilledButton.icon(onPressed: _saving ? null : _save, icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_outlined), label: Text(_saving ? 'Saving...' : (_overallAttendanceRequest?['status'] == 'Approved' ? 'Save Overall Attendance' : 'Save attendance'))),
   ]);
+}
+
+/// Shows a server date such as 2026-12-26T00:00:00.000Z as 26 Dec 2026.
+String _dateLabel(Object? value) {
+  final text = value?.toString() ?? '';
+  final m = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(text);
+  if (m == null) return text.isEmpty ? '-' : text;
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  final month = int.parse(m.group(2)!);
+  if (month < 1 || month > 12) return text;
+  return '${int.parse(m.group(3)!)} ${months[month - 1]} ${m.group(1)}';
 }
 
 String _messageOfError(Object error) {

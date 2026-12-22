@@ -1112,6 +1112,7 @@ class _AttendanceTabState extends State<_AttendanceTab> {
           final id = student['id'];
           if (id == null) throw Exception('Attendance record ID is missing for ${student['roll_no']} / ${student['test_code']}.');
           await widget.api.put('/test-batch/attendance/$id', data: {
+            'adminId': widget.adminId,
             'status': _status[_attendanceKey(student)],
           });
         }

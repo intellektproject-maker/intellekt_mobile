@@ -72,7 +72,17 @@ class ApiClient {
         parts[3].isNotEmpty &&
         parts[4] == 'registered-students';
 
-    return normalized == '/test-batch/student' ||
+    // Archive, read-all and restore for faculty notifications exist only on
+    // the admission (dashboard) API; the mobile API answers 404.
+    final isFacultyNotificationArchive = parts.length >= 3 &&
+        parts[1] == 'faculty-notifications' &&
+        ((parts.length == 4 && parts[3] == 'archived') ||
+            parts[2] == 'read-all' ||
+            parts[2] == 'archive-all' ||
+            parts[2] == 'restore');
+
+    return isFacultyNotificationArchive ||
+        normalized == '/test-batch/student' ||
         normalized.startsWith('/test-batch/student/') ||
         normalized == '/enquiries' ||
         normalized.startsWith('/enquiries/') ||

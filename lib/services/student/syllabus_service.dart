@@ -6,7 +6,15 @@ import '../../core/api/api_routes.dart';
 class SyllabusService {
   SyllabusService._();
 
-  static final Dio _dio = ApiClient().dio;
+  static final Dio _dio = Dio(
+    BaseOptions(
+      baseUrl: 'https://intellektdashboard-production.up.railway.app',
+      connectTimeout: const Duration(seconds: 30),
+      receiveTimeout: const Duration(seconds: 30),
+      responseType: ResponseType.json,
+      headers: {'Accept': 'application/json'},
+    ),
+  );
 
   static Future<List<Map<String, dynamic>>> getSyllabus() async {
     try {

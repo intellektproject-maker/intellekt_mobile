@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
-import '../../widgets/academic_year_range_filter.dart';
+import '../../widgets/academic_year_prefix_filter.dart';
 
 /// Test Batch student management for authorized Admin and Faculty users.
 class TestBatchStudentsScreen extends StatefulWidget {
@@ -34,8 +34,38 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
   String? _formError;
   String? _actionError;
   int _page = 0;
-  String _academicYearFrom = '', _academicYearTo = '';
-  List<Map<String, dynamic>> get _visibleStudents => filterStudentsByAcademicYear(_students, fromYear: _academicYearFrom, toYear: _academicYearTo);
+  String _academicYear = '';
+
+  String _academicYearForStudent(Map<String, dynamic> student) {
+    final from = (student['academic_year_from'] ?? '').toString().trim();
+    final to = (student['academic_year_to'] ?? '').toString().trim();
+    if (from.isNotEmpty && to.isNotEmpty) return '$from-$to';
+
+    final roll = (student['roll_no'] ?? '').toString().trim().toUpperCase();
+    final prefix = RegExp(r'^(\\d{2})').firstMatch(roll)?.group(1);
+    if (prefix != null) {
+      final startYear = 2000 + int.parse(prefix);
+      return '$startYear-${startYear + 1}';
+    }
+    return '';
+  }
+
+  List<String> get _availableAcademicYears => _students
+      .map(_academicYearForStudent)
+      .where((year) => year.isNotEmpty)
+      .toSet()
+      .toList()
+    ..sort();
+
+  List<Map<String, dynamic>> get _visibleStudents => _students.where((student) {
+    if (_academicYear.isEmpty) return true;
+    final year = _academicYearForStudent(student);
+    if (year.isNotEmpty) return year == _academicYear;
+    return matchesAcademicYearPrefix(
+      (student['roll_no'] ?? '').toString(),
+      _academicYear,
+    );
+  }).toList();
 
   String _testSeriesNumber(Map<String, dynamic> student) {
     var seriesName = student['test_series_name']?.toString() ?? '';
@@ -346,12 +376,47 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
               border: const OutlineInputBorder(),
               suffixIcon: IconButton(onPressed: _load, icon: const Icon(Icons.search)),
             )),
-          if (_students.isNotEmpty) AcademicYearRangeFilter(
-            students: _students,
-            fromYear: _academicYearFrom,
-            toYear: _academicYearTo,
-            onFromChanged: (value) => setState(() { _academicYearFrom = value ?? ''; _page = 0; }),
-            onToChanged: (value) => setState(() { _academicYearTo = value ?? ''; _page = 0; }),
+          if (_students.isNotEmpty) Card(
+            color: AppColors.surface,
+            elevation: 0,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Academic Year Filter',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    value: _availableAcademicYears.contains(_academicYear) ? _academicYear : '',
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Academic Year',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: [
+                      const DropdownMenuItem(value: '', child: Text('All')),
+                      ..._availableAcademicYears.map((year) {
+                        final parts = year.split('-');
+                        final label = parts.length == 2
+                            ? '${parts[0].substring(parts[0].length - 2)}-${parts[1].substring(parts[1].length - 2)}'
+                            : year;
+                        return DropdownMenuItem(value: year, child: Text(label));
+                      }),
+                    ],
+                    onChanged: (value) => setState(() {
+                      _academicYear = value ?? '';
+                      _page = 0;
+                    }),
+                  ),
+                ],
+              ),
+            ),
           ),
           if (_error != null) Padding(
             padding: const EdgeInsets.only(top: 10),

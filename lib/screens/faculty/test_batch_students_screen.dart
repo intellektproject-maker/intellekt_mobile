@@ -42,7 +42,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
     if (from.isNotEmpty && to.isNotEmpty) return '$from-$to';
 
     final roll = (student['roll_no'] ?? '').toString().trim().toUpperCase();
-    final prefix = RegExp(r'^(\\d{2})').firstMatch(roll)?.group(1);
+    final prefix = RegExp(r'^(\d{2})').firstMatch(roll)?.group(1);
     if (prefix != null) {
       final startYear = 2000 + int.parse(prefix);
       return '$startYear-${startYear + 1}';

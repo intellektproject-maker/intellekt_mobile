@@ -289,6 +289,27 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
   List<String> _subjects = [];
   List<Map<String, dynamic>> _tests = [];
   List<_TestBatchMarkStudent> _students = [];
+  String _academicYear = '';
+  List<String> get _availableAcademicYears {
+    final years = <String>{};
+    for (final student in _students) {
+      final roll = student.rollNo.trim().toUpperCase();
+      if (roll.length >= 2) {
+        final start = int.tryParse(roll.substring(0, 2));
+        if (start != null) {
+          final startYear = 2000 + start;
+          years.add('$startYear-${startYear + 1}');
+        }
+      }
+    }
+    final result = years.toList()..sort();
+    return result;
+  }
+  List<_TestBatchMarkStudent> get _visibleStudents => _students.where((student) {
+    if (_academicYear.isEmpty) return true;
+    final start = _academicYear.split('-').first;
+    return student.rollNo.trim().toUpperCase().startsWith(start.substring(start.length - 2));
+  }).toList();
   String? _subject;
   String? _testCode;
   String? _classFilter, _boardFilter;
@@ -359,6 +380,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
   void _clearStudents() {
     for (final student in _students) { student.dispose(); }
     _students = [];
+    _academicYear = '';
     _test = null;
     _hasExistingMarks = false;
     _editingExisting = false;
@@ -768,6 +790,28 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
             ),
           ),
         ),
+        if (_availableAcademicYears.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            value: _academicYear,
+            isExpanded: true,
+            decoration: const InputDecoration(
+              labelText: 'Academic Year',
+              border: OutlineInputBorder(),
+            ),
+            items: [
+              const DropdownMenuItem(value: '', child: Text('All Academic Years')),
+              ..._availableAcademicYears.map((year) {
+                final parts = year.split('-');
+                final label = parts.length == 2
+                    ? '${parts[0].substring(parts[0].length - 2)}-${parts[1].substring(parts[1].length - 2)}'
+                    : year;
+                return DropdownMenuItem(value: year, child: Text(label));
+              }),
+            ],
+            onChanged: (value) => setState(() => _academicYear = value ?? ''),
+          ),
+        ],
         const SizedBox(height: 8),
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 8),
@@ -776,7 +820,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
             SizedBox(width: 120, child: Text('Marks (A if absent)', style: TextStyle(fontWeight: FontWeight.w700))),
           ]),
         ),
-        ..._students.map((student) => Card(
+        ..._visibleStudents.map((student) => Card(
           margin: const EdgeInsets.only(bottom: 8),
           child: Padding(
             padding: const EdgeInsets.all(12),

@@ -403,9 +403,6 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
       }
 
       final pdf = pw.Document();
-      final from = _reportValue(student['academic_year_from']);
-      final to = _reportValue(student['academic_year_to']);
-      final academicYear = from == '-' || to == '-' ? '-' : '$from-$to';
 
       List<pw.Widget> buildSubjectSection(String subject) {
         final isMaths = subject == 'Mathematics';
@@ -426,10 +423,8 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
           final maxMarks = _reportValue(test['total_marks'] ?? test['marks_total']);
           return [
             _reportValue(test['test_code']),
-            _reportDate(test['writing_date'] ?? test['test_date']),
             maxMarks,
             _reportValue(test['marks_obtained']),
-            _reportValue(test['attendance_status']),
           ];
         }).toList();
 
@@ -441,7 +436,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
           pw.Text('Assigned Test Series: $seriesName', style: const pw.TextStyle(fontSize: 9)),
           pw.SizedBox(height: 6),
           pw.TableHelper.fromTextArray(
-              headers: const ['Test Code', 'Date', 'Max Marks', 'Marks', 'Attendance'],
+              headers: const ['Test Code', 'Max Marks', 'Marks'],
               data: tableRows,
               headerStyle: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold, color: PdfColors.white),
               headerDecoration: const pw.BoxDecoration(color: PdfColors.indigo),
@@ -480,18 +475,11 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
                 pw.Text('Class: ${_reportValue(student['class'])}', style: const pw.TextStyle(fontSize: 10)),
                 pw.SizedBox(height: 3),
                 pw.Text('Board: ${_reportValue(student['board'])}', style: const pw.TextStyle(fontSize: 10)),
-                pw.SizedBox(height: 3),
-                pw.Text('Academic Year: $academicYear', style: const pw.TextStyle(fontSize: 10)),
               ],
             ),
           ),
           ...buildSubjectSection('Mathematics'),
           ...buildSubjectSection('Physics'),
-          pw.SizedBox(height: 12),
-          pw.Text(
-            'Only tests from the student\'s currently assigned subject test series are included.',
-            style: const pw.TextStyle(fontSize: 8),
-          ),
         ],
       ));
 

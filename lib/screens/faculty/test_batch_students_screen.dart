@@ -390,6 +390,18 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
           ? rawTests.whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList()
           : <Map<String, dynamic>>[];
 
+      // A report should contain only tests where a mark was actually saved.
+      // "A" is a valid recorded mark for an absent student; null/blank values
+      // mean marks have not yet been entered and must be excluded.
+      final markedTests = tests.where((test) {
+        final value = (test['marks_obtained'] ?? test['marks'] ?? '').toString().trim();
+        return value.isNotEmpty && value != '-' && value.toLowerCase() != 'null';
+      }).toList();
+
+      if (markedTests.isEmpty) {
+        throw Exception('No marks have been entered for this student yet.');
+      }
+
       final pdf = pw.Document();
       final from = _reportValue(student['academic_year_from']);
       final to = _reportValue(student['academic_year_to']);
@@ -397,7 +409,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
 
       List<pw.Widget> buildSubjectSection(String subject) {
         final isMaths = subject == 'Mathematics';
-        final subjectTests = tests.where((test) {
+        final subjectTests = markedTests.where((test) {
           final name = (test['subject_name'] ?? '').toString().trim().toLowerCase();
           return isMaths
               ? name == 'mathematics' || name == 'maths'
@@ -421,15 +433,14 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
           ];
         }).toList();
 
+        if (tableRows.isEmpty) return <pw.Widget>[];
+
         return [
           pw.SizedBox(height: 14),
           pw.Text(subject, style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
           pw.Text('Assigned Test Series: $seriesName', style: const pw.TextStyle(fontSize: 9)),
           pw.SizedBox(height: 6),
-          if (tableRows.isEmpty)
-            pw.Text('No tests found in the assigned series.', style: const pw.TextStyle(fontSize: 9))
-          else
-            pw.TableHelper.fromTextArray(
+          pw.TableHelper.fromTextArray(
               headers: const ['Test Code', 'Date', 'Max Marks', 'Marks', 'Attendance'],
               data: tableRows,
               headerStyle: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold, color: PdfColors.white),

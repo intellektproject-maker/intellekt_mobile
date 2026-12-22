@@ -1021,6 +1021,12 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
               ),
             )),
             const SizedBox(height: 8),
+            if (_chapterError != null || _portionsError != null || _markErrorsByRoll.isNotEmpty)
+              _notice([
+                if (_chapterError != null) _chapterError!,
+                if (_portionsError != null) _portionsError!,
+                ..._markErrorsByRoll.entries.map((entry) => '${entry.key}: ${entry.value}'),
+              ].join('\n'), error: true),
             if (_visibleStudents.any((student) => !_markAuditByRoll.containsKey(student.rollNo.trim().toUpperCase())) ||
                 (_isAdmin && _editingExisting) ||
                 (_hasExistingMarks && !_isAdmin && _overallEditRequest?['status'] == 'Approved'))

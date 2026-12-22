@@ -168,8 +168,10 @@ class _PostTestTabState extends State<_PostTestTab> {
       setState(() => _error = 'Choose a test series and all three dates.');
       return;
     }
-    if (_closeDate!.isBefore(_openDate!) || !_writingCloseDate!.isAfter(_closeDate!)) {
-      setState(() => _error = 'Application close must be on/after open and before Writing Close date.');
+    // The database requires the application close date to be after the open
+    // date (same day is rejected), and the writing close date after that.
+    if (!_closeDate!.isAfter(_openDate!) || !_writingCloseDate!.isAfter(_closeDate!)) {
+      setState(() => _error = 'Application close date must be after the open date, and Writing Close date after the close date.');
       return;
     }
     final marks = int.tryParse(_marks.text.trim());
@@ -1271,6 +1273,12 @@ class _AttendanceTabState extends State<_AttendanceTab> {
 }
 
 String _messageOfError(Object error) {
+  if (error is DioException) {
+    final data = error.response?.data;
+    final detail = data is Map ? (data['error'] ?? data['message'])?.toString().trim() : null;
+    if (detail != null && detail.isNotEmpty) return detail;
+    return 'The request failed. Please try again.';
+  }
   final text = error.toString().replaceFirst('Exception: ', '').trim();
   return text.isEmpty ? 'The request failed. Please try again.' : text;
 }

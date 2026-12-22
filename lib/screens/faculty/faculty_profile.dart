@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/colors.dart';
+import '../../core/api/api_client.dart';
 import '../../models/faculty_model.dart';
 import '../../models/faculty_task_model.dart';
 import '../../repositories/faculty_repository.dart';
@@ -37,6 +41,9 @@ class _FacultyProfileState extends State<FacultyProfile> {
   List<String> _classOptions = <String>[];
   List<String> _testCodes = <String>[];
   Set<String> _notifications = <String>{};
+  bool _hasUnreadEditRequests = false;
+  Timer? _editRequestPollTimer;
+  bool _checkingEditRequests = false;
 
   String? _error;
   bool _loading = true;
@@ -65,6 +72,81 @@ class _FacultyProfileState extends State<FacultyProfile> {
   void initState() {
     super.initState();
     _loadEverything();
+    if (_isAdmin) {
+      _refreshEditRequestIndicator();
+      _editRequestPollTimer = Timer.periodic(
+        const Duration(seconds: 30),
+        (_) => _refreshEditRequestIndicator(),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _editRequestPollTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _refreshEditRequestIndicator() async {
+    if (!_isAdmin || _checkingEditRequests) return;
+    _checkingEditRequests = true;
+    try {
+      final responses = await Future.wait([
+        ApiClient().get(
+          '/record-edit-requests',
+          queryParameters: {'adminId': _id},
+        ),
+        ApiClient().get(
+          '/test-batch/record-edit-requests',
+          queryParameters: {'adminId': _id},
+        ),
+      ]);
+      DateTime? latestPending;
+      for (final response in responses) {
+        final rows = response.data;
+        if (rows is! List) continue;
+        for (final item in rows) {
+          if (item is! Map || item['status']?.toString() != 'Pending') continue;
+          final createdAt = DateTime.tryParse((item['created_at'] ?? '').toString());
+          if (createdAt != null &&
+              (latestPending == null || createdAt.isAfter(latestPending))) {
+            latestPending = createdAt;
+          }
+        }
+      }
+
+      final prefs = await SharedPreferences.getInstance();
+      final lastViewedRaw = prefs.getString('edit_requests_last_viewed_$_id');
+      final lastViewed = lastViewedRaw == null
+          ? null
+          : DateTime.tryParse(lastViewedRaw);
+      final hasUnread = latestPending != null &&
+          (lastViewed == null || latestPending.isAfter(lastViewed));
+
+      if (mounted && hasUnread != _hasUnreadEditRequests) {
+        setState(() => _hasUnreadEditRequests = hasUnread);
+      }
+    } catch (e) {
+      debugPrint('Edit request indicator refresh failed: $e');
+    } finally {
+      _checkingEditRequests = false;
+    }
+  }
+
+  Future<void> _openEditRequests() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      'edit_requests_last_viewed_$_id',
+      DateTime.now().toUtc().toIso8601String(),
+    );
+    if (mounted) setState(() => _hasUnreadEditRequests = false);
+
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => RegularEditRequestsScreen(userId: _id),
+      ),
+    );
+    await _refreshEditRequestIndicator();
   }
 
   Future<void> _loadEverything() async {
@@ -649,11 +731,8 @@ class _FacultyProfileState extends State<FacultyProfile> {
           icon: Icons.rule_outlined,
           title: 'Edit Requests',
           subtitle: 'Review faculty requests to edit attendance and marks',
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => RegularEditRequestsScreen(userId: _id),
-            ),
-          ),
+          showNotificationDot: _hasUnreadEditRequests,
+          onTap: _openEditRequests,
         ),
         _TeachingToolCard(
           icon: Icons.event_repeat_outlined,
@@ -1501,12 +1580,14 @@ class _TeachingToolCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback onTap;
+  final bool showNotificationDot;
 
   const _TeachingToolCard({
     required this.icon,
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.showNotificationDot = false,
   });
 
   @override
@@ -1526,7 +1607,25 @@ class _TeachingToolCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: AppColors.primary, size: 28),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Icon(icon, color: AppColors.primary, size: 28),
+                  if (showNotificationDot)
+                    Positioned(
+                      top: -3,
+                      right: -7,
+                      child: Container(
+                        width: 11,
+                        height: 11,
+                        decoration: const BoxDecoration(
+                          color: Colors.red,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
               const SizedBox(height: 12),
               Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),

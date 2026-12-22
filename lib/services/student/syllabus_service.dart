@@ -8,7 +8,7 @@ class SyllabusService {
 
   static final Dio _dio = Dio(
     BaseOptions(
-      baseUrl: 'https://intellektdashboard-production.up.railway.app',
+      baseUrl: 'https://responsible-wonder-production.up.railway.app',
       connectTimeout: const Duration(seconds: 30),
       receiveTimeout: const Duration(seconds: 30),
       responseType: ResponseType.json,

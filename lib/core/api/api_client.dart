@@ -58,6 +58,14 @@ class ApiClient {
         parts[2] == 'tests' &&
         parts[3].isNotEmpty &&
         parts[4] == 'mark-entry';
+    // Test Batch mark save: /test-batch/tests/<code>/marks/submit lives on the
+    // admission (dashboard) API, like the mark-entry list it saves.
+    final isTestMarkSubmit = parts.length == 6 &&
+        parts[1] == 'test-batch' &&
+        parts[2] == 'tests' &&
+        parts[3].isNotEmpty &&
+        parts[4] == 'marks' &&
+        parts[5] == 'submit';
     final isRegisteredStudents = parts.length == 5 &&
         parts[1] == 'test-batch' &&
         parts[2] == 'tests' &&
@@ -87,6 +95,7 @@ class ApiClient {
         isRegisteredStudents ||
         normalized.startsWith('/test-batch/mark-entry/') ||
         isTestMarkEntry ||
+        isTestMarkSubmit ||
         normalized.startsWith('/test-batch/students');
   }
 

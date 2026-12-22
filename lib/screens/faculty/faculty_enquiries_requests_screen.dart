@@ -48,10 +48,17 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
     if (board.isEmpty || className.isEmpty) throw Exception('Class or board is missing from this enquiry.');
 
     final batch = (enquiry['batch'] ?? 'Regular Batch').toString().trim();
+    final academicYearFrom = (enquiry['academic_year_from'] ?? '').toString().trim();
+    final academicYearTo = (enquiry['academic_year_to'] ?? '').toString().trim();
+    if (academicYearFrom.isEmpty || academicYearTo.isEmpty) {
+      throw Exception('Academic year is missing from this enquiry.');
+    }
     final response = await _api.get('/student-count', queryParameters: {
       'class': className,
       'board': board,
       'batch': batch,
+      'academic_year_from': academicYearFrom,
+      'academic_year_to': academicYearTo,
     });
     if (response.data is! Map) {
       throw Exception('Unexpected student-count response.');
@@ -117,6 +124,7 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
               Text('Batch: ${enquiry['batch'] ?? 'Regular Batch'}'),
               Text('Board: $board'),
               Text('Class: $className'),
+              Text('Academic Year: $academicYearFrom - $academicYearTo'),
               const SizedBox(height: 14),
               Container(
                 width: double.infinity,

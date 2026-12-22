@@ -72,11 +72,14 @@ class ApiClient {
         parts[3].isNotEmpty &&
         parts[4] == 'registered-students';
 
-    // Archive, read-all and restore for faculty notifications exist only on
-    // the admission (dashboard) API; the mobile API answers 404.
+    // Faculty notifications: the inbox list (read and unread, not archived),
+    // the archived list, read-all, archive-all and restore all belong to the
+    // admission (dashboard) API. The mobile API has no archive routes (404)
+    // and its list returns only unread rows, so read ones would vanish.
     final isFacultyNotificationArchive = parts.length >= 3 &&
         parts[1] == 'faculty-notifications' &&
-        ((parts.length == 4 && parts[3] == 'archived') ||
+        (parts.length == 3 ||
+            (parts.length == 4 && parts[3] == 'archived') ||
             parts[2] == 'read-all' ||
             parts[2] == 'archive-all' ||
             parts[2] == 'restore');

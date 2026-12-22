@@ -669,6 +669,18 @@ class PushNotificationService {
 
     _pendingNotificationData = null;
     debugPrint('[PushTap] navigating to $destination');
-    router.go(destination);
+    // Open the target on top of the role's home screen so Back returns there
+    // instead of closing the app.
+    final home = authProvider.isFaculty
+        ? AppRoutes.facultyProfile
+        : authProvider.isTestBatchStudent
+            ? AppRoutes.testBatchDashboard
+            : AppRoutes.studentDashboard;
+    if (route == home) {
+      router.go(destination);
+    } else {
+      router.go(home);
+      router.push(destination);
+    }
   }
 }

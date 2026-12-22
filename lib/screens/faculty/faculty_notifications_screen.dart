@@ -293,8 +293,9 @@ class _FacultyNotificationsScreenState
                     message.contains('task');
 
                 if (isTaskNotification) {
-                  // Task alerts always open the Task Management screen directly.
-                  context.go(AppRoutes.facultyTasks);
+                  // Task alerts always open the Task Management screen directly;
+                  // push it so Back returns to the notifications list.
+                  context.push(AppRoutes.facultyTasks);
                   return;
                 }
 

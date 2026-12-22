@@ -467,6 +467,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
       pdf.addPage(pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(28),
+        maxPages: 200,
         build: (context) => [
           pw.Text('INTELLEKT ACADEMY', style: pw.TextStyle(fontSize: 19, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 4),

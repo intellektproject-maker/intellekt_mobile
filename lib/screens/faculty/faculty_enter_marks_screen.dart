@@ -995,10 +995,16 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                   : Text(_hasExistingMarks && !_isAdmin && _overallEditRequest?['status'] == 'Approved'
                       ? 'Save All Approved Edits'
                       : _hasExistingMarks ? 'Save New Marks' : 'Save Marks')),
-            if (_visibleHasSavedMarks && !_saving)
-              OutlinedButton.icon(onPressed: _exportSavedMarks, icon: const Icon(Icons.file_download_outlined), label: const Text('Export Report')),
+            if (_chapterError != null || _portionsError != null || _markErrorsByRoll.isNotEmpty)
+              _notice([
+                if (_chapterError != null) _chapterError!,
+                if (_portionsError != null) _portionsError!,
+                ..._markErrorsByRoll.entries.map((entry) => '${entry.key}: ${entry.value}'),
+              ].join('\n'), error: true),
             if (_error != null) _notice(_error!, error: true),
             if (_message != null) _notice(_message!, error: false),
+            if (_visibleHasSavedMarks && !_saving)
+              OutlinedButton.icon(onPressed: _exportSavedMarks, icon: const Icon(Icons.file_download_outlined), label: const Text('Export Report')),
           ],
         ],
       ),

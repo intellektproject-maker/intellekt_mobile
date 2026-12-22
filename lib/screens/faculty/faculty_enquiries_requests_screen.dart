@@ -112,6 +112,8 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
       final split = combined.lastIndexOf('-');
       final board = split >= 0 ? combined.substring(0, split).trim() : '-';
       final className = split >= 0 ? combined.substring(split + 1).trim() : '-';
+      final academicYearFrom = (enquiry['academic_year_from'] ?? '').toString().trim();
+      final academicYearTo = (enquiry['academic_year_to'] ?? '').toString().trim();
       final decision = await showDialog<String>(
         context: context,
         barrierDismissible: false,

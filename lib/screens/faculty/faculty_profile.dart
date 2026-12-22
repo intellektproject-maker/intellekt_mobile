@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../core/theme/festive/festive_banner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
 
@@ -523,6 +524,11 @@ class _FacultyProfileState extends State<FacultyProfile> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (_isAdmin)
+              FestiveBanner(
+                name: faculty.name,
+                subtitle: 'Wishing you a joyful festive season',
+              ),
             _ProfileHeader(faculty: faculty),
             const SizedBox(height: 20),
             _SectionCard(

@@ -6,6 +6,8 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/theme/app_theme.dart';
+import 'core/theme/festive/festive_settings.dart';
+import 'core/theme/festive/snowfall_overlay.dart';
 import 'providers/auth_provider.dart';
 import 'providers/student/student_provider.dart';
 import 'providers/student/test_schedule_provider.dart';
@@ -38,6 +40,7 @@ Future<void> main() async {
   await PushNotificationService.instance.initialize();
 
   GoogleFonts.config.allowRuntimeFetching = false;
+  await FestiveSettings.load();
 
   final authProvider = AuthProvider();
   final router = AppRouter.createRouter(authProvider);
@@ -100,6 +103,12 @@ class IntellektApp extends StatelessWidget {
         title: 'INTELLEKT',
         theme: AppTheme.lightTheme,
         routerConfig: router,
+        builder: (context, child) => Consumer<AuthProvider>(
+          builder: (context, auth, _) => SnowfallOverlay(
+            enabled: auth.isLoggedIn && (auth.user?.isAdmin ?? false),
+            child: child ?? const SizedBox.shrink(),
+          ),
+        ),
       ),
     );
   }

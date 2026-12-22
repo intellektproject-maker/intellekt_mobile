@@ -84,7 +84,10 @@ class ApiClient {
             parts[2] == 'archive-all' ||
             parts[2] == 'restore');
 
-    return isFacultyNotificationArchive ||
+    // Student push tokens are stored by the admission (dashboard) API, which
+    // sends student pushes; the mobile API has no /device-token route (404).
+    return normalized == '/device-token' ||
+        isFacultyNotificationArchive ||
         normalized == '/test-batch/student' ||
         normalized.startsWith('/test-batch/student/') ||
         normalized == '/enquiries' ||

@@ -15,6 +15,7 @@ import 'providers/student/fee_provider.dart';
 import 'providers/student/useful_links_provider.dart';
 import 'providers/test_batch_provider.dart';
 import 'routes/app_router.dart';
+import 'services/app_update_service.dart';
 import 'services/push_notification_service.dart';
 
 @pragma('vm:entry-point')
@@ -52,6 +53,7 @@ Future<void> main() async {
       router: router,
     ),
   );
+  AppUpdateService.instance.start(router);
 }
 
 class IntellektApp extends StatelessWidget {

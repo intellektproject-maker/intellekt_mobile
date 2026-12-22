@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:printing/printing.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
@@ -365,12 +365,13 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
 
   Future<void> _exportStudentReport(Map<String, dynamic> selectedStudent) async {
     final roll = _reportValue(selectedStudent['roll_no']);
-    if (roll == '-') return;
-    if (_exportingReportRollNo != null) return;
+    if (roll == '-' || _exportingReportRollNo != null) return;
+
     setState(() {
       _actionError = null;
       _exportingReportRollNo = roll;
     });
+
     try {
       final response = await _api.get(
         '/test-batch/student-report/${Uri.encodeComponent(roll)}',
@@ -379,123 +380,130 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
       if (response.data is! Map) {
         throw Exception('Invalid student report response.');
       }
+
       final data = Map<String, dynamic>.from(response.data as Map);
       final student = data['student'] is Map
           ? Map<String, dynamic>.from(data['student'] as Map)
           : selectedStudent;
       final rawTests = data['tests'];
       final tests = rawTests is List
-          ? rawTests.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+          ? rawTests.whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList()
           : <Map<String, dynamic>>[];
 
       final pdf = pw.Document();
-      final academicFrom = _reportValue(student['academic_year_from']);
-      final academicTo = _reportValue(student['academic_year_to']);
-      final academicYear = academicFrom == '-' || academicTo == '-'
-          ? '-'
-          : '$academicFrom-$academicTo';
+      final from = _reportValue(student['academic_year_from']);
+      final to = _reportValue(student['academic_year_to']);
+      final academicYear = from == '-' || to == '-' ? '-' : '$from-$to';
 
-      List<pw.Widget> subjectSection(String subject) {
-        final rows = tests.where((test) {
-          final value = (test['subject_name'] ?? '').toString().trim().toLowerCase();
-          return subject == 'Mathematics'
-              ? value == 'mathematics' || value == 'maths'
-              : value == 'physics';
+      List<pw.Widget> buildSubjectSection(String subject) {
+        final isMaths = subject == 'Mathematics';
+        final subjectTests = tests.where((test) {
+          final name = (test['subject_name'] ?? '').toString().trim().toLowerCase();
+          return isMaths
+              ? name == 'mathematics' || name == 'maths'
+              : name == 'physics';
         }).toList();
 
-        var obtainedTotal = 0.0;
-        var maximumTotal = 0.0;
-        var scoredTests = 0;
-        var absentTests = 0;
-        for (final test in rows) {
-          final mark = _reportValue(test['marks_obtained']).toUpperCase();
-          final maximum = double.tryParse(_reportValue(test['marks_total'] ?? test['total_marks']));
-          if (mark == 'A') {
-            absentTests++;
-          } else {
-            final obtained = double.tryParse(mark);
-            if (obtained != null && maximum != null) {
-              obtainedTotal += obtained;
-              maximumTotal += maximum;
-              scoredTests++;
-            }
-          }
-        }
-        final percentage = maximumTotal > 0
-            ? (obtainedTotal / maximumTotal * 100).toStringAsFixed(2)
-            : '-';
+        final seriesName = _reportValue(
+          isMaths
+              ? student['mathematics_test_series_name']
+              : student['physics_test_series_name'],
+        );
 
-        // A long table must be a direct MultiPage child so it can split across pages.
+        final tableRows = subjectTests.map((test) {
+          final maxMarks = _reportValue(test['total_marks'] ?? test['marks_total']);
+          return [
+            _reportValue(test['test_code']),
+            _reportDate(test['writing_date'] ?? test['test_date']),
+            maxMarks,
+            _reportValue(test['marks_obtained']),
+            _reportValue(test['attendance_status']),
+          ];
+        }).toList();
+
         return [
           pw.SizedBox(height: 14),
-          pw.Text(subject, style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
-          pw.SizedBox(height: 5),
-          pw.Text(
-            'Assigned series: ${_reportValue(subject == 'Mathematics' ? student['mathematics_test_series_name'] : student['physics_test_series_name'])}',
-            style: const pw.TextStyle(fontSize: 9),
-          ),
-          pw.SizedBox(height: 5),
-          pw.Text(
-            'Scored tests: $scoredTests   Absent: $absentTests   Marks: ${obtainedTotal.toStringAsFixed(2)} / ${maximumTotal.toStringAsFixed(2)}   Percentage: $percentage%',
-            style: const pw.TextStyle(fontSize: 9),
-          ),
-          pw.SizedBox(height: 7),
-          if (rows.isEmpty)
+          pw.Text(subject, style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
+          pw.Text('Assigned Test Series: $seriesName', style: const pw.TextStyle(fontSize: 9)),
+          pw.SizedBox(height: 6),
+          if (tableRows.isEmpty)
             pw.Text('No tests found in the assigned series.', style: const pw.TextStyle(fontSize: 9))
           else
             pw.TableHelper.fromTextArray(
-              headers: const ['Test Code', 'Date', 'Max', 'Marks', 'Attendance', 'Portion'],
-              data: rows.map((test) => [
-                _reportValue(test['test_code']),
-                _reportDate(test['writing_date'] ?? test['test_date']),
-                _reportValue(test['total_marks']),
-                _reportValue(test['marks_obtained']),
-                _reportValue(test['attendance_status']),
-                _reportValue(test['portion'] ?? test['chapter']),
-              ]).toList(),
-              headerStyle: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold),
-              cellStyle: const pw.TextStyle(fontSize: 7),
+              headers: const ['Test Code', 'Date', 'Max Marks', 'Marks', 'Attendance'],
+              data: tableRows,
+              headerStyle: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold, color: PdfColors.white),
+              headerDecoration: const pw.BoxDecoration(color: PdfColors.indigo),
+              cellStyle: const pw.TextStyle(fontSize: 8),
+              cellPadding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              border: pw.TableBorder.all(color: PdfColors.grey600, width: 0.6),
               cellAlignment: pw.Alignment.centerLeft,
-              headerDecoration: const pw.BoxDecoration(color: PdfColors.grey300),
-              border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
-              cellPadding: const pw.EdgeInsets.all(4),
             ),
         ];
       }
 
       pdf.addPage(pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.all(28),
+        margin: const pw.EdgeInsets.fromLTRB(30, 34, 30, 34),
         maxPages: 200,
         build: (context) => [
-          pw.Text('INTELLEKT ACADEMY', style: pw.TextStyle(fontSize: 19, fontWeight: pw.FontWeight.bold)),
-          pw.SizedBox(height: 4),
-          pw.Text('TEST BATCH - INDIVIDUAL STUDENT REPORT',
-              style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
-          pw.Divider(),
-          pw.Text('Student: ${_reportValue(student['name'])}'),
-          pw.Text('Roll Number: ${_reportValue(student['roll_no'])}'),
-          pw.Text('Class: ${_reportValue(student['class'])}    Board: ${_reportValue(student['board'])}'),
-          pw.Text('Academic Year: $academicYear'),
-          pw.Text('Enrolled Subjects: ${_reportValue(student['subjects'])}'),
-          pw.SizedBox(height: 8),
-          ...subjectSection('Mathematics'),
-          ...subjectSection('Physics'),
-          pw.SizedBox(height: 16),
-          pw.Text('Report includes tests from the student\'s assigned subject test series only.',
-              style: const pw.TextStyle(fontSize: 8)),
+          pw.Text(
+            'INTELLEKT Student Report',
+            style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 14),
+          pw.Container(
+            width: 310,
+            padding: const pw.EdgeInsets.all(10),
+            decoration: pw.BoxDecoration(
+              color: PdfColors.white,
+              border: pw.Border.all(color: PdfColors.grey600, width: 0.8),
+            ),
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text('Student: ${_reportValue(student['name'])}', style: const pw.TextStyle(fontSize: 10)),
+                pw.SizedBox(height: 3),
+                pw.Text('Roll No: ${_reportValue(student['roll_no'])}', style: const pw.TextStyle(fontSize: 10)),
+                pw.SizedBox(height: 3),
+                pw.Text('Class: ${_reportValue(student['class'])}', style: const pw.TextStyle(fontSize: 10)),
+                pw.SizedBox(height: 3),
+                pw.Text('Board: ${_reportValue(student['board'])}', style: const pw.TextStyle(fontSize: 10)),
+                pw.SizedBox(height: 3),
+                pw.Text('Academic Year: $academicYear', style: const pw.TextStyle(fontSize: 10)),
+              ],
+            ),
+          ),
+          ...buildSubjectSection('Mathematics'),
+          ...buildSubjectSection('Physics'),
+          pw.SizedBox(height: 12),
+          pw.Text(
+            'Only tests from the student\'s currently assigned subject test series are included.',
+            style: const pw.TextStyle(fontSize: 8),
+          ),
         ],
       ));
 
       final bytes = await pdf.save();
       if (bytes.isEmpty) throw Exception('The generated PDF is empty.');
-      await Printing.layoutPdf(
-        name: 'INTELLEKT_Test_Batch_Report_${roll.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}.pdf',
-        onLayout: (_) async => bytes,
+
+      final savedPath = await FilePicker.platform.saveFile(
+        dialogTitle: 'Save Test Batch student report',
+        fileName: 'test_batch_report_${roll.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}.pdf',
+        type: FileType.custom,
+        allowedExtensions: ['pdf'],
+        bytes: bytes,
       );
-      if (mounted) {
+
+      if (savedPath == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('PDF export was cancelled. No file was saved.')),
+          );
+        }
+      } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Student report opened successfully.')),
+          const SnackBar(content: Text('Student report PDF saved successfully.')),
         );
       }
     } catch (error, stackTrace) {
@@ -503,10 +511,10 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
       debugPrintStack(stackTrace: stackTrace);
       if (mounted) {
         final message = error.toString().replaceFirst('Exception: ', '');
+        setState(() => _actionError = 'Could not create student report: $message');
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not open student report: $message')),
+          SnackBar(content: Text('Could not create student report: $message')),
         );
-        setState(() => _actionError = 'Could not open student report: $message');
       }
     } finally {
       if (mounted) setState(() => _exportingReportRollNo = null);

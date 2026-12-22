@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'report_screen.dart';
 import '../../../services/student/marks_service.dart';
+import '../../../services/student/student_service.dart';
+import '../../../services/student/syllabus_service.dart';
 
 class MarksScreen extends StatefulWidget {
   final String rollNo;
@@ -20,6 +22,9 @@ class _MarksScreenState extends State<MarksScreen> {
 
   List<Map<String, dynamic>> _mathsMarks = [];
   List<Map<String, dynamic>> _physicsMarks = [];
+  List<Map<String, dynamic>> _syllabus = [];
+  String _studentClass = '';
+  String _studentBoard = '';
 
   @override
   void initState() {
@@ -29,6 +34,21 @@ class _MarksScreenState extends State<MarksScreen> {
 
   Future<void> _loadMarks() async {
     final marks = await MarksService.getMarks(widget.rollNo);
+
+    Map<String, dynamic> student = {};
+    List<Map<String, dynamic>> syllabus = [];
+
+    try {
+      student = await StudentService.getStudent(widget.rollNo);
+    } catch (_) {
+      // Marks remain available; the report will explain if profile data is missing.
+    }
+
+    try {
+      syllabus = await SyllabusService.getSyllabus();
+    } catch (_) {
+      // Marks remain available; the report will show that syllabus data is unavailable.
+    }
 
     if (!mounted) return;
 
@@ -52,6 +72,9 @@ class _MarksScreenState extends State<MarksScreen> {
       )
           .toList();
 
+      _syllabus = syllabus;
+      _studentClass = (student['class'] ?? student['class_name'] ?? '').toString().trim();
+      _studentBoard = (student['board'] ?? student['student_board'] ?? '').toString().trim();
       _isLoading = false;
     });
   }
@@ -111,6 +134,10 @@ class _MarksScreenState extends State<MarksScreen> {
                     MaterialPageRoute(
                       builder: (_) => ReportScreen(
                         subjectName: 'Mathematics',
+                        subjectId: 1,
+                        className: _studentClass,
+                        board: _studentBoard,
+                        chapterSyllabus: _syllabus,
                         marks: _mathsMarks,
                       ),
                     ),
@@ -132,6 +159,10 @@ class _MarksScreenState extends State<MarksScreen> {
                     MaterialPageRoute(
                       builder: (_) => ReportScreen(
                         subjectName: 'Physics',
+                        subjectId: 2,
+                        className: _studentClass,
+                        board: _studentBoard,
+                        chapterSyllabus: _syllabus,
                         marks: _physicsMarks,
                       ),
                     ),

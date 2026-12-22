@@ -878,12 +878,30 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                 errorText: _portionsError,
               ),
             ),
-            if (_hasExistingMarks && _isAdmin)
-              Align(alignment: Alignment.centerRight, child: TextButton.icon(
-                onPressed: _saving ? null : () => setState(() => _editingExisting = !_editingExisting),
-                icon: Icon(_editingExisting ? Icons.lock_outline : Icons.edit_outlined),
-                label: Text(_editingExisting ? 'Finish editing' : 'Edit saved marks'),
-              )),
+            if ((_visibleHasSavedMarks && !_saving) || (_hasExistingMarks && _isAdmin))
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  if (_visibleHasSavedMarks && !_saving)
+                    Flexible(
+                      child: OutlinedButton.icon(
+                        onPressed: _exportSavedMarks,
+                        icon: const Icon(Icons.file_download_outlined),
+                        label: const Text('Export Report'),
+                      ),
+                    )
+                  else
+                    const Spacer(),
+                  if (_hasExistingMarks && _isAdmin)
+                    Flexible(
+                      child: TextButton.icon(
+                        onPressed: _saving ? null : () => setState(() => _editingExisting = !_editingExisting),
+                        icon: Icon(_editingExisting ? Icons.lock_outline : Icons.edit_outlined),
+                        label: Text(_editingExisting ? 'Finish editing' : 'Edit saved marks'),
+                      ),
+                    ),
+                ],
+              ),
             const SizedBox(height: 8),
             Card(
               child: Padding(
@@ -995,8 +1013,6 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                   : Text(_hasExistingMarks && !_isAdmin && _overallEditRequest?['status'] == 'Approved'
                       ? 'Save All Approved Edits'
                       : _hasExistingMarks ? 'Save New Marks' : 'Save Marks')),
-            if (_visibleHasSavedMarks && !_saving)
-              OutlinedButton.icon(onPressed: _exportSavedMarks, icon: const Icon(Icons.file_download_outlined), label: const Text('Export Report')),
             if (_error != null) _notice(_error!, error: true),
             if (_message != null) _notice(_message!, error: false),
           ],

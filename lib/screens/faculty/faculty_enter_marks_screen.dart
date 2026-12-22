@@ -702,7 +702,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
           return;
         }
       } else {
-        const double width = 1200, margin = 48, headerHeight = 310, rowHeight = 76;
+        const double width = 1200, margin = 48, headerHeight = 360, rowHeight = 76;
         final height = headerHeight + rows.length * rowHeight + 80;
         final recorder = ui.PictureRecorder();
         final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, width, height));

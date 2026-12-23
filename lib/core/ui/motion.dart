@@ -1285,8 +1285,41 @@ class GradientAppBar extends AppBar {
           flexibleSpace: (backgroundColor == null ||
                   backgroundColor == AppColors.primary)
               ? const _AppBarGradient()
-              : null,
+              : const _AppBarAccent(),
         );
+}
+
+/// Light headers get a soft lilac wash and a thin brand-gradient line at the
+/// bottom, so they match the gradient headers.
+class _AppBarAccent extends StatelessWidget {
+  const _AppBarAccent();
+
+  @override
+  Widget build(BuildContext context) {
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Colors.white, AppTones.haze],
+        ),
+      ),
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: SizedBox(
+          height: 3,
+          width: double.infinity,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [AppTones.navy, AppTones.royal, AppTones.periwinkle],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _AppBarGradient extends StatelessWidget {

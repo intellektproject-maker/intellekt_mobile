@@ -33,6 +33,12 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
   String? _mathematicsSeriesId;
   bool _sameSeriesForBoth = true;
   String? _editingRoll;
+  // Academic year (needed by the server to make the roll number) and the
+  // student's other details, kept so an edit does not wipe them: the server
+  // overwrites every field it is sent, and blanks the ones it is not.
+  String? _yearFrom;
+  String? _yearTo;
+  Map<String, dynamic> _editingExtras = {};
   bool _loading = true;
   bool _saving = false;
   String? _error;
@@ -141,13 +147,40 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
     _formError = null;
     _name.clear(); _roll.clear(); _className.clear(); _board.clear();
     _subjects.clear(); _password.clear();
+    _yearFrom = null; _yearTo = null; _editingExtras = {};
     _physicsSeriesId = _series.isEmpty ? null : _series.first['id']?.toString();
     _mathematicsSeriesId = _physicsSeriesId;
     _sameSeriesForBoth = true;
   }
 
-  void _edit(Map<String, dynamic> student) {
+  Future<void> _edit(Map<String, dynamic> student) async {
+    final roll = student['roll_no']?.toString() ?? '';
+    Map<String, dynamic> full;
+    try {
+      final response = await _api.get('/test-batch/student/${Uri.encodeComponent(roll)}');
+      final data = response.data;
+      final row = data is Map ? (data['student'] ?? data) : null;
+      if (row is! Map) throw Exception('Could not load this student. Please try again.');
+      full = Map<String, dynamic>.from(row);
+    } catch (error) {
+      if (mounted) setState(() => _actionError = readableError(error));
+      return;
+    }
+    if (!mounted) return;
+    String? year(Object? v) {
+      final t = (v ?? '').toString().trim();
+      return RegExp(r'^\d{4}$').hasMatch(t) ? t : null;
+    }
+    final dob = (full['date_of_birth'] ?? '').toString();
     setState(() {
+      _actionError = null;
+      _yearFrom = year(full['academic_year_from']);
+      _yearTo = year(full['academic_year_to']);
+      _editingExtras = {
+        for (final key in const ['mode_of_education', 'phone', 'email', 'school_name', 'parent_name', 'secondary_contact', 'reference'])
+          if (full[key] != null && full[key].toString().trim().isNotEmpty) key: full[key].toString().trim(),
+        if (RegExp(r'^\d{4}-\d{2}-\d{2}').hasMatch(dob)) 'date_of_birth': dob.substring(0, 10),
+      };
       _editingRoll = student['roll_no']?.toString();
       _roll.text = _editingRoll ?? '';
       _name.text = student['name']?.toString() ?? '';
@@ -161,6 +194,15 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
       _password.clear();
     });
     _showForm();
+  }
+
+  /// Same choices as the enquiry form: this year and the next few. A saved
+  /// year outside that range is kept so the edit form still shows it.
+  List<String> _yearOptions(int count, String? keep) {
+    final now = DateTime.now().year;
+    final years = List.generate(count, (i) => (now + i).toString());
+    if (keep != null && !years.contains(keep)) years.insert(0, keep);
+    return years;
   }
 
   Future<void> _showForm() async {
@@ -199,6 +241,27 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
                   }
                 },
               ),
+              const SizedBox(height: 10),
+              Row(children: [
+                Expanded(child: DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white,
+                  value: _yearFrom,
+                  decoration: const InputDecoration(labelText: 'Academic Year From', border: OutlineInputBorder()),
+                  items: _yearOptions(4, _yearFrom).map((y) => DropdownMenuItem(value: y, child: Text(y))).toList(),
+                  onChanged: (value) => setSheetState(() {
+                    _yearFrom = value;
+                    if (_yearTo != null && value != null && int.parse(_yearTo!) <= int.parse(value)) _yearTo = null;
+                  }),
+                )),
+                const SizedBox(width: 10),
+                Expanded(child: DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white,
+                  value: _yearTo,
+                  decoration: const InputDecoration(labelText: 'Academic Year To', border: OutlineInputBorder()),
+                  items: _yearOptions(5, _yearTo)
+                      .where((y) => _yearFrom == null || int.parse(y) > int.parse(_yearFrom!))
+                      .map((y) => DropdownMenuItem(value: y, child: Text(y))).toList(),
+                  onChanged: (value) => setSheetState(() => _yearTo = value),
+                )),
+              ]),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                 value: const ['State Board', 'CBSE', 'ICSE', 'ISC'].contains(_board.text)
@@ -288,6 +351,14 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
                     setSheetState(() => _formError = 'Complete the roll number, name, class, subjects, Physics Test Series and Mathematics Test Series fields.');
                     return;
                   }
+                  if (_yearFrom == null || _yearTo == null) {
+                    setSheetState(() => _formError = 'Select Academic Year From and Academic Year To.');
+                    return;
+                  }
+                  if (int.parse(_yearTo!) <= int.parse(_yearFrom!)) {
+                    setSheetState(() => _formError = 'Academic Year To must be later than Academic Year From.');
+                    return;
+                  }
                   setSheetState(() => _formError = null);
                   await _save();
                   setSheetState(() {});
@@ -315,6 +386,9 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
         'physics_test_series_id': int.parse(_physicsSeriesId!),
         'mathematics_test_series_id': int.parse(_mathematicsSeriesId!),
         if (_password.text.isNotEmpty) 'password': _password.text,
+        'academic_year_from': _yearFrom,
+        'academic_year_to': _yearTo,
+        if (_editingRoll != null) ..._editingExtras,
       };
       if (_editingRoll == null) {
         await _api.post('/test-batch/students', data: payload);

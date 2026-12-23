@@ -1,6 +1,9 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../core/ui/motion.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
 
@@ -474,9 +477,7 @@ class _FacultyProfileState extends State<FacultyProfile> {
 
   Widget _buildBody() {
     if (_loading) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.primary),
-      );
+      return const SkeletonList(count: 6);
     }
 
     if (_error != null) {
@@ -523,9 +524,9 @@ class _FacultyProfileState extends State<FacultyProfile> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _ProfileHeader(faculty: faculty),
+            FadeSlideIn(child: _ProfileHeader(faculty: faculty, isAdmin: _isAdmin)),
             const SizedBox(height: 20),
-            _SectionCard(
+            FadeSlideIn(index: 1, child: _SectionCard(
               title: 'Personal Details',
               children: [
                 _ProfileDetailRow(
@@ -550,33 +551,19 @@ class _FacultyProfileState extends State<FacultyProfile> {
                   showDivider: false,
                 ),
               ],
-            ),
+            )),
             const SizedBox(height: 24),
             if (_canAccessTestBatch) ...[
               _buildAdminBatchToggle(),
               const SizedBox(height: 20),
             ],
             if (!_canAccessTestBatch || _selectedAdminBatch == 'Regular Batch') ...[
-              const Text(
-                'Regular Batch Features',
-                style: TextStyle(
-                  color: AppColors.primary,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              FadeSlideIn(index: 3, child: SectionTitle('Regular Batch Features')),
               const SizedBox(height: 12),
               _buildRegularBatchTools(),
             ],
             if (_canAccessTestBatch && _selectedAdminBatch == 'Test Batch') ...[
-              const Text(
-                'Test Batch Features',
-                style: TextStyle(
-                  color: AppColors.primary,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              FadeSlideIn(index: 3, child: SectionTitle('Test Batch Features')),
               const SizedBox(height: 12),
               _buildTestBatchTools(),
             ],
@@ -660,42 +647,85 @@ class _FacultyProfileState extends State<FacultyProfile> {
   }
 
   Widget _buildAdminBatchToggle() {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(40),
+    final right = _selectedAdminBatch == 'Test Batch';
+    return FadeSlideIn(
+      index: 2,
+      child: Container(
+        height: 56,
+        padding: const EdgeInsets.all(5),
+        decoration: BoxDecoration(
+          gradient: AppTones.header,
+          borderRadius: BorderRadius.circular(40),
+          boxShadow: AppTones.depth(1.5),
+        ),
+        child: Stack(
+          children: [
+            AnimatedAlign(
+              duration: AppMotion.medium,
+              curve: AppMotion.bounce,
+              alignment: right ? Alignment.centerRight : Alignment.centerLeft,
+              child: FractionallySizedBox(
+                widthFactor: 0.5,
+                heightFactor: 1,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(36),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.15),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                _batchToggleOption('Regular Batch', Icons.groups_rounded),
+                _batchToggleOption('Test Batch', Icons.quiz_rounded),
+              ],
+            ),
+          ],
+        ),
       ),
-      child: Row(
-        children: [
-          _batchToggleOption('Regular Batch'),
-          _batchToggleOption('Test Batch'),
-        ],
-      ),    );
+    );
   }
 
-  Widget _batchToggleOption(String label) {
+  Widget _batchToggleOption(String label, IconData icon) {
     final selected = _selectedAdminBatch == label;
+    final color = selected ? AppColors.primary : Colors.white;
     return Expanded(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(36),
-        onTap: () => setState(() {
-          _selectedAdminBatch = label;
-          _activeSection = '';
-        }),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 8),
-          decoration: BoxDecoration(
-            color: selected ? Colors.white : Colors.transparent,
-            borderRadius: BorderRadius.circular(36),
-          ),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          setState(() {
+            _selectedAdminBatch = label;
+            _activeSection = '';
+          });
+        },
+        child: Center(
+          child: AnimatedDefaultTextStyle(
+            duration: AppMotion.medium,
             style: TextStyle(
-              color: selected ? AppColors.primary : Colors.white,
-              fontWeight: FontWeight.w700,
+              color: color,
+              fontWeight: FontWeight.w800,
+              fontSize: 14.5,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AnimatedScale(
+                  scale: selected ? 1 : 0.85,
+                  duration: AppMotion.medium,
+                  child: Icon(icon, size: 18, color: color),
+                ),
+                const SizedBox(width: 6),
+                Text(label),
+              ],
             ),
           ),
         ),
@@ -755,8 +785,8 @@ class _FacultyProfileState extends State<FacultyProfile> {
       mainAxisSpacing: 12,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      childAspectRatio: 0.88,
-      children: tools,
+      childAspectRatio: 0.82,
+      children: staggered(tools, start: 4),
     );
   }
 
@@ -875,8 +905,8 @@ class _FacultyProfileState extends State<FacultyProfile> {
 
     return Column(
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        IntrinsicHeight(child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
               child: _TeachingToolCard(
@@ -899,10 +929,10 @@ class _FacultyProfileState extends State<FacultyProfile> {
               ),
             ),
           ],
-        ),
+        )),
         const SizedBox(height: 12),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        IntrinsicHeight(child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
               child: standaloneCard(
@@ -922,8 +952,8 @@ class _FacultyProfileState extends State<FacultyProfile> {
               ),
             ),
           ],
-        ),
-      ],
+        )),
+      ].asMap().entries.map((e) => FadeSlideIn(index: 4 + e.key, child: e.value)).toList(),
     );
   }
 
@@ -946,7 +976,7 @@ class _FacultyProfileState extends State<FacultyProfile> {
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => FacultyTasksScreen(facultyId: _id, facultyOnly: true)))),
     ];
     return GridView.count(crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12,
-      shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), childAspectRatio: 1.12, children: boxes);
+      shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), childAspectRatio: 1.12, children: staggered(boxes, start: 6));
   }
 
   String _formatDate(DateTime date) {
@@ -1064,7 +1094,7 @@ class _TaskPanel extends StatelessWidget {
           const Center(
             child: Padding(
               padding: EdgeInsets.all(20),
-              child: CircularProgressIndicator(color: AppColors.primary),
+              child: AppLoader(color: AppColors.primary),
             ),
           )
         else if (tasks.isEmpty)
@@ -1438,35 +1468,21 @@ class _AssignmentCard extends StatelessWidget {
 
 class _ProfileHeader extends StatelessWidget {
   final FacultyModel faculty;
+  final bool isAdmin;
 
-  const _ProfileHeader({required this.faculty});
+  const _ProfileHeader({required this.faculty, this.isAdmin = false});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: const [
-          BoxShadow(
-            blurRadius: 10,
-            offset: Offset(0, 4),
-            color: Color(0x26000000),
-          ),
-        ],
-      ),
-      child: Text(
-        'Welcome, ${faculty.name}',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 18,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
+    return HeroHeader(
+      name: faculty.name,
+      role: isAdmin ? 'Admin' : 'Faculty',
+      roleIcon: isAdmin
+          ? Icons.admin_panel_settings_rounded
+          : Icons.co_present_rounded,
+      chips: [
+        HeaderChip(icon: Icons.badge_rounded, label: faculty.facultyId),
+      ],
     );
   }
 }
@@ -1479,33 +1495,77 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return _ExpandableSection(title: title, children: children);
+  }
+}
+
+/// Card with a header that collapses and expands its content smoothly.
+class _ExpandableSection extends StatefulWidget {
+  final String title;
+  final List<Widget> children;
+  const _ExpandableSection({required this.title, required this.children});
+
+  @override
+  State<_ExpandableSection> createState() => _ExpandableSectionState();
+}
+
+class _ExpandableSectionState extends State<_ExpandableSection> {
+  bool _open = true;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [
-          BoxShadow(
-            blurRadius: 8,
-            offset: Offset(0, 3),
-            color: Color(0x14000000),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppTones.haze, width: 1.2),
+        boxShadow: AppTones.depth(),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: const TextStyle(
-              color: AppColors.primary,
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
+          InkWell(
+            borderRadius: BorderRadius.circular(24),
+            onTap: () => setState(() => _open = !_open),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 16, 12, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      widget.title,
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  AnimatedRotation(
+                    turns: _open ? 0 : -0.25,
+                    duration: AppMotion.medium,
+                    curve: AppMotion.emphasized,
+                    child: const Icon(
+                      Icons.expand_more_rounded,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 12),
-          ...children,
+          AnimatedSize(
+            duration: AppMotion.medium,
+            curve: AppMotion.emphasized,
+            alignment: Alignment.topCenter,
+            child: _open
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+                    child: Column(children: staggered(widget.children, start: 2)),
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
         ],
       ),
     );
@@ -1535,13 +1595,17 @@ class _ProfileDetailRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 34,
-                height: 34,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(9),
+                  gradient: const LinearGradient(
+                    colors: [AppTones.haze, AppTones.mist],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(13),
                 ),
-                child: Icon(icon, size: 18, color: AppColors.primary),
+                child: Icon(icon, size: 20, color: AppColors.primary),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1569,7 +1633,7 @@ class _ProfileDetailRow extends StatelessWidget {
             ],
           ),
         ),
-        if (showDivider) const Divider(height: 1, color: AppColors.border),
+        if (showDivider) const Divider(height: 1, color: AppTones.haze),
       ],
     );
   }
@@ -1590,58 +1654,79 @@ class _TeachingToolCard extends StatelessWidget {
     this.showNotificationDot = false,
   });
 
+  static const _tints = [
+    AppTones.royal,
+    AppTones.indigo,
+    Color(0xFF4F5BD5),
+    Color(0xFF2B5FB8),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: AppColors.surface,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.grey.shade200),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Icon(icon, color: AppColors.primary, size: 28),
-                  if (showNotificationDot)
-                    Positioned(
-                      top: -3,
-                      right: -7,
-                      child: Container(
-                        width: 11,
-                        height: 11,
-                        decoration: const BoxDecoration(
-                          color: Colors.red,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
-              const SizedBox(height: 4),
-              Text(
-                subtitle,
-                maxLines: 4,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 12,
-                  height: 1.25,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
+    final tint = _tints[title.length % _tints.length];
+    return Stack(
+      clipBehavior: Clip.none,
+      fit: StackFit.passthrough,
+      children: [
+        FeatureTile(
+          icon: icon,
+          title: title,
+          subtitle: subtitle,
+          tint: tint,
+          onTap: onTap,
         ),
+        if (showNotificationDot)
+          const Positioned(top: 10, left: 54, child: _PulsingDot()),
+      ],
+    );
+  }
+}
+
+class _PulsingDot extends StatefulWidget {
+  const _PulsingDot();
+
+  @override
+  State<_PulsingDot> createState() => _PulsingDotState();
+}
+
+class _PulsingDotState extends State<_PulsingDot>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) => Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(
+            width: 12 + 12 * _c.value,
+            height: 12 + 12 * _c.value,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.red.withValues(alpha: 0.35 * (1 - _c.value)),
+            ),
+          ),
+          Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              color: Colors.red,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
@@ -255,7 +256,7 @@ class _PostTestTabState extends State<_PostTestTab> {
           if (_error != null) _notice(_error!, true),
           if (_message != null) _notice(_message!, false),
           const SizedBox(height: 12),
-          FilledButton.icon(onPressed: _saving || _loading ? null : _save, icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.publish_outlined), label: Text(_saving ? 'Posting...' : 'Post Test')),
+          FilledButton.icon(onPressed: _saving || _loading ? null : _save, icon: _saving ? const SizedBox(width: 18, height: 18, child: AppLoader(strokeWidth: 2)) : const Icon(Icons.publish_outlined), label: Text(_saving ? 'Posting...' : 'Post Test')),
         ]),
       ))),
     ],
@@ -873,7 +874,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
         const SizedBox(height: 8),
         if (!_hasExistingMarks || (_isAdmin && (_editingExisting || _students.any((s) => !s.hasSavedMark))) || (!_isAdmin && _students.any((s) => !s.hasSavedMark))) ...[
           ElevatedButton(onPressed: _saving ? null : _saveMarks,
-            child: _saving ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
+            child: _saving ? const SizedBox(height: 18, width: 18, child: AppLoader(strokeWidth: 2))
               : Text(_hasExistingMarks ? 'Save Changes' : 'Save Marks')),
         ],
         if (_markErrorsByRoll.isNotEmpty)
@@ -1230,7 +1231,7 @@ class _AttendanceTabState extends State<_AttendanceTab> {
     ]))),
     if (_error != null) _notice(_error!, true),
     if (_message != null) _notice(_message!, false),
-    if (_loading) const Center(child: Padding(padding: EdgeInsets.all(18), child: CircularProgressIndicator())),
+    if (_loading) const Center(child: Padding(padding: EdgeInsets.all(18), child: AppLoader())),
     if (_students.isNotEmpty) AcademicYearRangeFilter(
       students: _students,
       fromYear: _academicYearFrom,
@@ -1320,7 +1321,7 @@ class _AttendanceTabState extends State<_AttendanceTab> {
         ),
       );
     }),
-    if (_students.isNotEmpty) FilledButton.icon(onPressed: _saving ? null : _save, icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_outlined), label: Text(_saving ? 'Saving...' : (_overallAttendanceRequest?['status'] == 'Approved' ? 'Save Overall Attendance' : 'Save attendance'))),
+    if (_students.isNotEmpty) FilledButton.icon(onPressed: _saving ? null : _save, icon: _saving ? const SizedBox(width: 18, height: 18, child: AppLoader(strokeWidth: 2)) : const Icon(Icons.save_outlined), label: Text(_saving ? 'Saving...' : (_overallAttendanceRequest?['status'] == 'Approved' ? 'Save Overall Attendance' : 'Save attendance'))),
   ]);
 }
 

@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import '../../core/constants/colors.dart';
 import '../../models/faculty_model.dart';
@@ -208,7 +209,7 @@ class _FacultyTasksScreenState extends State<FacultyTasksScreen> with SingleTick
           items: const ['All', 'Pending', 'Completed', 'Overdue', 'Due Today'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
           onChanged: (v) { if (v != null) onFilter(v); }),
         const SizedBox(height: 14),
-        if (loading) const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
+        if (loading) const Center(child: Padding(padding: EdgeInsets.all(24), child: AppLoader()))
         else if (filtered.isEmpty) const Card(child: ListTile(title: Text('No tasks found for this filter.')))
         else ...filtered.map((t) {
           final isNotificationTarget = checklist &&

@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
@@ -535,7 +536,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
         backgroundColor: AppColors.surface,
         leading: IconButton(icon: const Icon(Icons.close), onPressed: _saving ? null : _close),
       ),
-      body: _loading ? const Center(child: CircularProgressIndicator()) : Form(
+      body: _loading ? const Center(child: AppLoader()) : Form(
         key: _formKey,
         child: ListView(padding: const EdgeInsets.all(16), children: [
           Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -671,7 +672,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
             const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: _saving ? null : _save,
-              icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.person_add_alt_1),
+              icon: _saving ? const SizedBox(width: 18, height: 18, child: AppLoader(strokeWidth: 2)) : const Icon(Icons.person_add_alt_1),
               label: Text(_saving ? 'Enrolling...' : 'Complete Enrolment'),
             ),
           ]))),

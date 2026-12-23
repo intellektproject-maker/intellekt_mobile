@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:pdf/pdf.dart';
@@ -596,7 +597,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
             padding: const EdgeInsets.only(top: 10),
             child: Text(_error!, style: const TextStyle(color: Colors.red))),
           if (_loading) const Padding(
-            padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
+            padding: EdgeInsets.all(24), child: Center(child: AppLoader())),
           if (!_loading && visibleStudents.isEmpty)
             const Card(child: ListTile(title: Text('No Test Batch students found.'))),
           ...pageRows.map((student) => Card(
@@ -609,7 +610,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
                   ? const SizedBox(
                       width: 24,
                       height: 24,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: AppLoader(strokeWidth: 2),
                     )
                   : PopupMenuButton<String>(
                 onSelected: (value) {

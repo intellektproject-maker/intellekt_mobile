@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -337,7 +338,7 @@ class _FeeScreenState extends State<FeeScreen> {
       body: Consumer<FeeProvider>(
         builder: (context, provider, child) {
           if (provider.isLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: AppLoader());
           }
 
           if (provider.hasError) {

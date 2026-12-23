@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 
@@ -163,7 +164,7 @@ class InlineLoader extends StatelessWidget {
         const SizedBox(
           height: 20,
           width: 20,
-          child: CircularProgressIndicator(
+          child: AppLoader(
             strokeWidth: 2.5,
           ),
         ),

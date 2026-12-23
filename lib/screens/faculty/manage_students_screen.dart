@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -561,7 +562,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                                 ? const SizedBox(
                                     width: 18,
                                     height: 18,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                    child: AppLoader(strokeWidth: 2),
                                   )
                                 : const Icon(Icons.save_outlined),
                             label: Text(saving ? 'Saving...' : 'Save Student'),
@@ -1017,7 +1018,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
             if (_loading)
               const Padding(
                 padding: EdgeInsets.all(32),
-                child: Center(child: CircularProgressIndicator()),
+                child: Center(child: AppLoader()),
               )
             else if (visible.isEmpty)
               const Card(

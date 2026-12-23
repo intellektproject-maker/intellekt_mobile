@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../constants/colors.dart';
 import '../constants/app_sizes.dart';
 import 'text_theme.dart';
+import '../ui/motion.dart';
 
 /// ===========================================================
 /// INTELLEKT APPLICATION THEME
@@ -36,6 +37,95 @@ class AppTheme {
 
       textTheme: AppTextTheme.lightTextTheme,
 
+      splashFactory: InkSparkle.splashFactory,
+
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: AppPageTransitionsBuilder(),
+          TargetPlatform.iOS: AppPageTransitionsBuilder(),
+        },
+      ),
+
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        dragHandleColor: AppTones.mist,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+      ),
+
+      dialogTheme: DialogThemeData(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 12,
+        shadowColor: AppColors.primary.withValues(alpha: 0.25),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(26),
+        ),
+        titleTextStyle: const TextStyle(
+          color: AppColors.primary,
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+
+      tabBarTheme: TabBarThemeData(
+        labelColor: AppColors.primary,
+        unselectedLabelColor: AppColors.textSecondary,
+        labelStyle: const TextStyle(fontWeight: FontWeight.w700),
+        indicatorSize: TabBarIndicatorSize.label,
+        dividerColor: Colors.transparent,
+        indicator: const UnderlineTabIndicator(
+          borderRadius: BorderRadius.all(Radius.circular(4)),
+          borderSide: BorderSide(width: 3.5, color: AppColors.primary),
+        ),
+        overlayColor: WidgetStateProperty.all(AppTones.haze),
+      ),
+
+      chipTheme: ChipThemeData(
+        backgroundColor: AppTones.haze,
+        selectedColor: AppColors.primary,
+        side: BorderSide.none,
+        labelStyle: const TextStyle(
+          color: AppColors.primary,
+          fontWeight: FontWeight.w600,
+        ),
+        secondaryLabelStyle: const TextStyle(color: Colors.white),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+      ),
+
+      listTileTheme: ListTileThemeData(
+        iconColor: AppColors.primary,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+
+      popupMenuTheme: PopupMenuThemeData(
+        color: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 10,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      ),
+
+      dropdownMenuTheme: DropdownMenuThemeData(
+        menuStyle: MenuStyle(
+          backgroundColor: WidgetStateProperty.all(Colors.white),
+          surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
+          shape: WidgetStateProperty.all(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          ),
+        ),
+      ),
+
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        headerBackgroundColor: AppColors.primary,
+        headerForegroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+      ),
+
       colorScheme: const ColorScheme.light(
         primary: AppColors.primary,
         secondary: AppColors.secondary,
@@ -49,6 +139,8 @@ class AppTheme {
 
       appBarTheme: const AppBarTheme(
         elevation: 0,
+        scrolledUnderElevation: 2,
+        surfaceTintColor: Colors.transparent,
         centerTitle: true,
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
@@ -61,10 +153,12 @@ class AppTheme {
 
       cardTheme: CardThemeData(
         color: AppColors.surface,
-        elevation: AppSizes.cardElevation,
+        surfaceTintColor: Colors.transparent,
+        elevation: 6,
+        shadowColor: AppColors.primary.withValues(alpha: 0.12),
         shape: RoundedRectangleBorder(
-          borderRadius:
-          BorderRadius.circular(AppSizes.cardRadius),
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: AppTones.haze, width: 1),
         ),
       ),
 
@@ -80,11 +174,14 @@ class AppTheme {
             double.infinity,
             AppSizes.buttonHeight,
           ),
-          elevation: 0,
+          elevation: 4,
+          shadowColor: AppColors.primary.withValues(alpha: 0.35),
+          textStyle: const TextStyle(
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.3,
+          ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(
-              AppSizes.buttonRadius,
-            ),
+            borderRadius: BorderRadius.circular(16),
           ),
         ),
       ),
@@ -128,6 +225,11 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Colors.white,
+        floatingLabelStyle: const TextStyle(
+          color: AppColors.primary,
+          fontWeight: FontWeight.w600,
+        ),
+        prefixIconColor: AppColors.primary,
 
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
@@ -205,9 +307,10 @@ class AppTheme {
         contentTextStyle: AppTextTheme.lightTextTheme.bodyMedium!
             .copyWith(color: Colors.white),
         behavior: SnackBarBehavior.floating,
+        elevation: 10,
+        insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
         shape: RoundedRectangleBorder(
-          borderRadius:
-          BorderRadius.circular(AppSizes.radiusMD),
+          borderRadius: BorderRadius.circular(18),
         ),
       ),
 

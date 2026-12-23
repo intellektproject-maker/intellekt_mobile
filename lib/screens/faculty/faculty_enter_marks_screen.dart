@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -814,7 +815,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                 if (_students.isEmpty)
                   ElevatedButton(
                     onPressed: _loading ? null : _loadStudents,
-                    child: _loading ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Load students'),
+                    child: _loading ? const SizedBox(height: 18, width: 18, child: AppLoader(strokeWidth: 2)) : const Text('Load students'),
                   )
                 else
                   OutlinedButton(
@@ -1031,7 +1032,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                 (_isAdmin && _editingExisting) ||
                 (_hasExistingMarks && !_isAdmin && _overallEditRequest?['status'] == 'Approved'))
               ElevatedButton(onPressed: _saving ? null : _saveMarks,
-                child: _saving ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                child: _saving ? const SizedBox(height: 18, width: 18, child: AppLoader(strokeWidth: 2))
                   : Text(_hasExistingMarks && !_isAdmin && _overallEditRequest?['status'] == 'Approved'
                       ? 'Save All Approved Edits'
                       : _hasExistingMarks ? 'Save New Marks' : 'Save Marks')),

@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/constants/colors.dart';
@@ -110,7 +111,7 @@ class _TestBatchAdminTestsScreenState extends State<TestBatchAdminTestsScreen> {
 
   Widget _buildBody() {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+      return const Center(child: AppLoader(color: AppColors.primary));
     }
     if (_error != null) {
       return ListView(

@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -189,7 +190,7 @@ class _TestScheduleScreenState extends State<TestScheduleScreen> {
                         const Center(
                           child: Padding(
                             padding: EdgeInsets.all(16),
-                            child: CircularProgressIndicator(),
+                            child: AppLoader(),
                           ),
                         )
                       else if (slots.isEmpty)
@@ -304,7 +305,7 @@ class _TestScheduleScreenState extends State<TestScheduleScreen> {
       body: Consumer<TestScheduleProvider>(
         builder: (context, provider, child) {
           if (provider.isLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: AppLoader());
           }
 
           if (provider.hasError) {

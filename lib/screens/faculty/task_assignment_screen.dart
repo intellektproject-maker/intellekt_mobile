@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/constants/colors.dart';
@@ -236,7 +237,7 @@ class _TaskAssignmentScreenState extends State<TaskAssignmentScreen> {
       body: SafeArea(
         child: _loading
             ? const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
+                child: AppLoader(color: AppColors.primary),
               )
             : _buildForm(),
       ),
@@ -366,7 +367,7 @@ class _TaskAssignmentScreenState extends State<TaskAssignmentScreen> {
                   ? const SizedBox(
                       width: 22,
                       height: 22,
-                      child: CircularProgressIndicator(
+                      child: AppLoader(
                         strokeWidth: 2,
                         color: Colors.white,
                       ),

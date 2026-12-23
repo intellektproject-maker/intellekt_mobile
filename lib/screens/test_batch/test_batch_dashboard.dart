@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -58,7 +59,7 @@ class _TestBatchDashboardState extends State<TestBatchDashboard> {
     final provider = context.watch<TestBatchProvider>();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFECECEF),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
@@ -75,71 +76,100 @@ class _TestBatchDashboardState extends State<TestBatchDashboard> {
       body: RefreshIndicator(
         onRefresh: () => provider.load(_rollNo),
         child: provider.isLoading && provider.student == null
-            ? ListView(
-                children: const [
-                  SizedBox(height: 300),
-                  Center(child: CircularProgressIndicator()),
-                ],
-              )
+            ? const SkeletonList(count: 5)
             : provider.error != null && provider.student == null
                 ? ListView(
                     padding: const EdgeInsets.all(24),
-                    children: [
-                      const SizedBox(height: 180),
-                      Text(
-                        'Unable to load Test Batch data.\nPlease refresh and try again.',
-                        textAlign: TextAlign.center,
+                    children: const [
+                      SizedBox(height: 120),
+                      AnimatedEmptyState(
+                        icon: Icons.cloud_off_rounded,
+                        title: 'Unable to load Test Batch data',
+                        message: 'Pull down to refresh and try again.',
                       ),
                     ],
                   )
                 : ListView(
-                    padding: const EdgeInsets.all(20),
-                    children: [
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 36),
+                    children: staggered([
                       _ProfileCard(student: provider.student ?? {}),
-                      const SizedBox(height: 14),
-                      Card(
-                        elevation: 2,
-                        child: ListTile(
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-                          leading: const CircleAvatar(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.white,
-                            child: Icon(Icons.app_registration_outlined),
+                      const SizedBox(height: 16),
+                      Pressable(
+                        onTap: () => context.push(AppRoutes.testBatchRegistration),
+                        child: Container(
+                          padding: const EdgeInsets.all(18),
+                          decoration: BoxDecoration(
+                            gradient: AppTones.header,
+                            borderRadius: BorderRadius.circular(24),
+                            boxShadow: AppTones.depth(2),
                           ),
-                          title: const Text(
-                            'Test Registration',
-                            style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 54,
+                                height: 54,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.16),
+                                  borderRadius: BorderRadius.circular(17),
+                                ),
+                                child: const Icon(Icons.app_registration_rounded, color: Colors.white, size: 28),
+                              ),
+                              const SizedBox(width: 14),
+                              const Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Test Registration',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    SizedBox(height: 3),
+                                    Text(
+                                      'View posted tests and register for your test date and slot.',
+                                      style: TextStyle(color: Colors.white70, fontSize: 12.5, height: 1.3),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(Icons.arrow_forward_rounded, color: Colors.white),
+                            ],
                           ),
-                          subtitle: const Text(
-                            'View posted tests and register for your test date and slot.',
-                          ),
-                          trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.primary),
-                          onTap: () => context.push(AppRoutes.testBatchRegistration),
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _AcademicSummaryLauncher(
-                              title: 'Attendance',
-                              value: '${provider.attendancePercentage.toStringAsFixed(1)}%',
-                              icon: Icons.assignment_turned_in_outlined,
-                              route: AppRoutes.testBatchAttendance,
+                      const SectionTitle('Your progress'),
+                      const SizedBox(height: 12),
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: _AcademicSummaryLauncher(
+                                title: 'Attendance',
+                                value: '${provider.attendancePercentage.toStringAsFixed(1)}%',
+                                ring: provider.attendancePercentage / 100,
+                                icon: Icons.assignment_turned_in_rounded,
+                                route: AppRoutes.testBatchAttendance,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _AcademicSummaryLauncher(
-                              title: 'Marks',
-                              value: '${provider.marks.length}',
-                              icon: Icons.menu_book_outlined,
-                              route: AppRoutes.testBatchMarks,
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _AcademicSummaryLauncher(
+                                title: 'Marks',
+                                value: '${provider.marks.length}',
+                                caption: provider.marks.length == 1 ? 'test result' : 'test results',
+                                icon: Icons.menu_book_rounded,
+                                route: AppRoutes.testBatchMarks,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ],
+                    ]),
                   ),
       ),
     );
@@ -151,45 +181,89 @@ class _AcademicSummaryLauncher extends StatelessWidget {
   final String value;
   final IconData icon;
   final String route;
+  final double? ring;
+  final String? caption;
 
   const _AcademicSummaryLauncher({
     required this.title,
     required this.value,
     required this.icon,
     required this.route,
+    this.ring,
+    this.caption,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      elevation: 2,
-      child: InkWell(
-        onTap: () => context.push(route),
-        mouseCursor: SystemMouseCursors.click,
-        borderRadius: BorderRadius.circular(16),
-        splashColor: AppColors.primary.withValues(alpha: 0.08),
-        highlightColor: AppColors.primary.withValues(alpha: 0.04),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, color: AppColors.primary),
-              const SizedBox(height: 10),
-              Text(title, style: const TextStyle(color: Color(0xFF6B7280))),
-              const SizedBox(height: 4),
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
+    final number = double.tryParse(value.replaceAll('%', ''));
+    return Pressable(
+      onTap: () => context.push(route),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: AppTones.haze, width: 1.2),
+          boxShadow: AppTones.depth(),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(colors: [AppTones.royal, AppColors.primary]),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Icon(icon, color: Colors.white, size: 21),
+                ),
+                const Spacer(),
+                const Icon(Icons.arrow_forward_rounded, size: 18, color: AppTones.periwinkle),
+              ],
+            ),
+            const SizedBox(height: 14),
+            if (ring != null)
+              Center(
+                child: ProgressRing(
+                  value: ring!.isNaN ? 0 : ring!,
+                  size: 92,
+                  stroke: 9,
+                ),
+              )
+            else
+              Center(
+                child: SizedBox(
+                  height: 92,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      CountUp(
+                        number ?? 0,
+                        style: const TextStyle(
+                          fontSize: 38,
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      if (caption != null)
+                        Text(caption!, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                    ],
+                  ),
                 ),
               ),
-            ],
-          ),
+            const SizedBox(height: 12),
+            Text(
+              title,
+              style: const TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w800,
+                fontSize: 16,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -210,33 +284,34 @@ class _ProfileCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Card(
-        elevation: 2,
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Welcome, ' + (student['name'] ?? 'Student').toString(),
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(height: 18),
-              _Detail('Roll No', student['roll_no']),
-              _Detail('Class', student['class']),
-              _Detail('Board', student['board']),
-              if (_hasSubject(student, 'physics'))
-                _Detail('Physics Test Series', student['physics_test_series_name'] ?? student['test_series_name']),
-              if (_hasSubject(student, 'mathematics'))
-                _Detail('Mathematics Test Series', student['mathematics_test_series_name'] ?? student['test_series_name']),
-            ],
-          ),
+  Widget build(BuildContext context) {
+    final subjects = <Widget>[
+      if (_hasSubject(student, 'physics'))
+        HeaderChip(
+          icon: Icons.science_rounded,
+          label: 'Physics: ${student['physics_test_series_name'] ?? student['test_series_name'] ?? '-'}',
         ),
-      );
+      if (_hasSubject(student, 'mathematics'))
+        HeaderChip(
+          icon: Icons.functions_rounded,
+          label: 'Maths: ${student['mathematics_test_series_name'] ?? student['test_series_name'] ?? '-'}',
+        ),
+    ];
+    return HeroHeader(
+      name: (student['name'] ?? 'Student').toString(),
+      role: 'Test Batch',
+      roleIcon: Icons.quiz_rounded,
+      chips: [
+        HeaderChip(icon: Icons.tag_rounded, label: (student['roll_no'] ?? '-').toString()),
+        if ((student['class'] ?? '').toString().isNotEmpty)
+          HeaderChip(
+            icon: Icons.class_rounded,
+            label: 'Class ${student['class']} ${student['board'] ?? ''}'.trim(),
+          ),
+        ...subjects,
+      ],
+    );
+  }
 }
 
 class _Detail extends StatelessWidget {
@@ -361,7 +436,7 @@ class _TestBatchNotificationBellState
           content: SizedBox(
             width: 360,
             child: _loading
-                ? const Center(child: CircularProgressIndicator())
+                ? const Center(child: AppLoader())
                 : _notifications.isEmpty
                     ? const Padding(
                         padding: EdgeInsets.symmetric(vertical: 24),

@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
@@ -276,7 +277,7 @@ class _FacultyPostTestScreenState extends State<FacultyPostTestScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: AppLoader())
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
@@ -438,7 +439,7 @@ class _FacultyPostTestScreenState extends State<FacultyPostTestScreen> {
                                   ? const SizedBox(
                                       width: 18,
                                       height: 18,
-                                      child: CircularProgressIndicator(
+                                      child: AppLoader(
                                         strokeWidth: 2,
                                       ),
                                     )

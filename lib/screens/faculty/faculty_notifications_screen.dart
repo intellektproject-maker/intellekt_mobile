@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -434,7 +435,7 @@ class _FacultyNotificationsScreenState
       body: RefreshIndicator(
         onRefresh: _loadNotifications,
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const Center(child: AppLoader())
             : _error != null
                 ? _emptyState(_error!)
                 : _showArchived

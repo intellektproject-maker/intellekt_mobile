@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import '../../../services/student/date_change_request_service.dart';
 
@@ -32,7 +33,7 @@ class _RequestPdfScreenState extends State<RequestPdfScreen> {
         future: _countFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: AppLoader());
           }
           if (snapshot.hasError) {
             return Center(child: Padding(

@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -76,6 +77,7 @@ class _SplashScreenState extends State<SplashScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
+          const Positioned.fill(child: AuroraBackground()),
           const Positioned.fill(child: CustomPaint(painter: _WavePainter())),
           SafeArea(
             child: LayoutBuilder(
@@ -84,9 +86,20 @@ class _SplashScreenState extends State<SplashScreen> {
                 return Column(
                   children: [
                     const Spacer(flex: 7),
-                    const IntellektWordmark(fontSize: 48),
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0, end: 1),
+                      duration: const Duration(milliseconds: 900),
+                      curve: Curves.easeOutBack,
+                      builder: (context, v, child) => Opacity(
+                        opacity: v.clamp(0.0, 1.0),
+                        child: Transform.scale(scale: 0.7 + 0.3 * v, child: child),
+                      ),
+                      child: const IntellektWordmark(fontSize: 48),
+                    ),
                     const SizedBox(height: 16),
-                    const Text(
+                    const FadeSlideIn(
+                      index: 6,
+                      child: Text(
                       '“ S c i e n c e   B l e s s   Y o u ”',
                       style: TextStyle(
                         color: AppColors.primary,
@@ -95,11 +108,12 @@ class _SplashScreenState extends State<SplashScreen> {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
+                    ),
                     const Spacer(flex: 6),
                     const SizedBox(
                       width: 29,
                       height: 29,
-                      child: CircularProgressIndicator(
+                      child: AppLoader(
                         color: AppColors.primary,
                         strokeWidth: 2.2,
                         backgroundColor: Color(0xFFE9ECFA),

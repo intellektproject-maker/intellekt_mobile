@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -591,7 +592,7 @@ class _TestBatchRegistrationScreenState
         child: _loading
             ? ListView(children: const [
                 SizedBox(height: 260),
-                Center(child: CircularProgressIndicator()),
+                Center(child: AppLoader()),
               ])
             : _error != null
                 ? ListView(
@@ -872,7 +873,7 @@ class _TestBatchRegistrationScreenState
                             ? const SizedBox(
                                 height: 18,
                                 width: 18,
-                                child: CircularProgressIndicator(
+                                child: AppLoader(
                                   strokeWidth: 2,
                                 ),
                               )

@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
@@ -138,7 +139,7 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
           onToChanged: (value) => setState(() => _academicYearTo = value ?? ''),
         ),
         if (_error != null) Card(color: Colors.red.shade50, child: ListTile(title: const Text('Could not load attendance'), subtitle: Text(_error!))),
-        if (_loading) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
+        if (_loading) const Padding(padding: EdgeInsets.all(24), child: Center(child: AppLoader())),
         if (!_loading && _visibleRows.isEmpty) const Card(child: ListTile(title: Text('No attendance records loaded.'))),
         ..._visibleRows.map((r) => Card(color: AppColors.surface, elevation: 0, margin: const EdgeInsets.only(bottom: 8), child: ListTile(
           title: Text((r['name'] ?? r['student_name'] ?? 'Student').toString(), style: const TextStyle(fontWeight: FontWeight.w700)),

@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -67,7 +68,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
     final attendanceProvider = context.watch<AttendanceProvider>();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFECECEF),
+      backgroundColor: AppColors.background,
       drawer: _StudentDrawer(rollNo: _rollNo),
       body: SafeArea(
         child: _buildBody(
@@ -85,17 +86,15 @@ class _StudentDashboardState extends State<StudentDashboard> {
       AttendanceProvider attendanceProvider,
       ) {
     if (studentProvider.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const SkeletonList(count: 6);
     }
 
     if (studentProvider.error != null) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(
-            studentProvider.error!,
-            textAlign: TextAlign.center,
-          ),
+        child: AnimatedEmptyState(
+          icon: Icons.cloud_off_rounded,
+          title: 'Could not load your dashboard',
+          message: studentProvider.error!,
         ),
       );
     }
@@ -136,135 +135,302 @@ class _StudentDashboardState extends State<StudentDashboard> {
             .toSet()
             .toList();
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 30),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final name = (student['name'] ?? 'Student').toString();
+    final attendanceReady =
+        !attendanceProvider.isLoading && attendanceProvider.error == null;
+    final showMarks = visibleSubjectIds
+        .any((id) => id.toString() == '1' || id.toString() == '2');
+
+    final cards = <Widget>[
+      Row(
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Builder(
-                builder: (context) => IconButton(
-                  onPressed: () => Scaffold.of(context).openDrawer(),
-                  tooltip: 'Open menu',
-                  padding: const EdgeInsets.only(right: 15, top: 1),
-                  constraints: const BoxConstraints(),
-                  icon: const Icon(
-                    Icons.menu_rounded,
-                    size: 32,
-                    color: AppColors.primary,
-                  ),
+          Builder(
+            builder: (context) => Pressable(
+              onTap: () => Scaffold.of(context).openDrawer(),
+              child: Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(15),
+                  boxShadow: AppTones.depth(),
                 ),
+                child: const Icon(Icons.menu_rounded, color: AppColors.primary),
               ),
-              Expanded(
-                child: Text(
-                  'WELCOME, ${(student['name'] ?? 'STUDENT').toString().toUpperCase()}',
-                  style: const TextStyle(
-                    color: AppColors.primary,
-                    fontSize: 32,
-                    height: 1.05,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 35),
-          _StudentProfileCard(student: student),
-          const SizedBox(height: 28),
-          if (visibleSubjectIds
-              .any((id) => id.toString() == '1' || id.toString() == '2')) ...[
-            _DashboardCard(
-              icon: Icons.menu_book_outlined,
-              title: 'Marks',
-              value: marksProvider.isLoading
-                  ? 'Loading...'
-                  : marksProvider.error != null
-                      ? 'Unavailable'
-                      : marksProvider.dashboardValueForSubjects(visibleSubjectIds),
-              subtitle: marksProvider.dashboardSubtitleForSubjects(visibleSubjectIds),
-              onTap: _openMarks,
             ),
-            const SizedBox(height: 22),
-          ],
-          _DashboardCard(
-            icon: Icons.assignment_turned_in_outlined,
-            title: 'Attendance',
-            value: attendanceProvider.isLoading
-                ? 'Loading...'
-                : attendanceProvider.error != null
-                    ? 'Unavailable'
-                    : '${attendanceProvider.attendancePercentage.toStringAsFixed(0)}%',
-            subtitle: 'Total Attendance',
-            onTap: _openAttendance,
           ),
-          const SizedBox(height: 22),
-          _DashboardCard(
-            icon: Icons.account_balance_wallet_outlined,
-            title: 'Fee',
-            value: 'View',
-            subtitle: 'Fee Details',
-            onTap: _openFee,
+          const Spacer(),
+          const Text(
+            'Intellekt',
+            style: TextStyle(
+              color: AppColors.primary,
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+            ),
           ),
-          const SizedBox(height: 22),
-          _DashboardCard(
-            icon: Icons.description_outlined,
-            title: 'Date Change Requests',
-            value: 'Open',
-            subtitle: 'View your recorded date-change requests',
-            onTap: _openRequestPdf,
-          ),
-          const SizedBox(height: 30),
         ],
+      ),
+      HeroHeader(
+        name: name,
+        role: 'Student',
+        roleIcon: Icons.school_rounded,
+        chips: [
+          HeaderChip(
+            icon: Icons.tag_rounded,
+            label: student['roll_no']?.toString() ?? '-',
+          ),
+          if ((student['class'] ?? '').toString().isNotEmpty)
+            HeaderChip(
+              icon: Icons.class_rounded,
+              label: 'Class ${student['class']} ${student['board'] ?? ''}'.trim(),
+            ),
+        ],
+      ),
+      _AttendanceHighlight(
+        ready: attendanceReady,
+        loading: attendanceProvider.isLoading,
+        percentage: attendanceProvider.attendancePercentage,
+        onTap: _openAttendance,
+      ),
+      const SectionTitle('Quick access'),
+      if (showMarks)
+        _DashboardCard(
+          icon: Icons.menu_book_rounded,
+          title: 'Marks',
+          value: marksProvider.isLoading
+              ? 'Loading...'
+              : marksProvider.error != null
+                  ? 'Unavailable'
+                  : marksProvider.dashboardValueForSubjects(visibleSubjectIds),
+          subtitle: marksProvider.dashboardSubtitleForSubjects(visibleSubjectIds),
+          tint: AppTones.royal,
+          onTap: _openMarks,
+        ),
+      _DashboardCard(
+        icon: Icons.account_balance_wallet_rounded,
+        title: 'Fee',
+        value: 'View',
+        subtitle: 'Fee Details',
+        tint: const Color(0xFF2B5FB8),
+        onTap: _openFee,
+      ),
+      _DashboardCard(
+        icon: Icons.description_rounded,
+        title: 'Date Change Requests',
+        value: 'Open',
+        subtitle: 'View your recorded date-change requests',
+        tint: AppTones.indigo,
+        onTap: _openRequestPdf,
+      ),
+      _StudentProfileCard(student: student),
+    ];
+
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: () async {
+        await Future.wait<void>([
+          context.read<MarksProvider>().loadMarks(_rollNo),
+          context.read<AttendanceProvider>().loadAttendance(_rollNo),
+        ]);
+      },
+      child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 36),
+        itemCount: cards.length,
+        separatorBuilder: (_, i) => SizedBox(height: i == 0 ? 16 : 18),
+        itemBuilder: (_, i) => FadeSlideIn(index: i, child: cards[i]),
       ),
     );
   }
 }
 
-class _StudentProfileCard extends StatelessWidget {
+class _AttendanceHighlight extends StatelessWidget {
+  final bool ready;
+  final bool loading;
+  final double percentage;
+  final VoidCallback onTap;
+
+  const _AttendanceHighlight({
+    required this.ready,
+    required this.loading,
+    required this.percentage,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final pct = percentage.isNaN ? 0.0 : percentage;
+    final mood = pct >= 85
+        ? ('Excellent attendance! Keep it up', Icons.emoji_events_rounded)
+        : pct >= 75
+            ? ('Good going, stay consistent', Icons.thumb_up_alt_rounded)
+            : ('Let\'s improve your attendance', Icons.trending_up_rounded);
+    return Pressable(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: AppTones.haze, width: 1.2),
+          boxShadow: AppTones.depth(1.2),
+        ),
+        child: Row(
+          children: [
+            loading
+                ? const SizedBox(width: 104, height: 104, child: Center(child: AppLoader()))
+                : ProgressRing(
+                    value: ready ? pct / 100 : 0,
+                    size: 104,
+                    label: 'present',
+                  ),
+            const SizedBox(width: 18),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Attendance',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  if (ready)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(mood.$2, size: 18, color: AppTones.royal),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            mood.$1,
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 13,
+                              height: 1.3,
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  else
+                    Text(
+                      loading ? 'Loading...' : 'Unavailable',
+                      style: const TextStyle(color: AppColors.textSecondary),
+                    ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: AppTones.haze,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'View details',
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12.5,
+                          ),
+                        ),
+                        SizedBox(width: 4),
+                        Icon(Icons.arrow_forward_rounded, size: 15, color: AppColors.primary),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StudentProfileCard extends StatefulWidget {
   final Map<String, dynamic> student;
 
   const _StudentProfileCard({required this.student});
 
   @override
+  State<_StudentProfileCard> createState() => _StudentProfileCardState();
+}
+
+class _StudentProfileCardState extends State<_StudentProfileCard> {
+  bool _open = false;
+
+  @override
   Widget build(BuildContext context) {
+    final student = widget.student;
+    final rows = [
+      (Icons.tag_rounded, 'Roll No', student['roll_no']),
+      (Icons.person_rounded, 'Name', student['name']),
+      (Icons.class_rounded, 'Class', student['class']),
+      (Icons.account_balance_rounded, 'Board', student['board']),
+      (Icons.phone_rounded, 'Phone', student['phone']),
+      (Icons.email_rounded, 'Email', student['email']),
+      (Icons.apartment_rounded, 'School Name', student['school_name']),
+    ];
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(24),
       decoration: _cardDecoration(),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 24),
-          _StudentDetail(
-            label: 'Roll No',
-            value: student['roll_no']?.toString() ?? '-',
+          InkWell(
+            borderRadius: BorderRadius.circular(24),
+            onTap: () => setState(() => _open = !_open),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 14, 18),
+              child: Row(
+                children: [
+                  const Icon(Icons.badge_rounded, color: AppColors.primary),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                      'My Profile',
+                      style: TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  AnimatedRotation(
+                    turns: _open ? 0.5 : 0,
+                    duration: AppMotion.medium,
+                    curve: AppMotion.emphasized,
+                    child: const Icon(Icons.expand_more_rounded, color: AppColors.primary),
+                  ),
+                ],
+              ),
+            ),
           ),
-          _StudentDetail(
-            label: 'Name',
-            value: student['name']?.toString() ?? '-',
-          ),
-          _StudentDetail(
-            label: 'Class',
-            value: student['class']?.toString() ?? '-',
-          ),
-          _StudentDetail(
-            label: 'Board',
-            value: student['board']?.toString() ?? '-',
-          ),
-          _StudentDetail(
-            label: 'Phone',
-            value: student['phone']?.toString() ?? '-',
-          ),
-          _StudentDetail(
-            label: 'Email',
-            value: student['email']?.toString() ?? '-',
-          ),
-          _StudentDetail(
-            label: 'School Name',
-            value: student['school_name']?.toString() ?? '-',
-            showBottomSpace: false,
+          AnimatedSize(
+            duration: AppMotion.medium,
+            curve: AppMotion.emphasized,
+            alignment: Alignment.topCenter,
+            child: _open
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                    child: Column(
+                      children: staggered([
+                        for (final r in rows)
+                          _StudentDetail(
+                            icon: r.$1,
+                            label: r.$2,
+                            value: (r.$3 ?? '-').toString(),
+                          ),
+                      ]),
+                    ),
+                  )
+                : const SizedBox(width: double.infinity),
           ),
         ],
       ),
@@ -273,38 +439,53 @@ class _StudentProfileCard extends StatelessWidget {
 }
 
 class _StudentDetail extends StatelessWidget {
+  final IconData icon;
   final String label;
   final String value;
-  final bool showBottomSpace;
 
   const _StudentDetail({
+    required this.icon,
     required this.label,
     required this.value,
-    this.showBottomSpace = true,
   });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: showBottomSpace ? 14 : 0),
-      child: RichText(
-        text: TextSpan(
-          style: const TextStyle(
-            fontSize: 16,
-            color: Color(0xFF4B5563),
-            height: 1.4,
-          ),
-          children: [
-            TextSpan(text: '$label: '),
-            TextSpan(
-              text: value,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF374151),
-              ),
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: AppTones.haze,
+              borderRadius: BorderRadius.circular(12),
             ),
-          ],
-        ),
+            child: Icon(icon, size: 19, color: AppColors.primary),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value.isEmpty ? '-' : value,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -315,6 +496,7 @@ class _DashboardCard extends StatelessWidget {
   final String title;
   final String value;
   final String subtitle;
+  final Color tint;
   final VoidCallback? onTap;
 
   const _DashboardCard({
@@ -322,67 +504,92 @@ class _DashboardCard extends StatelessWidget {
     required this.title,
     required this.value,
     required this.subtitle,
+    this.tint = AppTones.royal,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Ink(
-          width: double.infinity,
-          padding: const EdgeInsets.all(24),
-          decoration: _cardDecoration(),
-          child: Stack(
-            children: [
-              Column(
+    return Pressable(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(18),
+        decoration: _cardDecoration(),
+        child: Row(
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                gradient: LinearGradient(
+                  colors: [tint, Color.lerp(tint, AppColors.primary, 0.6)!],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: tint.withValues(alpha: 0.35),
+                    blurRadius: 14,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: Icon(icon, color: Colors.white, size: 27),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(icon, size: 27, color: AppColors.primary),
-                  const SizedBox(height: 18),
                   Text(
                     title,
                     style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF1F2937),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    value,
-                    style: const TextStyle(
-                      fontSize: 28,
+                      fontSize: 17,
                       fontWeight: FontWeight.w800,
                       color: AppColors.primary,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 3),
                   Text(
                     subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 15,
-                      color: Color(0xFF6B7280),
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
               ),
-              const Positioned(
-                top: 0,
-                right: 0,
-                child: Text(
-                  'Open',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF6B7280),
+            ),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 110),
+                  child: AnimatedSwitcher(
+                    duration: AppMotion.medium,
+                    child: Text(
+                      value,
+                      key: ValueKey(value),
+                      textAlign: TextAlign.right,
+                      maxLines: 2,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+                const SizedBox(height: 6),
+                const Icon(Icons.arrow_forward_rounded, size: 18, color: AppTones.periwinkle),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -552,13 +759,9 @@ class _DrawerItem extends StatelessWidget {
 BoxDecoration _cardDecoration() {
   return BoxDecoration(
     color: Colors.white,
-    borderRadius: BorderRadius.circular(16),
-    boxShadow: [
-      BoxShadow(
-        color: Colors.black.withValues(alpha: 0.12),
-        blurRadius: 8,
-        offset: const Offset(0, 4),
-      ),
-    ],
+    borderRadius: BorderRadius.circular(24),
+    border: Border.all(color: AppTones.haze, width: 1.2),
+    boxShadow: AppTones.depth(),
   );
 }
+

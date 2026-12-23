@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
@@ -276,7 +277,7 @@ class _FacultyEnquiryFormScreenState extends State<FacultyEnquiryFormScreen> {
                     FilledButton.icon(
                       onPressed: _saving ? null : _submit,
                       icon: _saving
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          ? const SizedBox(width: 18, height: 18, child: AppLoader(strokeWidth: 2))
                           : const Icon(Icons.send),
                       label: Text(_saving ? 'Submitting...' : 'Submit Enquiry'),
                     ),

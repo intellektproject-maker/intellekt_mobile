@@ -1,4 +1,8 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../core/widgets/custom_button.dart';
+import '../../core/constants/colors.dart';
+import '../../core/ui/motion.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../routes/app_routes.dart';
@@ -65,148 +69,222 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final last = _currentPage == _pages.length - 1;
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F6FB),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 24,
-                vertical: 16,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Intellekt',
-                    style: TextStyle(
-                      color: Color(0xFF000153),
-                      fontSize: 26,
-                      fontWeight: FontWeight.w900,
+      backgroundColor: Colors.white,
+      body: AuroraBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const FadeSlideIn(
+                      offset: Offset(-20, 0),
+                      child: Text(
+                        'Intellekt',
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 26,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
                     ),
-                  ),
-                  TextButton(
-                    onPressed: _skipOnboarding,
-                    child: const Text('Skip'),
-                  ),
-                ],
-              ),
-            ),
-
-            Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: _pages.length,
-                onPageChanged: (index) {
-                  setState(() {
-                    _currentPage = index;
-                  });
-                },
-                itemBuilder: (context, index) {
-                  final page = _pages[index];
-
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 28),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 190,
-                          height: 190,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE6EEFF),
-                            borderRadius: BorderRadius.circular(40),
-                          ),
-                          child: Icon(
-                            page.icon,
-                            size: 95,
-                            color: const Color(0xFF000153),
-                          ),
-                        ),
-
-                        const SizedBox(height: 50),
-
-                        Text(
-                          page.title,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Color(0xFF000153),
-                            fontSize: 30,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-
-                        const SizedBox(height: 20),
-
-                        Text(
-                          page.description,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Colors.black54,
-                            fontSize: 17,
-                            height: 1.6,
-                          ),
-                        ),
-                      ],
+                    AnimatedOpacity(
+                      opacity: last ? 0 : 1,
+                      duration: AppMotion.medium,
+                      child: TextButton(
+                        onPressed: last ? null : _skipOnboarding,
+                        child: const Text('Skip'),
+                      ),
                     ),
-                  );
-                },
+                  ],
+                ),
               ),
-            ),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                _pages.length,
-                    (index) {
+              Expanded(
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: _pages.length,
+                  onPageChanged: (index) => setState(() => _currentPage = index),
+                  itemBuilder: (context, index) {
+                    final page = _pages[index];
+                    return AnimatedBuilder(
+                      animation: _pageController,
+                      builder: (context, child) {
+                        double delta = 0;
+                        if (_pageController.hasClients &&
+                            _pageController.position.haveDimensions) {
+                          delta = (_pageController.page ?? 0) - index;
+                        }
+                        final fade = (1 - delta.abs()).clamp(0.0, 1.0);
+                        return Opacity(
+                          opacity: fade,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 28),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Transform.translate(
+                                  offset: Offset(delta * 120, 0),
+                                  child: _OrbitIllustration(icon: page.icon),
+                                ),
+                                const SizedBox(height: 44),
+                                Transform.translate(
+                                  offset: Offset(delta * 60, 0),
+                                  child: Text(
+                                    page.title,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: AppColors.primary,
+                                      fontSize: 30,
+                                      height: 1.15,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                Transform.translate(
+                                  offset: Offset(delta * 30, 0),
+                                  child: Text(
+                                    page.description,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: AppColors.textSecondary,
+                                      fontSize: 16.5,
+                                      height: 1.55,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(_pages.length, (index) {
                   final isSelected = index == _currentPage;
-
                   return AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
+                    duration: AppMotion.medium,
+                    curve: AppMotion.emphasized,
                     margin: const EdgeInsets.symmetric(horizontal: 4),
-                    width: isSelected ? 28 : 9,
+                    width: isSelected ? 30 : 9,
                     height: 9,
                     decoration: BoxDecoration(
-                      color: isSelected
-                          ? const Color(0xFF000153)
-                          : Colors.grey.shade300,
+                      gradient: isSelected
+                          ? const LinearGradient(
+                              colors: [AppTones.royal, AppColors.primary],
+                            )
+                          : null,
+                      color: isSelected ? null : AppTones.mist,
                       borderRadius: BorderRadius.circular(10),
                     ),
                   );
-                },
+                }),
               ),
-            ),
-
-            const SizedBox(height: 30),
-
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 30),
-              child: SizedBox(
-                width: double.infinity,
-                height: 55,
-                child: ElevatedButton(
+              const SizedBox(height: 30),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 30),
+                child: CustomButton(
+                  text: last ? 'Get Started' : 'Next',
+                  icon: last ? Icons.rocket_launch_rounded : Icons.arrow_forward_rounded,
+                  height: 56,
                   onPressed: _nextPage,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF000153),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15),
-                    ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Floating icon badge with dots orbiting around it.
+class _OrbitIllustration extends StatefulWidget {
+  final IconData icon;
+  const _OrbitIllustration({required this.icon});
+
+  @override
+  State<_OrbitIllustration> createState() => _OrbitIllustrationState();
+}
+
+class _OrbitIllustrationState extends State<_OrbitIllustration>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 8),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 240,
+      height: 240,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, child) {
+          final t = _c.value * 2 * math.pi;
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              Container(
+                width: 230,
+                height: 230,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppTones.mist, width: 1.5),
+                ),
+              ),
+              for (var i = 0; i < 3; i++)
+                Transform.translate(
+                  offset: Offset(
+                    math.cos(t + i * 2.1) * 115,
+                    math.sin(t + i * 2.1) * 115,
                   ),
-                  child: Text(
-                    _currentPage == _pages.length - 1
-                        ? 'Get Started'
-                        : 'Next',
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
+                  child: Container(
+                    width: 14.0 - i * 3,
+                    height: 14.0 - i * 3,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: [AppTones.royal, AppColors.accent, AppTones.periwinkle][i],
                     ),
                   ),
                 ),
+              Transform.translate(
+                offset: Offset(0, 8 * math.sin(t * 2)),
+                child: child,
               ),
-            ),
-          ],
+            ],
+          );
+        },
+        child: Container(
+          width: 168,
+          height: 168,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(48),
+            gradient: AppTones.header,
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.35),
+                blurRadius: 30,
+                offset: const Offset(0, 16),
+              ),
+            ],
+          ),
+          child: Icon(widget.icon, size: 84, color: Colors.white),
         ),
       ),
     );

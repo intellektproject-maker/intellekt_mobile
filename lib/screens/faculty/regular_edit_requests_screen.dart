@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../core/api/api_client.dart';
@@ -285,7 +286,7 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
           Text(_isAdmin ? 'Requests awaiting review' : 'Approved requests', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.primary)),
           const SizedBox(height: 8),
           if (_error != null) Card(color: Colors.red.shade50, child: ListTile(title: const Text('Could not load requests'), subtitle: Text(_error!))),
-          if (_loading) const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator())),
+          if (_loading) const Center(child: Padding(padding: EdgeInsets.all(24), child: AppLoader())),
           if (!_loading && _requests.isEmpty) Card(color: AppColors.surface, child: ListTile(title: Text(_isAdmin ? 'No edit requests found.' : 'No approved requests available.'), subtitle: const Text('Pull down or tap refresh to check again.'))),
           ..._requests.map((r) {
             final status = (r['status'] ?? 'Pending').toString();

@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'report_screen.dart';
@@ -111,7 +112,7 @@ class _MarksScreenState extends State<MarksScreen> {
 
       body: _isLoading
           ? const Center(
-        child: CircularProgressIndicator(),
+        child: AppLoader(),
       )
           : SingleChildScrollView(
         padding: const EdgeInsets.symmetric(

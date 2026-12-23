@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
@@ -477,7 +478,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
           FilledButton.icon(onPressed: _loadingStudents || _loadingClasses ? null : _loadStudents, icon: const Icon(Icons.people_outline), label: Text(_loadingStudents ? 'Loading students...' : 'Load students')),
         ]))),
         if (_error != null) Card(color: Colors.red.shade50, child: ListTile(leading: const Icon(Icons.error_outline, color: Colors.red), title: const Text('Request failed'), subtitle: Text(_error!))),
-        if (_loadingStudents) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
+        if (_loadingStudents) const Padding(padding: EdgeInsets.all(24), child: Center(child: AppLoader())),
         if (!_loadingStudents && _students.isEmpty) const Card(child: ListTile(title: Text('Select class, subject and date, then load students.'))),
         if (_visibleStudents.any((s) => _savedAttendance.containsKey(_value(s['roll_no']).trim())) && !_isAdmin) Card(
           color: Colors.amber.shade50,
@@ -500,7 +501,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
                 ),
                 if (_overallAttendanceApproved) FilledButton.icon(
                   onPressed: _saving || _busyRoll == '*' ? null : _saveOverallAttendanceEdits,
-                  icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_outlined),
+                  icon: _saving ? const SizedBox(width: 18, height: 18, child: AppLoader(strokeWidth: 2)) : const Icon(Icons.save_outlined),
                   label: Text(_saving ? 'Saving overall attendance...' : 'Save Overall Attendance'),
                 ),
               ]),
@@ -640,13 +641,13 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
               onPressed: _saving ? null : _saveAdminAttendanceEdits,
               icon: _saving
                   ? const SizedBox(width: 18, height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2))
+                      child: AppLoader(strokeWidth: 2))
                   : const Icon(Icons.save_outlined),
               label: Text(_saving ? 'Saving changes...' : 'Save attendance changes'),
             ),
           ),
         if (_visibleStudents.any((s) => !_savedAttendance.containsKey((s['roll_no'] ?? '').toString())))
-          FilledButton.icon(onPressed: _saving ? null : () => _save(), icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_outlined), label: Text(_saving ? 'Saving...' : 'Save new attendance')),
+          FilledButton.icon(onPressed: _saving ? null : () => _save(), icon: _saving ? const SizedBox(width: 18, height: 18, child: AppLoader(strokeWidth: 2)) : const Icon(Icons.save_outlined), label: Text(_saving ? 'Saving...' : 'Save new attendance')),
         if (_actionMessage != null) Padding(
           padding: const EdgeInsets.only(top: 10),
           child: Container(

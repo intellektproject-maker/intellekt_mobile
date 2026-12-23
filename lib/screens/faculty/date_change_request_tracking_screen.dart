@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import '../../services/student/date_change_request_service.dart';
 
@@ -83,7 +84,7 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
     const primary = Color(0xFF000153);
     return Scaffold(
       appBar: AppBar(title: const Text('Date Change Request Tracking'), backgroundColor: primary, foregroundColor: Colors.white),
-      body: _loading ? const Center(child: CircularProgressIndicator()) : ListView(
+      body: _loading ? const Center(child: AppLoader()) : ListView(
         padding: const EdgeInsets.all(18),
         children: [
           const Text('Find Regular Student', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: primary)),
@@ -150,7 +151,7 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
             onChanged: (v) => setState(() => _subjectId = v),
           ),
           const SizedBox(height: 12),
-          FilledButton(onPressed: _searching ? null : _search, child: _searching ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('Search Students')),
+          FilledButton(onPressed: _searching ? null : _search, child: _searching ? const SizedBox(height: 18, width: 18, child: AppLoader(strokeWidth: 2, color: Colors.white)) : const Text('Search Students')),
           if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: const TextStyle(color: Colors.red))),
           const SizedBox(height: 16),
           if (_students.isEmpty && !_searching && _error == null) const Text('Search for a student to view their request count.'),
@@ -167,7 +168,7 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
                 Row(children: [
                   Expanded(child: Text('Requests recorded: ${s['request_count'] ?? 0}', style: const TextStyle(color: primary, fontWeight: FontWeight.w700))),
                   FilledButton.icon(onPressed: busy ? null : () => _increment(s),
-                    icon: busy ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.add),
+                    icon: busy ? const SizedBox(width: 16, height: 16, child: AppLoader(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.add),
                     label: const Text('Increment')),
                 ]),
               ]),

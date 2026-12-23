@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 
@@ -355,7 +356,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
       actions: [IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh))],
     ),
     body: _loading
-        ? const Center(child: CircularProgressIndicator())
+        ? const Center(child: AppLoader())
         : RefreshIndicator(
             onRefresh: _load,
             child: ListView(

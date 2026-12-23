@@ -6,6 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/theme/app_theme.dart';
+import 'core/ui/success_feedback.dart';
 import 'providers/auth_provider.dart';
 import 'providers/student/student_provider.dart';
 import 'providers/student/test_schedule_provider.dart';
@@ -100,6 +101,9 @@ class IntellektApp extends StatelessWidget {
         title: 'INTELLEKT',
         theme: AppTheme.lightTheme,
         routerConfig: router,
+        builder: (context, child) => FeedbackScaffoldMessenger(
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
     );
   }

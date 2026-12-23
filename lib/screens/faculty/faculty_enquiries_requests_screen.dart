@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
@@ -417,7 +418,7 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
     }
   }
   Widget _state({required bool loading, required String? error, required Future<void> Function() retry, required String empty, required List<Map<String, dynamic>> items, required int page, required ValueChanged<int> onPageChanged}) {
-    if (loading) return const Center(child: CircularProgressIndicator());
+    if (loading) return const Center(child: AppLoader());
     if (error != null) return Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.cloud_off_outlined, size: 40), const SizedBox(height: 8), Text(error, textAlign: TextAlign.center), const SizedBox(height: 12), OutlinedButton(onPressed: retry, child: const Text('Retry'))])));
     if (items.isEmpty) return Center(child: Text(empty));
     final pageCount = max(1, (items.length / _pageSize).ceil());

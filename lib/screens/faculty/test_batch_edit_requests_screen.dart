@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_client.dart';
@@ -217,7 +218,7 @@ class _TestBatchEditRequestsScreenState
               ),
             ),
             const SizedBox(height: 10),
-            if (_loading) const Center(child: CircularProgressIndicator()),
+            if (_loading) const Center(child: AppLoader()),
             if (!_loading && _requests.isEmpty)
               const Card(child: ListTile(title: Text('No edit requests found.'))),
             ..._requests.map(_requestCard),

@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 
 import '../constants/app_sizes.dart';
@@ -55,26 +56,55 @@ class CustomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: width ?? double.infinity,
-      height: height,
-      child: ElevatedButton(
+    final active = enabled && !isLoading && onPressed != null;
+    final useGradient = backgroundColor == null;
+    return Pressable(
+      haptic: active,
+      pressedScale: active ? 0.97 : 1,
+      child: AnimatedContainer(
+        duration: AppMotion.medium,
+        width: width ?? double.infinity,
+        height: height,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(borderRadius + 4),
+          gradient: useGradient && (active || isLoading)
+              ? const LinearGradient(
+                  colors: [AppTones.royal, AppColors.primary],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+              : null,
+          boxShadow: active
+              ? [
+                  BoxShadow(
+                    color: (backgroundColor ?? AppColors.primary)
+                        .withValues(alpha: 0.32),
+                    blurRadius: 18,
+                    offset: const Offset(0, 8),
+                  ),
+                ]
+              : null,
+        ),
+        child: ElevatedButton(
         onPressed: (!enabled || isLoading)
             ? null
             : onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor:
-          backgroundColor ?? AppColors.primary,
+          backgroundColor: useGradient
+              ? Colors.transparent
+              : backgroundColor,
           foregroundColor:
           foregroundColor ?? Colors.white,
-          disabledBackgroundColor:
-          Colors.grey.shade400,
+          shadowColor: Colors.transparent,
+          disabledBackgroundColor: isLoading && useGradient
+              ? Colors.transparent
+              : Colors.grey.shade400,
           disabledForegroundColor:
           Colors.white70,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius:
-            BorderRadius.circular(borderRadius),
+            BorderRadius.circular(borderRadius + 4),
           ),
         ),
         child: AnimatedSwitcher(
@@ -84,7 +114,7 @@ class CustomButton extends StatelessWidget {
             key: ValueKey("loader"),
             height: 22,
             width: 22,
-            child: CircularProgressIndicator(
+            child: AppLoader(
               strokeWidth: 2.5,
               valueColor:
               AlwaysStoppedAnimation<Color>(
@@ -114,6 +144,7 @@ class CustomButton extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

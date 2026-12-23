@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -198,7 +199,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
 
   Widget _buildBody(AttendanceProvider provider) {
     if (provider.isLoading || _subjectsLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: AppLoader());
     }
     if (provider.error != null) {
       return Center(

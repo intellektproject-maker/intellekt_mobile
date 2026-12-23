@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/api_routes.dart';
@@ -109,7 +110,7 @@ class _RegisteredStudentsScreenState extends State<RegisteredStudentsScreen> {
             ),
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator())
+                ? const Center(child: AppLoader())
                 : rows.isEmpty
                     ? Center(child: Text(_error == null ? 'No registered students found.' : 'Check your connection and try again.'))
                     : RefreshIndicator(

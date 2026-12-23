@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 
 import '../constants/colors.dart';
@@ -150,7 +151,7 @@ class CustomDialog {
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const CircularProgressIndicator(),
+                const AppLoader(),
 
                 const SizedBox(height: 24),
 

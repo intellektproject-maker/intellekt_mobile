@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
@@ -79,7 +80,7 @@ class _FacultyStudentRecordsScreenState extends State<FacultyStudentRecordsScree
   Future<void> _downloadReport(Map<String, dynamic> student) async {
     final roll = (student['roll_no'] ?? '').toString();
     if (roll.isEmpty) return;
-    showDialog<void>(context: context, barrierDismissible: false, builder: (_) => const Center(child: CircularProgressIndicator()));
+    showDialog<void>(context: context, barrierDismissible: false, builder: (_) => const Center(child: AppLoader()));
     try {
       final response = await _api.get('/student-record-report/${Uri.encodeComponent(roll)}');
       final data = Map<String, dynamic>.from(response.data as Map);
@@ -219,7 +220,7 @@ class _FacultyStudentRecordsScreenState extends State<FacultyStudentRecordsScree
           TextField(controller: _search, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Search by name or roll number', prefixIcon: Icon(Icons.search), border: OutlineInputBorder())),
         ]))),
         if (_error != null) Card(color: Colors.red.shade50, child: ListTile(title: const Text('Could not load records'), subtitle: Text(_error!))),
-        if (_loadingStudents) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
+        if (_loadingStudents) const Padding(padding: EdgeInsets.all(24), child: Center(child: AppLoader())),
         if (!_loadingStudents && _students.isEmpty) const Card(child: ListTile(title: Text('Select a class to view student records.'))),
         ...visible.map((s) => Card(color: AppColors.surface, elevation: 0, child: ListTile(
           title: Text((s['name'] ?? s['student_name'] ?? 'Student').toString(), style: const TextStyle(fontWeight: FontWeight.w800)),

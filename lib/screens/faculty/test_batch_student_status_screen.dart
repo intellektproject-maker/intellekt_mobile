@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/constants/colors.dart';
@@ -227,7 +228,7 @@ class _TestBatchStudentStatusScreenState extends State<TestBatchStudentStatusScr
         color: AppColors.primary,
         onRefresh: _loadFilters,
         child: _loading
-            ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+            ? const Center(child: AppLoader(color: AppColors.primary))
             : ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 30),
@@ -461,7 +462,7 @@ class _TestBatchStudentStatusScreenState extends State<TestBatchStudentStatusScr
   Widget _results() {
     if (_studentsLoading) {
       return const Padding(padding: EdgeInsets.all(30),
-        child: Center(child: CircularProgressIndicator(color: AppColors.primary)));
+        child: Center(child: AppLoader(color: AppColors.primary)));
     }
     if (_error != null) {
       return Container(padding: const EdgeInsets.all(20),

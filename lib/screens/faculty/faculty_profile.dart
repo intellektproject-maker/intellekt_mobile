@@ -898,8 +898,8 @@ class _FacultyProfileState extends State<FacultyProfile> {
 
     return Column(
       children: [
-        IntrinsicHeight(child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: _TeachingToolCard(
@@ -922,10 +922,10 @@ class _FacultyProfileState extends State<FacultyProfile> {
               ),
             ),
           ],
-        )),
+        ),
         const SizedBox(height: 12),
-        IntrinsicHeight(child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: standaloneCard(
@@ -945,7 +945,7 @@ class _FacultyProfileState extends State<FacultyProfile> {
               ),
             ),
           ],
-        )),
+        ),
       ].asMap().entries.map((e) => FadeSlideIn(index: 4 + e.key, child: e.value)).toList(),
     );
   }

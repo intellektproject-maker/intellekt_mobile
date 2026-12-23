@@ -206,6 +206,32 @@ class _StudentDashboardState extends State<StudentDashboard> {
             .length,
         onTap: _openAttendance,
       ),
+      if (showMarks && !marksProvider.isLoading && marksProvider.error == null) ...[
+        const SectionTitle('Your subjects'),
+        Builder(builder: (context) {
+          final subjects = visibleSubjectIds
+              .map((id) => int.tryParse(id.toString()))
+              .whereType<int>()
+              .where((id) => id == 1 || id == 2)
+              .toSet()
+              .toList()
+            ..sort();
+          return Carousel3D(
+            height: 172,
+            itemCount: subjects.length,
+            itemBuilder: (context, i) {
+              final id = subjects[i];
+              return _SubjectSpotlight(
+                title: id == 1 ? 'Mathematics' : 'Physics',
+                icon: id == 1 ? Icons.functions_rounded : Icons.science_rounded,
+                value: marksProvider.dashboardValueForSubjects([id]),
+                subtitle: marksProvider.dashboardSubtitleForSubjects([id]),
+                onTap: _openMarks,
+              );
+            },
+          );
+        }),
+      ],
       const SectionTitle('Quick access'),
       if (showMarks)
         _DashboardCard(
@@ -827,3 +853,86 @@ BoxDecoration _cardDecoration() {
   );
 }
 
+class _SubjectSpotlight extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  final String value;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _SubjectSpotlight({
+    required this.title,
+    required this.icon,
+    required this.value,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TiltCard(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(26),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(26),
+        child: Container(
+          decoration: const BoxDecoration(gradient: AppTones.header),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -18,
+                bottom: -24,
+                child: Icon(icon, size: 150, color: Colors.white.withValues(alpha: 0.10)),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        FloatAbove(
+                          child: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: Colors.white24),
+                            ),
+                            child: Icon(icon, color: Colors.white),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Spacer(),
+                    Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white70, fontSize: 12.5),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

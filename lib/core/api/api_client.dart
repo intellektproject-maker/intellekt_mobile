@@ -105,6 +105,7 @@ class ApiClient {
         normalized == '/test-batch/series' ||
         normalized == '/test-batch/tests' ||
         normalized == '/test-batch/student-status' ||
+        normalized.startsWith('/test-batch/student-report/') ||
         normalized == '/test-batch/attendance' ||
         normalized.startsWith('/test-batch/attendance/') ||
         normalized == '/test-batch/attendance-report' ||

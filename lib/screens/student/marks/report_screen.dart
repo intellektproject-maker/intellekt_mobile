@@ -2,38 +2,38 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:intellekt_mobile/core/constants/syllabus.dart';
 import 'package:intl/intl.dart';
 
 class ReportScreen extends StatelessWidget {
   final String subjectName;
+  final int subjectId;
+  final String className;
+  final String board;
+  final List<Map<String, dynamic>> chapterSyllabus;
   final List<Map<String, dynamic>> marks;
 
   const ReportScreen({
     super.key,
     required this.subjectName,
+    required this.subjectId,
+    required this.className,
+    required this.board,
+    required this.chapterSyllabus,
     required this.marks,
   });
 
   @override
   Widget build(BuildContext context) {
-    Map<String, dynamic>? metadataMark;
-    for (final mark in marks) {
-      final markClass = mark['class']?.toString().trim() ?? '';
-      final markBoard = mark['board']?.toString().trim() ?? '';
-      if (markClass.isNotEmpty && markBoard.isNotEmpty) {
-        metadataMark = mark;
-        break;
-      }
-    }
-
-    final className = metadataMark?['class'] ?? '12';
-    final board = metadataMark?['board'] ?? 'STATE_BOARD';
-    final syllabus = AppSyllabus.chapters(
-      subjectName: subjectName,
-      className: className,
-      board: board,
-    );
+    final normalizedClass = _normalizeClass(className);
+    final normalizedBoard = _normalizeBoard(board);
+    final syllabus = chapterSyllabus.where((item) {
+      return _normalizeClass(item['class']) == normalizedClass &&
+          _normalizeBoard(item['board']) == normalizedBoard &&
+          int.tryParse(item['subject_id']?.toString() ?? '') == subjectId;
+    }).toList()
+      ..sort((a, b) =>
+          (int.tryParse(a['chapter_no']?.toString() ?? '') ?? 0)
+              .compareTo(int.tryParse(b['chapter_no']?.toString() ?? '') ?? 0));
 
     final grouped = <String, List<Map<String, dynamic>>>{};
     final combined = <Map<String, dynamic>>[];
@@ -86,17 +86,30 @@ class ReportScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                ...syllabus.entries.map((chapter) => _ProgressRow(
-                  chapterCode: chapter.key,
-                  chapterName: chapter.value,
-                  tests: grouped[chapter.key] ?? const [],
-                  onTap: () => _openDetails(
-                    context,
-                    chapter.key,
-                    chapter.value,
-                    grouped[chapter.key] ?? const [],
-                  ),
-                )),
+                if (syllabus.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 18),
+                    child: Text(
+                      'Report Not Yet Updated: no matching syllabus was found for this class, board and subject.',
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  )
+                else
+                  ...syllabus.map((chapter) {
+                    final code = chapter['chapter_no']?.toString() ?? '';
+                    final name = chapter['chapter_name']?.toString() ?? '';
+                    return _ProgressRow(
+                      chapterCode: code,
+                      chapterName: name,
+                      tests: grouped[code] ?? const [],
+                      onTap: () => _openDetails(
+                        context,
+                        code,
+                        name,
+                        grouped[code] ?? const [],
+                      ),
+                    );
+                  }),
                 if (combined.isNotEmpty) ...[
                   const Divider(height: 30),
                   const Text(
@@ -151,40 +164,46 @@ String _normalizeChapter(dynamic value) {
       .replaceAll(RegExp(r'\s+'), ' ');
 }
 
+String _normalizeClass(dynamic value) {
+  final match = RegExp(r'\d+').firstMatch((value ?? '').toString());
+  return match?.group(0) ?? '';
+}
+
+String _normalizeBoard(dynamic value) {
+  return (value ?? '')
+      .toString()
+      .trim()
+      .toUpperCase()
+      .replaceAll(RegExp(r'[^A-Z0-9]'), '');
+}
+
 String? _chapterCode(
-    Map<String, dynamic> mark,
-    Map<String, String> syllabus,
-    ) {
+  Map<String, dynamic> mark,
+  List<Map<String, dynamic>> syllabus,
+) {
   final stored = _normalizeChapter(mark['chapter']);
-
   if (stored.isEmpty) return null;
+  if (stored == 'combined') return 'Combined';
 
-  // Keep combined assessments separate.
-  if (stored == 'combined') {
-    return 'Combined';
-  }
-
-  // Supports database values: 4, C4, Chapter 4, 5.6, etc.
   final numberMatch = RegExp(r'\d+').firstMatch(stored);
-
   if (numberMatch != null) {
-    final chapterNumber = int.parse(numberMatch.group(0)!);
-
-    // Supports either C4 or 4 as the AppSyllabus key.
-    final cKey = 'C$chapterNumber';
-    final numericKey = chapterNumber.toString();
-
-    if (syllabus.containsKey(cKey)) return cKey;
-    if (syllabus.containsKey(numericKey)) return numericKey;
-  }
-
-  // Supports a chapter name stored in DB, e.g. "Construction".
-  for (final entry in syllabus.entries) {
-    if (_normalizeChapter(entry.value) == stored) {
-      return entry.key;
+    final chapterNumber = int.tryParse(numberMatch.group(0)!);
+    if (chapterNumber != null) {
+      for (final item in syllabus) {
+        final syllabusNumber =
+            int.tryParse(item['chapter_no']?.toString() ?? '');
+        if (syllabusNumber == chapterNumber) {
+          return chapterNumber.toString();
+        }
+      }
     }
   }
 
+  for (final item in syllabus) {
+    if (_normalizeChapter(item['chapter_name']) == stored) {
+      return item['chapter_no']?.toString();
+    }
+  }
   return null;
 }
 

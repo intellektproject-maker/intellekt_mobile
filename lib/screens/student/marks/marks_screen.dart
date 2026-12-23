@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'report_screen.dart';
 import '../../../services/student/marks_service.dart';
+import '../../../services/student/student_service.dart';
+import '../../../services/student/syllabus_service.dart';
 
 class MarksScreen extends StatefulWidget {
   final String rollNo;
@@ -20,6 +22,9 @@ class _MarksScreenState extends State<MarksScreen> {
 
   List<Map<String, dynamic>> _mathsMarks = [];
   List<Map<String, dynamic>> _physicsMarks = [];
+  List<Map<String, dynamic>> _syllabus = [];
+  String _studentClass = '';
+  String _studentBoard = '';
 
   @override
   void initState() {
@@ -29,6 +34,21 @@ class _MarksScreenState extends State<MarksScreen> {
 
   Future<void> _loadMarks() async {
     final marks = await MarksService.getMarks(widget.rollNo);
+
+    Map<String, dynamic> student = {};
+    List<Map<String, dynamic>> syllabus = [];
+
+    try {
+      student = await StudentService.getStudent(widget.rollNo);
+    } catch (_) {
+      // Marks remain available; the report will explain if profile data is missing.
+    }
+
+    try {
+      syllabus = await SyllabusService.getSyllabus();
+    } catch (_) {
+      // Marks remain available; the report will show that syllabus data is unavailable.
+    }
 
     if (!mounted) return;
 
@@ -52,6 +72,9 @@ class _MarksScreenState extends State<MarksScreen> {
       )
           .toList();
 
+      _syllabus = syllabus;
+      _studentClass = (student['class'] ?? student['class_name'] ?? '').toString().trim();
+      _studentBoard = (student['board'] ?? student['student_board'] ?? '').toString().trim();
       _isLoading = false;
     });
   }
@@ -79,7 +102,7 @@ class _MarksScreenState extends State<MarksScreen> {
         elevation: 0,
 
         title: const Text(
-          'INTELLEKT',
+          'Marks',
           style: TextStyle(
             fontWeight: FontWeight.bold,
           ),
@@ -100,17 +123,6 @@ class _MarksScreenState extends State<MarksScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
 
           children: [
-            const Text(
-              'Marks',
-              style: TextStyle(
-                color: Color(0xFF000153),
-                fontSize: 36,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-
-            const SizedBox(height: 38),
-
             if (_mathsMarks.isNotEmpty)
               _SubjectMarksSection(
                 title: 'Mathematics',
@@ -122,6 +134,10 @@ class _MarksScreenState extends State<MarksScreen> {
                     MaterialPageRoute(
                       builder: (_) => ReportScreen(
                         subjectName: 'Mathematics',
+                        subjectId: 1,
+                        className: _studentClass,
+                        board: _studentBoard,
+                        chapterSyllabus: _syllabus,
                         marks: _mathsMarks,
                       ),
                     ),
@@ -143,6 +159,10 @@ class _MarksScreenState extends State<MarksScreen> {
                     MaterialPageRoute(
                       builder: (_) => ReportScreen(
                         subjectName: 'Physics',
+                        subjectId: 2,
+                        className: _studentClass,
+                        board: _studentBoard,
+                        chapterSyllabus: _syllabus,
                         marks: _physicsMarks,
                       ),
                     ),
@@ -232,35 +252,7 @@ class _SubjectMarksSection extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(height: 18),
-
-        Builder(
-          builder: (context) {
-            double obtained = 0;
-            double maximum = 0;
-            for (final mark in marks) {
-              final score = double.tryParse(mark['marks_obtained']?.toString() ?? '');
-              final total = double.tryParse(mark['total_marks']?.toString() ?? '');
-              if (score != null && total != null && total > 0) {
-                obtained += score;
-                maximum += total;
-              }
-            }
-            final percentage = maximum > 0 ? obtained / maximum * 100 : null;
-            return Text(
-              percentage == null
-                  ? 'Percentage: -'
-                  : 'Overall: ${obtained.toStringAsFixed(obtained % 1 == 0 ? 0 : 2)} / ${maximum.toStringAsFixed(maximum % 1 == 0 ? 0 : 2)}  •  ${percentage.toStringAsFixed(1)}%',
-              style: const TextStyle(
-                color: Color(0xFF000153),
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
-            );
-          },
-        ),
-
-        const SizedBox(height: 12),
+        const SizedBox(height: 24),
 
         Container(
           width: double.infinity,
@@ -285,30 +277,21 @@ class _SubjectMarksSection extends StatelessWidget {
 
           child: marks.isEmpty
               ? const SizedBox(
-            height: 150,
-
-            child: Center(
-              child: Text(
-                'No records found',
-                style: TextStyle(
-                  color: Colors.grey,
-                ),
-              ),
-            ),
-          )
+                  height: 150,
+                  child: Center(
+                    child: Text(
+                      'No records found',
+                      style: TextStyle(fontSize: 18, color: Colors.grey),
+                    ),
+                  ),
+                )
               : SizedBox(
-            height: 420,
-            child: Scrollbar(
-              thumbVisibility: true,
-              child: SingleChildScrollView(
-                child: _MarksTable(
-                  marks: marks,
-                  formatDate: formatDate,
+                  height: 480,
+                  child: _MarksTable(
+                    marks: marks,
+                    formatDate: formatDate,
+                  ),
                 ),
-              ),
-            ),
-          ), // <-- Missing closing ), for SizedBox
-
         ),
       ],
     );
@@ -326,81 +309,102 @@ class _MarksTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DataTable(
-      headingRowColor: WidgetStateProperty.all(
-        const Color(0xFFE5E7EB),
-      ),
-      border: TableBorder.all(
-        color: Colors.black54,
-        width: 1,
-      ),
-      columnSpacing: 18,
-      horizontalMargin: 10,
-      dataRowMinHeight: 58,
-      dataRowMaxHeight: 70,
-      headingTextStyle: const TextStyle(
-        color: Colors.black,
-        fontWeight: FontWeight.bold,
-        fontSize: 15,
-      ),
-      dataTextStyle: const TextStyle(
-        color: Colors.black87,
-        fontSize: 14,
-      ),
-      columns: const [
-        DataColumn(
-          label: Text('Portions'),
-        ),
-        DataColumn(
-          label: Text('Marks'),
-        ),
-      ],
-      rows: marks.map((mark) {
-        final obtainedMarks =
-            mark['marks_obtained']?.toString() ?? '-';
+    const borderColor = Color(0xFFD9DFF0);
+    const headerStyle = TextStyle(
+      color: Colors.white,
+      fontWeight: FontWeight.bold,
+      fontSize: 18,
+    );
 
-        final totalMarks =
-            mark['total_marks']?.toString() ?? '-';
-
-        final marksDisplay =
-        obtainedMarks.toUpperCase() == 'A'
-            ? 'Absent'
-            : '$obtainedMarks / $totalMarks';
-        final portion = mark['portion']?.toString().trim();
-
-        return DataRow(
-          cells: [
-            DataCell(
-              SizedBox(
-                width: 190,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(portion == null || portion.isEmpty ? '-' : portion),
-                    const SizedBox(height: 4),
-                    Text(
-                      formatDate(mark['test_date']),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF6B7280),
-                      ),
-                    ),
-                  ],
+    return Column(
+      children: [
+        Table(
+          columnWidths: const {
+            0: FlexColumnWidth(3.2),
+            1: FlexColumnWidth(1.2),
+          },
+          border: TableBorder.all(color: borderColor, width: 1),
+          children: const [
+            TableRow(
+              decoration: BoxDecoration(color: Color(0xFF000153)),
+              children: [
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 14, vertical: 18),
+                  child: Text('Portions', style: headerStyle),
                 ),
-              ),
-            ),
-            DataCell(
-              Text(
-                marksDisplay,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 18),
+                  child: Text('Marks', style: headerStyle),
                 ),
-              ),
+              ],
             ),
           ],
-        );
-      }).toList(),
+        ),
+        Expanded(
+          child: Scrollbar(
+            thumbVisibility: true,
+            child: SingleChildScrollView(
+              child: Table(
+                columnWidths: const {
+                  0: FlexColumnWidth(3.2),
+                  1: FlexColumnWidth(1.2),
+                },
+                border: TableBorder.all(color: borderColor, width: 1),
+                children: marks.map((mark) {
+                  final obtainedMarks = mark['marks_obtained']?.toString() ?? '-';
+                  final totalMarks = mark['total_marks']?.toString() ?? '-';
+                  final marksDisplay = obtainedMarks.toUpperCase() == 'A'
+                      ? 'Absent'
+                      : '$obtainedMarks / $totalMarks';
+                  final portion = mark['portion']?.toString().trim();
+
+                  return TableRow(
+                    decoration: const BoxDecoration(color: Colors.white),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              portion == null || portion.isEmpty ? '-' : portion,
+                              style: const TextStyle(
+                                color: Color(0xFF182044),
+                                fontSize: 18,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              formatDate(mark['test_date']),
+                              style: const TextStyle(
+                                fontSize: 15,
+                                color: Color(0xFF6B7280),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
+                        child: Center(
+                          child: Text(
+                            marksDisplay,
+                            style: const TextStyle(
+                              color: Color(0xFF182044),
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

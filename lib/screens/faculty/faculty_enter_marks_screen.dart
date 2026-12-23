@@ -39,6 +39,23 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   final FocusNode _studentSearchFocus = FocusNode();
   String _academicYear = '';
   String _studentQuery = '';
+  List<String> get _availableAcademicYears {
+    final years = <String>{};
+    for (final student in _students) {
+      final roll = student.rollNo.trim().toUpperCase();
+      if (roll.startsWith('IA')) {
+        years.add('2026-2027');
+      } else if (roll.length >= 2) {
+        final start = int.tryParse(roll.substring(0, 2));
+        if (start != null) {
+          final startYear = 2000 + start;
+          years.add('$startYear-${startYear + 1}');
+        }
+      }
+    }
+    final result = years.toList()..sort();
+    return result;
+  }
   List<_RegularMarkStudent> get _visibleStudents => _students.where((student) {
     final matchesYear = matchesAcademicYearPrefix(student.rollNo, _academicYear);
     final query = _studentQuery.trim().toLowerCase();
@@ -702,7 +719,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
           return;
         }
       } else {
-        const double width = 1200, margin = 48, headerHeight = 310, rowHeight = 76;
+        const double width = 1200, margin = 48, headerHeight = 360, rowHeight = 76;
         final height = headerHeight + rows.length * rowHeight + 80;
         final recorder = ui.PictureRecorder();
         final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, width, height));
@@ -878,12 +895,29 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                 errorText: _portionsError,
               ),
             ),
-            if (_hasExistingMarks && _isAdmin)
-              Align(alignment: Alignment.centerRight, child: TextButton.icon(
-                onPressed: _saving ? null : () => setState(() => _editingExisting = !_editingExisting),
-                icon: Icon(_editingExisting ? Icons.lock_outline : Icons.edit_outlined),
-                label: Text(_editingExisting ? 'Finish editing' : 'Edit saved marks'),
-              )),
+            if ((_visibleHasSavedMarks && !_saving) || (_hasExistingMarks && _isAdmin))
+              Row(
+                children: [
+                  if (_visibleHasSavedMarks && !_saving)
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _exportSavedMarks,
+                        icon: const Icon(Icons.file_download_outlined),
+                        label: const Text('Export Report'),
+                      ),
+                    )
+                  else
+                    const Spacer(),
+                  if (_hasExistingMarks && _isAdmin)
+                    Expanded(
+                      child: TextButton.icon(
+                        onPressed: _saving ? null : () => setState(() => _editingExisting = !_editingExisting),
+                        icon: Icon(_editingExisting ? Icons.lock_outline : Icons.edit_outlined),
+                        label: Text(_editingExisting ? 'Finish editing' : 'Edit saved marks'),
+                      ),
+                    ),
+                ],
+              ),
             const SizedBox(height: 8),
             Card(
               child: Padding(
@@ -909,7 +943,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                     ),
                     items: [
                       const DropdownMenuItem(value: '', child: Text('All Academic Years')),
-                      ...AcademicYearPrefixFilter.years.map((year) {
+                      ..._availableAcademicYears.map((year) {
                         final parts = year.split('-');
                         final label = parts.length == 2
                             ? '${parts[0].substring(parts[0].length - 2)}-${parts[1].substring(parts[1].length - 2)}'

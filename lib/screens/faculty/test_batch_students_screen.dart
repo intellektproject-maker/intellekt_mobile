@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
 
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
-import '../../widgets/academic_year_range_filter.dart';
+import '../../widgets/academic_year_prefix_filter.dart';
 
 /// Test Batch student management for authorized Admin and Faculty users.
 class TestBatchStudentsScreen extends StatefulWidget {
@@ -33,9 +36,40 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
   String? _error;
   String? _formError;
   String? _actionError;
+  String? _exportingReportRollNo;
   int _page = 0;
-  String _academicYearFrom = '', _academicYearTo = '';
-  List<Map<String, dynamic>> get _visibleStudents => filterStudentsByAcademicYear(_students, fromYear: _academicYearFrom, toYear: _academicYearTo);
+  String _academicYear = '';
+
+  String _academicYearForStudent(Map<String, dynamic> student) {
+    final from = (student['academic_year_from'] ?? '').toString().trim();
+    final to = (student['academic_year_to'] ?? '').toString().trim();
+    if (from.isNotEmpty && to.isNotEmpty) return '$from-$to';
+
+    final roll = (student['roll_no'] ?? '').toString().trim().toUpperCase();
+    final prefix = RegExp(r'^(\d{2})').firstMatch(roll)?.group(1);
+    if (prefix != null) {
+      final startYear = 2000 + int.parse(prefix);
+      return '$startYear-${startYear + 1}';
+    }
+    return '';
+  }
+
+  List<String> get _availableAcademicYears => _students
+      .map(_academicYearForStudent)
+      .where((year) => year.isNotEmpty)
+      .toSet()
+      .toList()
+    ..sort();
+
+  List<Map<String, dynamic>> get _visibleStudents => _students.where((student) {
+    if (_academicYear.isEmpty) return true;
+    final year = _academicYearForStudent(student);
+    if (year.isNotEmpty) return year == _academicYear;
+    return matchesAcademicYearPrefix(
+      (student['roll_no'] ?? '').toString(),
+      _academicYear,
+    );
+  }).toList();
 
   String _testSeriesNumber(Map<String, dynamic> student) {
     var seriesName = student['test_series_name']?.toString() ?? '';
@@ -316,6 +350,176 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
     }
   }
 
+  String _reportValue(dynamic value) {
+    final text = value?.toString().trim() ?? '';
+    return text.isEmpty || text == 'null' ? '-' : text;
+  }
+
+  String _reportDate(dynamic value) {
+    final raw = _reportValue(value);
+    if (raw == '-') return raw;
+    final parsed = DateTime.tryParse(raw);
+    if (parsed == null) return raw.length >= 10 ? raw.substring(0, 10) : raw;
+    return '${parsed.day.toString().padLeft(2, '0')}/${parsed.month.toString().padLeft(2, '0')}/${parsed.year}';
+  }
+
+  Future<void> _exportStudentReport(Map<String, dynamic> selectedStudent) async {
+    final roll = _reportValue(selectedStudent['roll_no']);
+    if (roll == '-' || _exportingReportRollNo != null) return;
+
+    setState(() {
+      _actionError = null;
+      _exportingReportRollNo = roll;
+    });
+
+    try {
+      final response = await _api.get(
+        '/test-batch/student-report/${Uri.encodeComponent(roll)}',
+        queryParameters: {'adminId': widget.adminId},
+      );
+      if (response.data is! Map) {
+        throw Exception('Invalid student report response.');
+      }
+
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final student = data['student'] is Map
+          ? Map<String, dynamic>.from(data['student'] as Map)
+          : selectedStudent;
+      final rawTests = data['tests'];
+      final tests = rawTests is List
+          ? rawTests.whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList()
+          : <Map<String, dynamic>>[];
+
+      // A report should contain only tests where a mark was actually saved.
+      // "A" is a valid recorded mark for an absent student; null/blank values
+      // mean marks have not yet been entered and must be excluded.
+      final markedTests = tests.where((test) {
+        final value = (test['marks_obtained'] ?? test['marks'] ?? '').toString().trim();
+        return value.isNotEmpty && value != '-' && value.toLowerCase() != 'null';
+      }).toList();
+
+      if (markedTests.isEmpty) {
+        throw Exception('No marks have been entered for this student yet.');
+      }
+
+      final pdf = pw.Document();
+
+      List<pw.Widget> buildSubjectSection(String subject) {
+        final isMaths = subject == 'Mathematics';
+        final subjectTests = markedTests.where((test) {
+          final name = (test['subject_name'] ?? '').toString().trim().toLowerCase();
+          return isMaths
+              ? name == 'mathematics' || name == 'maths'
+              : name == 'physics';
+        }).toList();
+
+        final seriesName = _reportValue(
+          isMaths
+              ? student['mathematics_test_series_name']
+              : student['physics_test_series_name'],
+        );
+
+        final tableRows = subjectTests.map((test) {
+          final maxMarks = _reportValue(test['total_marks'] ?? test['marks_total']);
+          return [
+            _reportValue(test['test_code']),
+            maxMarks,
+            _reportValue(test['marks_obtained']),
+          ];
+        }).toList();
+
+        if (tableRows.isEmpty) return <pw.Widget>[];
+
+        return [
+          pw.SizedBox(height: 14),
+          pw.Text(subject, style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
+          pw.Text('Assigned Test Series: $seriesName', style: const pw.TextStyle(fontSize: 9)),
+          pw.SizedBox(height: 6),
+          pw.TableHelper.fromTextArray(
+              headers: const ['Test Code', 'Max Marks', 'Marks'],
+              data: tableRows,
+              headerStyle: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold, color: PdfColors.white),
+              headerDecoration: const pw.BoxDecoration(color: PdfColors.indigo),
+              cellStyle: const pw.TextStyle(fontSize: 8),
+              cellPadding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              border: pw.TableBorder.all(color: PdfColors.grey600, width: 0.6),
+              cellAlignment: pw.Alignment.centerLeft,
+            ),
+        ];
+      }
+
+      pdf.addPage(pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.fromLTRB(30, 34, 30, 34),
+        maxPages: 200,
+        build: (context) => [
+          pw.Text(
+            'INTELLEKT Student Report',
+            style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 14),
+          pw.Container(
+            width: 310,
+            padding: const pw.EdgeInsets.all(10),
+            decoration: pw.BoxDecoration(
+              color: PdfColors.white,
+              border: pw.Border.all(color: PdfColors.grey600, width: 0.8),
+            ),
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text('Student: ${_reportValue(student['name'])}', style: const pw.TextStyle(fontSize: 10)),
+                pw.SizedBox(height: 3),
+                pw.Text('Roll No: ${_reportValue(student['roll_no'])}', style: const pw.TextStyle(fontSize: 10)),
+                pw.SizedBox(height: 3),
+                pw.Text('Class: ${_reportValue(student['class'])}', style: const pw.TextStyle(fontSize: 10)),
+                pw.SizedBox(height: 3),
+                pw.Text('Board: ${_reportValue(student['board'])}', style: const pw.TextStyle(fontSize: 10)),
+              ],
+            ),
+          ),
+          ...buildSubjectSection('Mathematics'),
+          ...buildSubjectSection('Physics'),
+        ],
+      ));
+
+      final bytes = await pdf.save();
+      if (bytes.isEmpty) throw Exception('The generated PDF is empty.');
+
+      final savedPath = await FilePicker.platform.saveFile(
+        dialogTitle: 'Save Test Batch student report',
+        fileName: 'test_batch_report_${roll.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}.pdf',
+        type: FileType.custom,
+        allowedExtensions: ['pdf'],
+        bytes: bytes,
+      );
+
+      if (savedPath == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('PDF export was cancelled. No file was saved.')),
+          );
+        }
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Student report PDF saved successfully.')),
+        );
+      }
+    } catch (error, stackTrace) {
+      debugPrint('Test Batch PDF export failed for $roll: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (mounted) {
+        final message = error.toString().replaceFirst('Exception: ', '');
+        setState(() => _actionError = 'Could not create student report: $message');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not create student report: $message')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _exportingReportRollNo = null);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final start = _page * _pageSize;
@@ -346,12 +550,47 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
               border: const OutlineInputBorder(),
               suffixIcon: IconButton(onPressed: _load, icon: const Icon(Icons.search)),
             )),
-          if (_students.isNotEmpty) AcademicYearRangeFilter(
-            students: _students,
-            fromYear: _academicYearFrom,
-            toYear: _academicYearTo,
-            onFromChanged: (value) => setState(() { _academicYearFrom = value ?? ''; _page = 0; }),
-            onToChanged: (value) => setState(() { _academicYearTo = value ?? ''; _page = 0; }),
+          if (_students.isNotEmpty) Card(
+            color: AppColors.surface,
+            elevation: 0,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Academic Year Filter',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    value: _availableAcademicYears.contains(_academicYear) ? _academicYear : '',
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Academic Year',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: [
+                      const DropdownMenuItem(value: '', child: Text('All')),
+                      ..._availableAcademicYears.map((year) {
+                        final parts = year.split('-');
+                        final label = parts.length == 2
+                            ? '${parts[0].substring(parts[0].length - 2)}-${parts[1].substring(parts[1].length - 2)}'
+                            : year;
+                        return DropdownMenuItem(value: year, child: Text(label));
+                      }),
+                    ],
+                    onChanged: (value) => setState(() {
+                      _academicYear = value ?? '';
+                      _page = 0;
+                    }),
+                  ),
+                ],
+              ),
+            ),
           ),
           if (_error != null) Padding(
             padding: const EdgeInsets.only(top: 10),
@@ -366,12 +605,20 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
                 style: const TextStyle(fontWeight: FontWeight.w800)),
               subtitle: Text('Roll: ${student['roll_no'] ?? '-'} · Class: ${student['class'] ?? '-'}\nBoard: ${student['board'] ?? '-'} · Test Series: ${_testSeriesNumber(student)}'),
               isThreeLine: true,
-              trailing: PopupMenuButton<String>(
+              trailing: _exportingReportRollNo == student['roll_no']?.toString()
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : PopupMenuButton<String>(
                 onSelected: (value) {
+                  if (value == 'report') _exportStudentReport(student);
                   if (value == 'edit') _edit(student);
                   if (value == 'delete') _delete(student['roll_no'].toString());
                 },
                 itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'report', child: Text('Export Student Report (PDF)')),
                   PopupMenuItem(value: 'edit', child: Text('Edit')),
                   PopupMenuItem(value: 'delete', child: Text('Delete')),
                 ],

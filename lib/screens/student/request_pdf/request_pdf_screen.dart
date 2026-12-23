@@ -69,7 +69,7 @@ class _RequestPdfScreenState extends State<RequestPdfScreen> {
                 SizedBox(height: 14),
                 Text('Academy Phone Number', style: TextStyle(color: Colors.black54)),
                 SizedBox(height: 5),
-                SelectableText('9677020079', style: TextStyle(color: primary, fontSize: 22, fontWeight: FontWeight.w800)),
+                SelectableText('+91 96770 20049', style: TextStyle(color: primary, fontSize: 22, fontWeight: FontWeight.w800)),
               ]),
             )),
           ]);

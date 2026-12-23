@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/constants/app_sizes.dart';
 import '../../core/constants/colors.dart';
+import '../../core/ui/login_welcome.dart';
 import '../../core/ui/motion.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../core/widgets/custom_textfield.dart';
@@ -23,6 +24,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _loginButtonKey = GlobalKey();
 
   final TextEditingController _idController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
@@ -41,10 +43,21 @@ class _LoginScreenState extends State<LoginScreen> {
 
     final authProvider = context.read<AuthProvider>();
 
+    // Read the button centre now: the page may be gone after the await.
+    final buttonBox =
+        _loginButtonKey.currentContext?.findRenderObject() as RenderBox?;
+    final buttonCentre = buttonBox != null && buttonBox.hasSize
+        ? buttonBox.localToGlobal(buttonBox.size.center(Offset.zero))
+        : null;
+
     final success = await authProvider.login(
       id: _idController.text.trim(),
       password: _passwordController.text.trim(),
     );
+
+    if (success) {
+      LoginWelcome.play(authProvider.user?.name, buttonCentre);
+    }
 
     if (!mounted) return;
 
@@ -194,6 +207,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               FadeSlideIn(
                                 index: 6,
                                 child: CustomButton(
+                                  key: _loginButtonKey,
                                   text: 'LOGIN',
                                   icon: Icons.arrow_forward_rounded,
                                   isLoading: loading,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'core/ui/login_welcome.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -102,7 +103,12 @@ class IntellektApp extends StatelessWidget {
         theme: AppTheme.lightTheme,
         routerConfig: router,
         builder: (context, child) => FeedbackScaffoldMessenger(
-          child: child ?? const SizedBox.shrink(),
+          child: Stack(
+            children: [
+              child ?? const SizedBox.shrink(),
+              const Positioned.fill(child: LoginWelcomeLayer()),
+            ],
+          ),
         ),
       ),
     );

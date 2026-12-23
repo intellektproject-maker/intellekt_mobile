@@ -220,7 +220,7 @@ class _PostTestTabState extends State<_PostTestTab> {
           const Text('Post a Test Batch test', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.primary)),
           const SizedBox(height: 12),
           if (_loading) const LinearProgressIndicator(),
-          DropdownButtonFormField<String>(
+          DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
             value: _seriesId,
             decoration: const InputDecoration(labelText: 'Test Series', border: OutlineInputBorder()),
             items: _series.map((s) => DropdownMenuItem(value: s['id'].toString(), child: Text(s['name']?.toString() ?? 'Series'))).toList(),
@@ -718,7 +718,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
             ])).toList()),
             if (_subject != null && _classOptions.isNotEmpty) ...[
               const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
+              DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                 value: _classFilter ?? 'All',
                 decoration: const InputDecoration(labelText: 'Class', border: OutlineInputBorder()),
                 items: ['All', ..._classOptions].map((value) => DropdownMenuItem<String>(
@@ -733,7 +733,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
             ],
             if (_subject != null && _boardOptions.isNotEmpty) ...[
               const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
+              DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                 value: _boardFilter ?? 'All',
                 decoration: const InputDecoration(labelText: 'Board', border: OutlineInputBorder()),
                 items: ['All', ..._boardOptions].map((value) => DropdownMenuItem<String>(
@@ -795,7 +795,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
         ),
         if (_availableAcademicYears.isNotEmpty) ...[
           const SizedBox(height: 8),
-          DropdownButtonFormField<String>(
+          DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
             value: _academicYear,
             isExpanded: true,
             decoration: const InputDecoration(

@@ -205,7 +205,7 @@ class _FacultyStudentRecordsScreenState extends State<FacultyStudentRecordsScree
           ListView(padding: const EdgeInsets.all(16), children: [
         RevealCard(color: AppColors.surface, elevation: 0, child: Padding(padding: const EdgeInsets.all(16), child: Column(children: [
           if (_loadingClasses) const LinearProgressIndicator(),
-          DropdownButtonFormField<String>(value: _classKey, isExpanded: true, decoration: const InputDecoration(labelText: 'Select class', border: OutlineInputBorder()),
+          DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, value: _classKey, isExpanded: true, decoration: const InputDecoration(labelText: 'Select class', border: OutlineInputBorder()),
             items: _classes.map((c) { final b = (c['board'] ?? '').toString(); final cl = (c['class'] ?? c['class_name'] ?? '').toString(); return DropdownMenuItem(value: '$b||$cl', child: Text('$b-$cl')); }).toList(),
             onChanged: (v) { setState(() { _classKey = v; _students = []; }); if (v != null) _loadStudents(); }),
           const SizedBox(height: 12),

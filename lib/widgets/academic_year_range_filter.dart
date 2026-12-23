@@ -40,7 +40,7 @@ class AcademicYearRangeFilter extends StatelessWidget {
       List<String> years,
       ValueChanged<String?> onChanged,
     ) {
-      return DropdownButtonFormField<String>(
+      return DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
         value: value,
         isExpanded: true,
         decoration: InputDecoration(
@@ -75,9 +75,9 @@ class AcademicYearRangeFilter extends StatelessWidget {
             const SizedBox(height: 10),
             Row(
               children: [
-                Expanded(child: dropdown('Academic Year From', validFrom, fromYears, onFromChanged)),
+                Expanded(child: dropdown('From', validFrom, fromYears, onFromChanged)),
                 const SizedBox(width: 10),
-                Expanded(child: dropdown('Academic Year To', validTo, toYears, onToChanged)),
+                Expanded(child: dropdown('To', validTo, toYears, onToChanged)),
               ],
             ),
           ],

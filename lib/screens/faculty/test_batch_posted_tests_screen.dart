@@ -240,7 +240,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  DropdownButtonFormField<String>(
+                  DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                     value: _series.any((e) => e['id'].toString() == seriesId) ? seriesId : null,
                     decoration: const InputDecoration(labelText: 'Test Series'),
                     items: _series.map((e) => DropdownMenuItem(value: e['id'].toString(), child: Text((e['name'] ?? 'Series').toString()))).toList(),
@@ -385,7 +385,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
                             ],
                           ),
                           if (_availableClasses.isNotEmpty)
-                            DropdownButtonFormField<String>(
+                            DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                               value: _selectedClass,
                               isExpanded: true,
                               decoration: const InputDecoration(labelText: 'Class'),
@@ -396,7 +396,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
                               onChanged: (value) => setState(() => _selectedClass = value),
                             ),
                           const SizedBox(height: 8),
-                          DropdownButtonFormField<String>(
+                          DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                             value: _selectedSubject,
                             isExpanded: true,
                             decoration: const InputDecoration(labelText: 'Subject'),
@@ -407,7 +407,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
                             onChanged: (value) => setState(() => _selectedSubject = value),
                           ),
                           const SizedBox(height: 8),
-                          DropdownButtonFormField<String>(
+                          DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                             value: _selectedSeries,
                             isExpanded: true,
                             decoration: const InputDecoration(labelText: 'Test Series'),

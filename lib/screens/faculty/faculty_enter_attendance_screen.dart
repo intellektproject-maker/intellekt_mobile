@@ -497,7 +497,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
       body: PageReveal(child: ListView(padding: const EdgeInsets.all(16), children: [
         Card(color: AppColors.surface, elevation: 0, child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (_loadingClasses) const LinearProgressIndicator(),
-          DropdownButtonFormField<String>(
+          DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
             value: _classKey,
             isExpanded: true,
             decoration: InputDecoration(labelText: 'Class / Board', border: const OutlineInputBorder(), errorText: _classError),
@@ -509,7 +509,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
             onChanged: (v) => setState(() { _classKey = v; _classError = null; _students = []; _attendance = {}; _savedAttendance.clear(); _editRequests = []; _editDrafts.clear(); }),
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
+          DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
             value: _subject,
             decoration: const InputDecoration(labelText: 'Subject', border: OutlineInputBorder()),
             items: const [DropdownMenuItem(value: '1', child: Text('Maths')), DropdownMenuItem(value: '2', child: Text('Physics'))],
@@ -600,7 +600,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
                   },
                 ),
                 const SizedBox(height: 10),
-                DropdownButtonFormField<String>(
+                DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                   value: _academicYear,
                   isExpanded: true,
                   decoration: const InputDecoration(

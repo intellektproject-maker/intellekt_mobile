@@ -434,7 +434,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                           field('class', 'Class', required: true),
                           Padding(
                             padding: const EdgeInsets.only(bottom: 12),
-                            child: DropdownButtonFormField<String>(
+                            child: DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                               value: const ['State Board', 'CBSE', 'ICSE', 'ISC']
                                       .contains(controllers['board']!.text)
                                   ? controllers['board']!.text
@@ -855,7 +855,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
     List<String> options,
     ValueChanged<String?> onChanged,
   ) {
-    return DropdownButtonFormField<String>(
+    return DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
       value: value.isEmpty ? '' : value,
       isExpanded: true,
       decoration: InputDecoration(

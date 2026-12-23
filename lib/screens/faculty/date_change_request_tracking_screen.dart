@@ -98,7 +98,7 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
           const SizedBox(height: 12),
           if (_nameMode) TextField(controller: _name, decoration: const InputDecoration(labelText: 'Student Name', border: OutlineInputBorder()))
           else ...[
-            DropdownButtonFormField<String>(
+            DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
               value: _selectedClass,
               isExpanded: true,
               decoration: const InputDecoration(labelText: 'Class', border: OutlineInputBorder()),
@@ -121,7 +121,7 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
               }),
             ),
             const SizedBox(height: 10),
-            DropdownButtonFormField<String>(
+            DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
               value: _selectedBoard,
               isExpanded: true,
               decoration: const InputDecoration(labelText: 'Board', border: OutlineInputBorder()),
@@ -142,7 +142,7 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
             ),
           ],
           const SizedBox(height: 10),
-          DropdownButtonFormField<int>(
+          DropdownButtonFormField<int>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
             value: _subjectId, isExpanded: true,
             decoration: const InputDecoration(labelText: 'Subject', border: OutlineInputBorder()),
             items: _subjects.map((s) => DropdownMenuItem<int>(

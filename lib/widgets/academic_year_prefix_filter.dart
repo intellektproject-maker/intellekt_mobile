@@ -26,7 +26,7 @@ class AcademicYearPrefixFilter extends StatelessWidget {
       elevation: 0,
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: DropdownButtonFormField<String>(
+        child: DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
           value: selectedYear,
           isExpanded: true,
           decoration: const InputDecoration(

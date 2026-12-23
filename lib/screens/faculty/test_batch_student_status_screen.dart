@@ -371,7 +371,7 @@ class _TestBatchStudentStatusScreenState extends State<TestBatchStudentStatusScr
           const SizedBox(height: 6),
           _dropdown('Select Board', _board, _boards, _changeBoard),
           const SizedBox(height: 6),
-          DropdownButtonFormField<String>(
+          DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
             key: ValueKey('test-series-menu-${seriesIds.join('|')}'),
             initialValue: seriesIds.contains(_seriesId) ? _seriesId : null,
             isExpanded: true,
@@ -387,7 +387,7 @@ class _TestBatchStudentStatusScreenState extends State<TestBatchStudentStatusScr
           ),
           const SizedBox(height: 6),
           const SizedBox(height: 6),
-          DropdownButtonFormField<String>(
+          DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
             key: ValueKey('writing-date-menu-${_writingDateOptions().join('|')}'),
             initialValue: _writingDateOptions().contains(_writingDate) ? _writingDate : null,
             isExpanded: true,
@@ -403,7 +403,7 @@ class _TestBatchStudentStatusScreenState extends State<TestBatchStudentStatusScr
             onChanged: (value) => _changeWritingDate(value == null || value.isEmpty ? null : value),
           ),
           const SizedBox(height: 6),
-          DropdownButtonFormField<int>(
+          DropdownButtonFormField<int>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
             // Reset the FormField's internal selection whenever its menu
             // changes. initialValue alone does not reset retained FormField
             // state when filters replace the available test-code items.
@@ -444,7 +444,7 @@ class _TestBatchStudentStatusScreenState extends State<TestBatchStudentStatusScr
       }
     }
 
-    return DropdownButtonFormField<String>(
+    return DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
       key: ValueKey('${label}-menu-${uniqueValues.join('|')}'),
       initialValue: uniqueValues.contains(value?.trim()) ? value!.trim() : null,
       isExpanded: true,

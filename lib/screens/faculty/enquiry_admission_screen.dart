@@ -498,7 +498,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
   }
 
   Widget _testDayPicker(String label, String? value, ValueChanged<String?> onChanged) =>
-      DropdownButtonFormField<String>(
+      DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
         value: const ['Sunday', 'Monday', 'Tuesday'].contains(value) ? value : null,
         decoration: InputDecoration(
           labelText: label,
@@ -587,7 +587,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
                 ),
               ],
               if (_subjectChoice == 'Physics' || _subjectChoice == 'Both') ...[
-                DropdownButtonFormField<String>(
+                DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                   value: _series.any((s) => s['id'].toString() == _physicsSeriesId) ? _physicsSeriesId : null,
                   decoration: const InputDecoration(labelText: 'Physics Test Series', border: OutlineInputBorder()),
                   items: _series.map((s) => DropdownMenuItem(value: s['id'].toString(), child: Text(s['name']?.toString() ?? 'Series'))).toList(),
@@ -602,7 +602,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
                 const SizedBox(height: 12),
               ],
               if (_subjectChoice == 'Mathematics' || _subjectChoice == 'Both') ...[
-                DropdownButtonFormField<String>(
+                DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                   value: _series.any((s) => s['id'].toString() == _mathematicsSeriesId) ? _mathematicsSeriesId : null,
                   decoration: const InputDecoration(labelText: 'Mathematics Test Series', border: OutlineInputBorder()),
                   items: _series.map((s) => DropdownMenuItem(value: s['id'].toString(), child: Text(s['name']?.toString() ?? 'Series'))).toList(),
@@ -617,7 +617,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
                 ),
                 const SizedBox(height: 12),
               ],
-              DropdownButtonFormField<String>(
+              DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                 value: _subjectChoice,
                 decoration: const InputDecoration(labelText: 'Subjects', border: OutlineInputBorder()),
                 items: const ['Mathematics', 'Physics', 'Both'].map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
@@ -646,7 +646,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
                 }),
                 const SizedBox(height: 12),
               ],
-              DropdownButtonFormField<String>(
+              DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                 value: _subjectChoice,
                 decoration: const InputDecoration(labelText: 'Subjects', border: OutlineInputBorder()),
                 items: const ['Mathematics', 'Physics', 'Both'].map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),

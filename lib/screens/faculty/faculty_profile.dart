@@ -431,7 +431,7 @@ class _FacultyProfileState extends State<FacultyProfile> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: DropdownButtonFormField<T>(
+      child: DropdownButtonFormField<T>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
         initialValue: selectedValue,
         isExpanded: true,
         decoration: InputDecoration(
@@ -565,18 +565,44 @@ class _FacultyProfileState extends State<FacultyProfile> {
   Widget _buildRegularBatchDrawer() {
     return Drawer(
       child: SafeArea(
-        child: ListView(
-          padding: EdgeInsets.zero,
+        child: ListTileTheme(
+          data: ListTileThemeData(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+            titleTextStyle: const TextStyle(
+              color: AppColors.primary,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          child: ListView(
+          padding: const EdgeInsets.only(bottom: 16),
           children: [
             Container(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-              color: AppColors.primary,
-              child: const Column(
+              margin: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+              padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [AppTones.navy, AppTones.royal],
+                ),
+                borderRadius: BorderRadius.circular(22),
+                boxShadow: AppTones.depth(),
+              ),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.menu_book_rounded, color: Colors.white, size: 32),
-                  SizedBox(height: 12),
-                  Text(
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(Icons.menu_book_rounded, color: Colors.white, size: 28),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
                     'Teaching Tools',
                     style: TextStyle(
                       color: Colors.white,
@@ -584,8 +610,8 @@ class _FacultyProfileState extends State<FacultyProfile> {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  SizedBox(height: 4),
-                  Text(
+                  const SizedBox(height: 4),
+                  const Text(
                     'Regular Batch',
                     style: TextStyle(color: Colors.white70),
                   ),
@@ -626,7 +652,10 @@ class _FacultyProfileState extends State<FacultyProfile> {
                   context.push(AppRoutes.facultyEnquiriesRequests);
                 },
               ),
-          ],
+          ].map((w) => w is ListTile
+              ? Padding(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2), child: w)
+              : w).toList(),
+        ),
         ),
       ),
     );
@@ -1062,7 +1091,7 @@ class _TaskPanel extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        DropdownButtonFormField<String>(
+        DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
           initialValue: filter,
           decoration: const InputDecoration(
             labelText: 'Filter Tasks',

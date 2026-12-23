@@ -182,7 +182,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
               const SizedBox(height: 10),
               TextField(controller: _name, decoration: const InputDecoration(labelText: 'Student name', border: OutlineInputBorder())),
               const SizedBox(height: 10),
-              DropdownButtonFormField<String>(
+              DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                 value: const ['10', '11', '12'].contains(_className.text) ? _className.text : null,
                 decoration: const InputDecoration(labelText: 'Class', border: OutlineInputBorder()),
                 items: const [
@@ -199,7 +199,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
                 },
               ),
               const SizedBox(height: 10),
-              DropdownButtonFormField<String>(
+              DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                 value: const ['State Board', 'CBSE', 'ICSE', 'ISC'].contains(_board.text)
                     ? _board.text
                     : null,
@@ -216,7 +216,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
                 },
               ),
               const SizedBox(height: 10),
-              DropdownButtonFormField<String>(
+              DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                 value: const ['Mathematics', 'Physics', 'Both'].contains(_subjects.text)
                     ? _subjects.text
                     : null,
@@ -246,7 +246,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
                 ),
               ],
               if (_subjects.text == 'Physics' || _subjects.text == 'Both') ...[
-                DropdownButtonFormField<String>(
+                DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                   value: _series.any((s) => s['id'].toString() == _physicsSeriesId) ? _physicsSeriesId : null,
                   decoration: const InputDecoration(labelText: 'Physics Test Series', border: OutlineInputBorder()),
                   items: _series.map((s) => DropdownMenuItem(
@@ -260,7 +260,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
                 const SizedBox(height: 10),
               ],
               if (_subjects.text == 'Mathematics' || _subjects.text == 'Both') ...[
-                DropdownButtonFormField<String>(
+                DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                   value: _series.any((s) => s['id'].toString() == _mathematicsSeriesId) ? _mathematicsSeriesId : null,
                   decoration: const InputDecoration(labelText: 'Mathematics Test Series', border: OutlineInputBorder()),
                   items: _series.map((s) => DropdownMenuItem(
@@ -567,7 +567,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
+                  DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                     value: _availableAcademicYears.contains(_academicYear) ? _academicYear : '',
                     isExpanded: true,
                     decoration: const InputDecoration(

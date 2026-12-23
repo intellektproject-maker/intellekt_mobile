@@ -247,7 +247,7 @@ class _TestBatchEditRequestsScreenState
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800,
                 color: AppColors.primary)),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
+            DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
               value: _type,
               decoration: const InputDecoration(
                 labelText: 'Record type', border: OutlineInputBorder()),

@@ -329,7 +329,7 @@ class _FacultyPostTestScreenState extends State<FacultyPostTestScreen> {
                                   : null,
                             ),
                             const SizedBox(height: 12),
-                            DropdownButtonFormField<String>(
+                            DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                               value: _subject,
                               decoration: const InputDecoration(
                                 labelText: 'Subject',
@@ -349,7 +349,7 @@ class _FacultyPostTestScreenState extends State<FacultyPostTestScreen> {
                                   setState(() => _subject = v ?? '1'),
                             ),
                             const SizedBox(height: 12),
-                            DropdownButtonFormField<String>(
+                            DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                               value: _class.isEmpty ? null : '$_class||$_board',
                               decoration: const InputDecoration(
                                 labelText: 'Class / Board',
@@ -387,7 +387,7 @@ class _FacultyPostTestScreenState extends State<FacultyPostTestScreen> {
                                   : null,
                             ),
                             const SizedBox(height: 12),
-                            DropdownButtonFormField<String>(
+                            DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                               value: _duration.text == '180' ? '180' : '90',
                               decoration: const InputDecoration(
                                 labelText: 'Duration',

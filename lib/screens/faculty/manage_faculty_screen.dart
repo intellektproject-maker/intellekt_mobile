@@ -335,7 +335,7 @@ class _ManageFacultyScreenState extends State<ManageFacultyScreen> {
                         textField('name', 'Faculty Name'),
                         Padding(
                           padding: const EdgeInsets.only(bottom: 13),
-                          child: DropdownButtonFormField<String>(
+                          child: DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                             value: _roles.any((role) =>
                                     _value(role['role_id']) == roleId)
                                 ? roleId
@@ -374,7 +374,7 @@ class _ManageFacultyScreenState extends State<ManageFacultyScreen> {
                         ),
                         Padding(
                           padding: const EdgeInsets.only(bottom: 13),
-                          child: DropdownButtonFormField<String>(
+                          child: DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                             value: const ['Part Time', 'Full Time']
                                     .contains(employment)
                                 ? employment

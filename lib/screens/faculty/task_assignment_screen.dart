@@ -413,7 +413,7 @@ class _TaskAssignmentScreenState extends State<TaskAssignmentScreen> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: DropdownButtonFormField<T>(
+      child: DropdownButtonFormField<T>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
         initialValue: safeValue,
         isExpanded: true,
         decoration: InputDecoration(

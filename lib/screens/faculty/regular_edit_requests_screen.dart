@@ -237,14 +237,14 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
                   children: [
                     const Text('Request permission to edit a record', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.primary)),
                     const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
+                    DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                       value: _recordScope,
                       decoration: const InputDecoration(labelText: 'Student batch', border: OutlineInputBorder()),
                       items: const [DropdownMenuItem(value: 'regular', child: Text('Regular Student')), DropdownMenuItem(value: 'test_batch', child: Text('Test Batch'))],
                       onChanged: (v) => setState(() => _recordScope = v ?? 'regular'),
                     ),
                     const SizedBox(height: 10),
-                    DropdownButtonFormField<String>(
+                    DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                       value: _recordType,
                       decoration: const InputDecoration(labelText: 'Record type', border: OutlineInputBorder()),
                       items: const [
@@ -270,7 +270,7 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
                     ],
                     if (_recordType == 'attendance') ...[
                       const SizedBox(height: 10),
-                      DropdownButtonFormField<String>(value: _attendanceValue, decoration: const InputDecoration(labelText: 'Requested attendance status', border: OutlineInputBorder()), items: const [DropdownMenuItem(value: 'Present', child: Text('Present')), DropdownMenuItem(value: 'Absent', child: Text('Absent'))], onChanged: (v) => setState(() => _attendanceValue = v ?? 'Present')),
+                      DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, value: _attendanceValue, decoration: const InputDecoration(labelText: 'Requested attendance status', border: OutlineInputBorder()), items: const [DropdownMenuItem(value: 'Present', child: Text('Present')), DropdownMenuItem(value: 'Absent', child: Text('Absent'))], onChanged: (v) => setState(() => _attendanceValue = v ?? 'Present')),
                     ],
                     const SizedBox(height: 12),
                     FilledButton.icon(

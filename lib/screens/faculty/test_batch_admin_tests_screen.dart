@@ -138,7 +138,7 @@ class _TestBatchAdminTestsScreenState extends State<TestBatchAdminTestsScreen> {
       children: [
         _summaryCard(),
         const SizedBox(height: 14),
-        DropdownButtonFormField<String>(
+        DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
           initialValue: _filter,
           decoration: const InputDecoration(
             labelText: 'Filter by Status',

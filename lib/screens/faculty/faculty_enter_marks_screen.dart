@@ -940,7 +940,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                     onChanged: (value) => setState(() => _studentQuery = value),
                   ),
                   const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
+                  DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                     value: _academicYear,
                     isExpanded: true,
                     decoration: const InputDecoration(

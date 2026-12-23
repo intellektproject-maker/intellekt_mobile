@@ -152,7 +152,7 @@ class _TestScheduleScreenState extends State<TestScheduleScreen> {
 
                     const SizedBox(height: 8),
 
-                    DropdownButtonFormField<DateTime>(
+                    DropdownButtonFormField<DateTime>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
                       initialValue: selectedWritingDate,
                       decoration: const InputDecoration(
                         border: OutlineInputBorder(),

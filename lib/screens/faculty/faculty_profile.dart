@@ -778,7 +778,7 @@ class _FacultyProfileState extends State<FacultyProfile> {
       mainAxisSpacing: 12,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      childAspectRatio: 0.82,
+      childAspectRatio: 0.95,
       children: staggered(tools, start: 4),
     );
   }

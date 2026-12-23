@@ -97,6 +97,9 @@ class _FacultyEnquiryFormScreenState extends State<FacultyEnquiryFormScreen> {
   }
 
   Future<void> _submit() async {
+    // Close the keyboard first: after a save the form clears, and the focused
+    // field would open the keyboard again over the result.
+    FocusManager.instance.primaryFocus?.unfocus();
     if (!_formKey.currentState!.validate()) return;
 
     if (_dob == null || _age(_dob!) < 12 || _age(_dob!) > 19) {
@@ -133,6 +136,9 @@ class _FacultyEnquiryFormScreenState extends State<FacultyEnquiryFormScreen> {
 
       if (!mounted) return;
       setState(() { _actionMessage = 'Enquiry submitted successfully.'; _actionIsError = false; });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enquiry submitted successfully.')),
+      );
       _formKey.currentState!.reset();
       for (final controller in [_student, _school, _parent, _phone, _secondary, _reference]) {
         controller.clear();

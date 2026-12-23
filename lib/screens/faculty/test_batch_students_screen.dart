@@ -196,6 +196,14 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
     _showForm();
   }
 
+  static String? _boardChoice(String saved) {
+    final key = saved.replaceAll(RegExp(r'\s+'), '').toUpperCase();
+    for (final choice in const ['State Board', 'CBSE', 'ICSE', 'ISC']) {
+      if (choice.replaceAll(' ', '').toUpperCase() == key) return choice;
+    }
+    return null;
+  }
+
   /// Same choices as the enquiry form: this year and the next few. A saved
   /// year outside that range is kept so the edit form still shows it.
   List<String> _yearOptions(int count, String? keep) {
@@ -265,9 +273,9 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
               ]),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white, 
-                value: const ['State Board', 'CBSE', 'ICSE', 'ISC'].contains(_board.text)
-                    ? _board.text
-                    : null,
+                // Saved boards can differ in case or spacing ("Isc",
+                // "Stateboard"); show the matching choice instead of a blank.
+                value: _boardChoice(_board.text),
                 decoration: const InputDecoration(labelText: 'Board', border: OutlineInputBorder()),
                 items: const [
                   DropdownMenuItem(value: 'State Board', child: Text('State Board')),

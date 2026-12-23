@@ -42,7 +42,7 @@ class TestBatchMarksScreen extends StatelessWidget {
     final marks = provider.marks;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFECECEF),
+      backgroundColor: AppColors.background,
       appBar: GradientAppBar(backgroundColor: AppColors.primary, foregroundColor: Colors.white, title: const Text('Marks')),
       body: ListView(
         padding: const EdgeInsets.all(20),
@@ -105,35 +105,37 @@ class _SubjectCard extends StatelessWidget {
     final maximum = totals.maximum;
     final percentage = maximum > 0 ? obtained / maximum * 100 : 0.0;
 
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      elevation: 3,
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => _SubjectMarksScreen(
-              subject: subject,
-              marks: marks,
-            ),
+    return Pressable(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => _SubjectMarksScreen(
+            subject: subject,
+            marks: marks,
           ),
         ),
-        mouseCursor: SystemMouseCursors.click,
-        borderRadius: BorderRadius.circular(18),
-        splashColor: AppColors.primary.withValues(alpha: 0.08),
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: AppTones.haze, width: 1.2),
+          boxShadow: AppTones.depth(),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Row(
             children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: Icon(icon, color: AppColors.primary, size: 29),
-              ),
+              marks.isEmpty || maximum <= 0
+                  ? Container(
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(colors: [AppTones.royal, AppColors.primary]),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Icon(icon, color: Colors.white, size: 30),
+                    )
+                  : ProgressRing(value: percentage / 100, size: 70, stroke: 7),
               const SizedBox(width: 15),
               Expanded(
                 child: Column(
@@ -174,11 +176,7 @@ class _SubjectCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: AppColors.primary,
-                size: 32,
-              ),
+              const Icon(Icons.arrow_forward_rounded, color: AppTones.periwinkle),
             ],
           ),
         ),
@@ -217,7 +215,7 @@ class _SubjectMarksScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFECECEF),
+      backgroundColor: AppColors.background,
       appBar: GradientAppBar(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,

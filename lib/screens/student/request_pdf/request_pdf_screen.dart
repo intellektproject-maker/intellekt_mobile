@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/constants/colors.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import '../../../services/student/date_change_request_service.dart';
@@ -27,7 +28,7 @@ class _RequestPdfScreenState extends State<RequestPdfScreen> {
   Widget build(BuildContext context) {
     const primary = Color(0xFF000153);
     return Scaffold(
-      backgroundColor: const Color(0xFFECECEF),
+      backgroundColor: AppColors.background,
       appBar: GradientAppBar(backgroundColor: primary, foregroundColor: Colors.white, title: const Text('INTELLEKT')),
       body: FutureBuilder<Map<String, dynamic>>(
         future: _countFuture,

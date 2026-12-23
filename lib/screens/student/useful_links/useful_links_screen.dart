@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/constants/colors.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -24,7 +25,7 @@ class _UsefulLinksScreenState extends State<UsefulLinksScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFECECEF),
+      backgroundColor: AppColors.background,
       appBar: GradientAppBar(
         backgroundColor: const Color(0xFF000153),
         foregroundColor: Colors.white,

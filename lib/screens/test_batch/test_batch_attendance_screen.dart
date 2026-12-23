@@ -31,7 +31,7 @@ class TestBatchAttendanceScreen extends StatelessWidget {
     final total = records.length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFECECEF),
+      backgroundColor: AppColors.background,
       appBar: GradientAppBar(backgroundColor: AppColors.primary, foregroundColor: Colors.white, title: const Text('Attendance')),
       body: ListView(
         padding: const EdgeInsets.all(20),
@@ -89,25 +89,35 @@ class _SubjectCard extends StatelessWidget {
     final total = records.length;
     final percentage = total > 0 ? present / total * 100 : 0.0;
 
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      elevation: 3,
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(
+    return Pressable(
+      onTap: () => Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => _SubjectAttendanceScreen(subject: subject, records: records, formatDate: formatDate, formatDateTime: formatDateTime),
           ),
         ),
-        mouseCursor: SystemMouseCursors.click,
-        borderRadius: BorderRadius.circular(18),
-        splashColor: AppColors.primary.withValues(alpha: 0.08),
-        child: Padding(
+      child: Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppTones.haze, width: 1.2),
+        boxShadow: AppTones.depth(),
+      ),
+      child: Padding(
           padding: const EdgeInsets.all(20),
           child: Row(
             children: [
-              Icon(icon, color: AppColors.primary, size: 32),
-              const SizedBox(width: 15),
+              records.isEmpty
+                  ? Container(
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(colors: [AppTones.royal, AppColors.primary]),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Icon(icon, color: Colors.white, size: 30),
+                    )
+                  : ProgressRing(value: percentage / 100, size: 70, stroke: 7),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -118,15 +128,10 @@ class _SubjectCard extends StatelessWidget {
                       records.isEmpty ? 'No attendance records' : present.toString() + ' / ' + total.toString() + ' tests attended',
                       style: const TextStyle(color: Color(0xFF6B7280)),
                     ),
-                    if (records.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 5),
-                        child: Text(percentage.toStringAsFixed(1) + '%', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
-                      ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.primary, size: 32),
+              const Icon(Icons.arrow_forward_rounded, color: AppTones.periwinkle),
             ],
           ),
         ),
@@ -150,7 +155,7 @@ class _SubjectAttendanceScreen extends StatelessWidget {
     final percentage = total > 0 ? present / total * 100 : 0.0;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFECECEF),
+      backgroundColor: AppColors.background,
       appBar: GradientAppBar(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,

@@ -15,7 +15,7 @@ class TestBatchAcademicOverviewScreen extends StatelessWidget {
     final provider = context.watch<TestBatchProvider>();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFECECEF),
+      backgroundColor: AppColors.background,
       appBar: GradientAppBar(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,

@@ -181,6 +181,10 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
             : 'Deletion request sent to IG001/IG002.');
       }
       await _load();
+      // Reloading rebuilds the Test Code box empty; clear the search too so
+      // the list is not filtered by text the box no longer shows.
+      _autocompleteController?.clear();
+      if (mounted) setState(() => _testCodeQuery = '');
     } catch (e) {
       if (mounted) setState(() => _error = _errorText(e));
     } finally {

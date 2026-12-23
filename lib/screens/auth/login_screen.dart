@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_sizes.dart';
@@ -145,11 +146,16 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 30),
-                    const Text(
-                      'Version 1.0.0',
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 13,
+                    FutureBuilder<PackageInfo>(
+                      future: PackageInfo.fromPlatform(),
+                      builder: (context, snapshot) => Text(
+                        snapshot.hasData
+                            ? 'Version ${snapshot.data!.version}'
+                            : '',
+                        style: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),

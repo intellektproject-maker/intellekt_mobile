@@ -150,9 +150,9 @@ class _TestBatchDashboardState extends State<TestBatchDashboard> {
                       const SizedBox(height: 16),
                       const SectionTitle('Your progress'),
                       const SizedBox(height: 12),
-                      IntrinsicHeight(
+                      SizedBox(
                         child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
                               child: _AcademicSummaryLauncher(

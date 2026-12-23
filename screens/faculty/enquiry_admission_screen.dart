@@ -107,13 +107,24 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> {
         _seriesId = _series.isEmpty ? null : _series.first['id']?.toString();
         final wanted = (enquiry['subjects'] ?? '').toString().toLowerCase();
         _subjectChoice = wanted.contains('both') ? 'Both' : wanted.contains('phys') ? 'Physics' : wanted.contains('math') ? 'Mathematics' : null;
-        // Roll number is intentionally entered by the admin; do not generate or prefill it.
+        final next = await _api.get(
+          '/test-batch/students/next-roll',
+          queryParameters: {'adminId': widget.adminId},
+        );
+        _field('roll_no').text =
+            (next.data is Map ? next.data['roll_no'] : null)?.toString() ?? '';
       } else {
         final lastRollResponse = await _api.get('/students/last-roll-number');
         final lastRollData = lastRollResponse.data;
         _lastRollNo = lastRollData is Map
             ? lastRollData['last_roll_no']?.toString()
             : null;
+        final lastNumber = int.tryParse(
+          (_lastRollNo ?? '').replaceFirst(RegExp(r'^IA', caseSensitive: false), ''),
+        );
+        _field('roll_no').text = lastNumber == null
+            ? 'IA001'
+            : 'IA${(lastNumber + 1).toString().padLeft(3, '0')}';
         final subjectsResponse = await _api.get('/subjects');
         _subjects = subjectsResponse.data is List
             ? (subjectsResponse.data as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
@@ -287,7 +298,16 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> {
                   ),
                 ),
               ),
-            _input('roll_no', _testBatch ? 'Test Batch Roll Number (IAT...)' : 'Student Roll Number', required: true),
+            TextFormField(
+              controller: _field('roll_no'),
+              readOnly: true,
+              decoration: InputDecoration(
+                labelText: _testBatch ? 'Generated Test Batch Roll Number' : 'Generated Student Roll Number',
+                border: const OutlineInputBorder(),
+              ),
+              validator: _required,
+            ),
+            const SizedBox(height: 12),
             _input('name', 'Student Name', required: true),
             _input('class', 'Class', required: true, keyboard: TextInputType.number),
             _input('board', 'Board', required: !_testBatch),

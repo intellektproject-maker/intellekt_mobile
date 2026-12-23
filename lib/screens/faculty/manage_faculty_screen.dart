@@ -167,6 +167,7 @@ class _ManageFacultyScreenState extends State<ManageFacultyScreen> {
     bool saving = false;
     String? formError;
 
+    FocusManager.instance.primaryFocus?.unfocus();
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -473,6 +474,7 @@ class _ManageFacultyScreenState extends State<ManageFacultyScreen> {
       return;
     }
 
+    FocusManager.instance.primaryFocus?.unfocus();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -619,6 +621,7 @@ class _ManageFacultyScreenState extends State<ManageFacultyScreen> {
   }
 
   Future<void> _showExportOptions() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     await showModalBottomSheet<void>(
       context: context,
       builder: (sheetContext) => SafeArea(

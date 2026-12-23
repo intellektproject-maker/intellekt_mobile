@@ -1,6 +1,7 @@
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
+import 'package:intellekt_mobile/core/constants/colors.dart';
 import '../../services/student/date_change_request_service.dart';
 
 class DateChangeRequestTrackingScreen extends StatefulWidget {
@@ -84,7 +85,7 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
   Widget build(BuildContext context) {
     const primary = Color(0xFF000153);
     return Scaffold(
-      appBar: GradientAppBar(title: const Text('Date Change Request Tracking'), backgroundColor: primary, foregroundColor: Colors.white),
+      appBar: GradientAppBar(title: const Text('Date Change Requests'), backgroundColor: AppColors.surface, foregroundColor: AppColors.primary),
       body: PageReveal(child: _loading ? const Center(child: AppLoader()) : ListView(
         padding: const EdgeInsets.all(18),
         children: [

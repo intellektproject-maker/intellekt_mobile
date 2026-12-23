@@ -230,6 +230,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
 
     if (!mounted) return;
 
+    FocusManager.instance.primaryFocus?.unfocus();
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -597,6 +598,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
 
   Future<void> _deleteStudent(Map<String, dynamic> student) async {
     final roll = _text(student['roll_no']);
+    FocusManager.instance.primaryFocus?.unfocus();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -818,6 +820,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
   }
 
   Future<void> _showExportOptions() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     await showModalBottomSheet<void>(
       context: context,
       builder: (sheetContext) => SafeArea(

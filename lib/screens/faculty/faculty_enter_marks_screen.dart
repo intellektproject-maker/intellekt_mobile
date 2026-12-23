@@ -827,17 +827,22 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
           ),
           if (_test != null) ...[
             const SizedBox(height: 12),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
+            FadeSlideIn(
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: AppTones.header,
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: AppTones.depth(1.5),
+                ),
                 child: Wrap(
-                  spacing: 16,
+                  spacing: 8,
                   runSpacing: 8,
                   children: [
-                    Text('Board: ${_test?['board'] ?? '-'}'),
-                    Text('Class: ${_test?['class'] ?? '-'}'),
-                    Text('Subject: ${_test?['subject'] ?? '-'}'),
-                    Text('Maximum marks: ${_test?['total_marks'] ?? '-'}'),
+                    HeaderChip(icon: Icons.account_balance_rounded, label: 'Board: ${_test?['board'] ?? '-'}'),
+                    HeaderChip(icon: Icons.class_rounded, label: 'Class: ${_test?['class'] ?? '-'}'),
+                    HeaderChip(icon: Icons.menu_book_rounded, label: 'Subject: ${_test?['subject'] ?? '-'}'),
+                    HeaderChip(icon: Icons.star_rounded, label: 'Maximum marks: ${_test?['total_marks'] ?? '-'}'),
                   ],
                 ),
               ),

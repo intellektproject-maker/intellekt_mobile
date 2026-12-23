@@ -157,7 +157,7 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
     if (widget.embedded) return reportBody;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Attendance Report'), foregroundColor: AppColors.primary, backgroundColor: AppColors.surface, actions: [IconButton(onPressed: () => _search(), icon: const Icon(Icons.refresh))]),
+      appBar: GradientAppBar(title: const Text('Attendance Report'), foregroundColor: AppColors.primary, backgroundColor: AppColors.surface, actions: [IconButton(onPressed: () => _search(), icon: const Icon(Icons.refresh))]),
       body: reportBody,
     );
   }

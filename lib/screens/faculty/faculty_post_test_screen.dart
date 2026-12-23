@@ -268,7 +268,7 @@ class _FacultyPostTestScreenState extends State<FacultyPostTestScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: const Text('Post Test'),
         foregroundColor: AppColors.primary,
         backgroundColor: AppColors.surface,

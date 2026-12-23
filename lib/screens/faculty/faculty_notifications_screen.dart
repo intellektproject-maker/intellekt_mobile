@@ -265,15 +265,19 @@ class _FacultyNotificationsScreenState
     final isRead = item['is_read'] == true;
     final createdAt = item['created_at']?.toString() ?? '';
     return Card(
-      elevation: 0,
+      elevation: isRead || archived ? 0 : 3,
+      shadowColor: AppTones.royal.withValues(alpha: 0.25),
       color: Colors.white,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: Colors.grey.shade200),
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: isRead || archived ? AppTones.haze : AppTones.periwinkle.withValues(alpha: 0.6),
+          width: 1.2,
+        ),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(20),
         onTap: archived
             ? null
             : () async {
@@ -312,18 +316,26 @@ class _FacultyNotificationsScreenState
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 42,
-                height: 42,
+              AnimatedContainer(
+                duration: AppMotion.medium,
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(.08),
-                  shape: BoxShape.circle,
+                  gradient: isRead || archived
+                      ? null
+                      : const LinearGradient(
+                          colors: [AppTones.royal, AppColors.primary],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                  color: isRead || archived ? AppTones.haze : null,
+                  borderRadius: BorderRadius.circular(15),
                 ),
                 child: Icon(
                   isRead
-                      ? Icons.notifications_none_outlined
-                      : Icons.notifications_active_outlined,
-                  color: AppColors.primary,
+                      ? Icons.notifications_none_rounded
+                      : Icons.notifications_active_rounded,
+                  color: isRead || archived ? AppColors.primary : Colors.white,
                 ),
               ),
               const SizedBox(width: 12),
@@ -394,14 +406,14 @@ class _FacultyNotificationsScreenState
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
-        SizedBox(height: MediaQuery.sizeOf(context).height * .22),
-        const Icon(
-          Icons.notifications_none_outlined,
-          size: 52,
-          color: Colors.grey,
+        SizedBox(height: MediaQuery.sizeOf(context).height * .14),
+        AnimatedEmptyState(
+          icon: _error != null
+              ? Icons.cloud_off_rounded
+              : Icons.notifications_off_rounded,
+          title: _error != null ? 'Something went wrong' : 'All caught up',
+          message: message,
         ),
-        const SizedBox(height: 12),
-        Center(child: Text(message)),
       ],
     );
   }
@@ -413,7 +425,7 @@ class _FacultyNotificationsScreenState
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F8FC),
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: Text(_showArchived ? 'Archived Notifications' : 'Notifications'),
         foregroundColor: AppColors.primary,
         backgroundColor: Colors.white,
@@ -435,7 +447,7 @@ class _FacultyNotificationsScreenState
       body: RefreshIndicator(
         onRefresh: _loadNotifications,
         child: _loading
-            ? const Center(child: AppLoader())
+            ? const SkeletonList(count: 6)
             : _error != null
                 ? _emptyState(_error!)
                 : _showArchived
@@ -447,10 +459,12 @@ class _FacultyNotificationsScreenState
                             itemCount: _archivedNotifications.length,
                             separatorBuilder: (_, __) =>
                                 const SizedBox(height: 10),
-                            itemBuilder: (context, index) =>
-                                _notificationCard(
-                              _archivedNotifications[index],
-                              archived: true,
+                            itemBuilder: (context, index) => FadeSlideIn(
+                              index: index,
+                              child: _notificationCard(
+                                _archivedNotifications[index],
+                                archived: true,
+                              ),
                             ),
                           )
                     : _notifications.isEmpty
@@ -560,9 +574,12 @@ class _FacultyNotificationsScreenState
                                     return Padding(
                                       padding:
                                           const EdgeInsets.only(bottom: 10),
-                                      child: _buildAnimatedCard(
-                                        _notifications[index],
-                                        animation,
+                                      child: FadeSlideIn(
+                                        index: index,
+                                        child: _buildAnimatedCard(
+                                          _notifications[index],
+                                          animation,
+                                        ),
                                       ),
                                     );
                                   },

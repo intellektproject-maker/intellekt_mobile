@@ -451,7 +451,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Enter Attendance'), foregroundColor: AppColors.primary, backgroundColor: AppColors.surface, actions: [IconButton(onPressed: _loadClasses, icon: const Icon(Icons.refresh))]),
+      appBar: GradientAppBar(title: const Text('Enter Attendance'), foregroundColor: AppColors.primary, backgroundColor: AppColors.surface, actions: [IconButton(onPressed: _loadClasses, icon: const Icon(Icons.refresh))]),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Card(color: AppColors.surface, elevation: 0, child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (_loadingClasses) const LinearProgressIndicator(),

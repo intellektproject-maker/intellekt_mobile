@@ -784,7 +784,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: const Text('Regular Batch – Enter Marks'),
         foregroundColor: AppColors.primary,
         backgroundColor: AppColors.surface,

@@ -259,7 +259,7 @@ class _FacultyTasksScreenState extends State<FacultyTasksScreen> with SingleTick
     final labels = widget.facultyOnly ? const ['My Task Checklist'] : _titles;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Tasks'), backgroundColor: AppColors.surface, foregroundColor: AppColors.primary,
+      appBar: GradientAppBar(title: const Text('Tasks'), backgroundColor: AppColors.surface, foregroundColor: AppColors.primary,
         bottom: widget.facultyOnly ? null : TabBar(controller: _tabs, isScrollable: true, tabAlignment: TabAlignment.start,
           labelColor: AppColors.primary, unselectedLabelColor: AppColors.textSecondary, tabs: labels.map((t) => Tab(text: t)).toList())),
       body: widget.facultyOnly

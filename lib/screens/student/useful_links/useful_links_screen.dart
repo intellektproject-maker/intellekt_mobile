@@ -25,7 +25,7 @@ class _UsefulLinksScreenState extends State<UsefulLinksScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFECECEF),
-      appBar: AppBar(
+      appBar: GradientAppBar(
         backgroundColor: const Color(0xFF000153),
         foregroundColor: Colors.white,
         elevation: 0,

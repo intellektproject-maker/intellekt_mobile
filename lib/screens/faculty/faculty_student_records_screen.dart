@@ -189,7 +189,7 @@ class _FacultyStudentRecordsScreenState extends State<FacultyStudentRecordsScree
     return DefaultTabController(
       length: 2,
       child: Scaffold(backgroundColor: AppColors.background,
-        appBar: AppBar(
+        appBar: GradientAppBar(
           title: const Text('Student Records'),
           foregroundColor: AppColors.primary,
           backgroundColor: AppColors.surface,

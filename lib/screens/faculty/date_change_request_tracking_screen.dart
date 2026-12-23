@@ -83,7 +83,7 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
   Widget build(BuildContext context) {
     const primary = Color(0xFF000153);
     return Scaffold(
-      appBar: AppBar(title: const Text('Date Change Request Tracking'), backgroundColor: primary, foregroundColor: Colors.white),
+      appBar: GradientAppBar(title: const Text('Date Change Request Tracking'), backgroundColor: primary, foregroundColor: Colors.white),
       body: _loading ? const Center(child: AppLoader()) : ListView(
         padding: const EdgeInsets.all(18),
         children: [

@@ -658,7 +658,7 @@ class _ManageFacultyScreenState extends State<ManageFacultyScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: const Text('Manage Faculty'),
         foregroundColor: AppColors.primary,
         backgroundColor: AppColors.surface,

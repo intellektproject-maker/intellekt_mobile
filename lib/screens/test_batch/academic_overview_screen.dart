@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -15,7 +16,7 @@ class TestBatchAcademicOverviewScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: const Color(0xFFECECEF),
-      appBar: AppBar(
+      appBar: GradientAppBar(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         title: const Text('Academic Overview'),

@@ -200,7 +200,7 @@ class _FacultyEnquiryFormScreenState extends State<FacultyEnquiryFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: const Text('Enquiry Form'),
         foregroundColor: AppColors.primary,
         backgroundColor: AppColors.surface,

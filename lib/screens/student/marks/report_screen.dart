@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
@@ -48,7 +49,7 @@ class ReportScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: const Color(0xFFECECEF),
-      appBar: AppBar(
+      appBar: GradientAppBar(
         backgroundColor: const Color(0xFF000153),
         foregroundColor: Colors.white,
         title: Text(subjectName),
@@ -336,7 +337,7 @@ class _ChapterDetailsScreenState extends State<_ChapterDetailsScreen> {
       ));
     return Scaffold(
       backgroundColor: const Color(0xFFF4F5F7),
-      appBar: AppBar(
+      appBar: GradientAppBar(
         backgroundColor: const Color(0xFF000153),
         foregroundColor: Colors.white,
         title: Text(widget.chapterCode),

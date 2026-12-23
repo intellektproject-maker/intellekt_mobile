@@ -218,7 +218,7 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: const Text('Edit Requests'),
         foregroundColor: AppColors.primary,
         backgroundColor: AppColors.surface,

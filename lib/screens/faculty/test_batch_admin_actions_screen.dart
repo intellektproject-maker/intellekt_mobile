@@ -62,13 +62,13 @@ class _TestBatchAdminActionsScreenState extends State<TestBatchAdminActionsScree
   Widget build(BuildContext context) {
     if (!_isAuthorized) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Test Batch Administration')),
+        appBar: GradientAppBar(title: const Text('Test Batch Administration')),
         body: const Center(child: Text('Access denied. This screen is for IG001, IG002, and faculty IG003 onward.')),
       );
     }
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: const Text('Test Batch Administration'),
         foregroundColor: AppColors.primary,
         backgroundColor: AppColors.surface,

@@ -2,7 +2,6 @@ import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -186,8 +185,8 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<AttendanceProvider>();
     return Scaffold(
-      backgroundColor: const Color(0xFFECECEF),
-      appBar: AppBar(
+      backgroundColor: AppColors.background,
+      appBar: GradientAppBar(
         backgroundColor: const Color(0xFF000153),
         foregroundColor: Colors.white,
         elevation: 0,
@@ -199,30 +198,21 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
 
   Widget _buildBody(AttendanceProvider provider) {
     if (provider.isLoading || _subjectsLoading) {
-      return const Center(child: AppLoader());
+      return const SkeletonList(count: 4);
     }
     if (provider.error != null) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.wifi_off_rounded, size: 42, color: Color(0xFF6B7280)),
-              const SizedBox(height: 12),
-              const Text(
-                'Unable to load attendance. Please check your internet connection and try again.',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 14),
-              FilledButton(
-                onPressed: () async {
-                  await context.read<AttendanceProvider>().loadAttendance(_rollNo);
-                  if (mounted) await _loadEnrolledSubjects();
-                },
-                child: const Text('Retry'),
-              ),
-            ],
+        child: AnimatedEmptyState(
+          icon: Icons.wifi_off_rounded,
+          title: 'Unable to load attendance',
+          message: 'Please check your internet connection and try again.',
+          action: FilledButton.icon(
+            onPressed: () async {
+              await context.read<AttendanceProvider>().loadAttendance(_rollNo);
+              if (mounted) await _loadEnrolledSubjects();
+            },
+            icon: const Icon(Icons.refresh_rounded),
+            label: const Text('Retry'),
           ),
         ),
       );
@@ -249,10 +239,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Attendance',
-            style: TextStyle(color: Color(0xFF000153), fontSize: 30, fontWeight: FontWeight.w800),
-          ),
+          const FadeSlideIn(child: SectionTitle('Attendance')),
           const SizedBox(height: 25),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -304,14 +291,14 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
           ),
           const SizedBox(height: 22),
           if (_selectedSubjectId == null) ...[
-            _AttendanceSummaryCard(
+            FadeSlideIn(index: 2, child: _AttendanceSummaryCard(
               title: 'Overall Attendance',
               present: present,
               absent: absent,
               lastUpdatedDate: sorted.isEmpty
                   ? 'No Data'
                   : DateFormat('dd-MM-yyyy').format(DateTime.parse(sorted.first['attendance_date'].toString())),
-            ),
+            )),
             const SizedBox(height: 24),
           ],
           if (subjectIds.isEmpty)
@@ -325,7 +312,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
             for (final subjectId in (_selectedSubjectId == null
                 ? subjectIds
                 : subjectIds.where((id) => id == _selectedSubjectId))) ...[
-              _SubjectAttendanceSection(
+              FadeSlideIn(index: 3, child: _SubjectAttendanceSection(
                 title: _subjectName(subjectId),
                 attendance: _subjectAttendance(provider.attendance, subjectId),
                 month: _selectedMonth,
@@ -337,7 +324,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                     );
                   });
                 },
-              ),
+              )),
               const SizedBox(height: 24),
             ],
           ],
@@ -382,7 +369,25 @@ class _SubjectAttendanceSection extends StatelessWidget {
               if (velocity.abs() < 100) return;
               onSwipeMonth(velocity < 0 ? 1 : -1);
             },
-            child: _SubjectCalendar(month: month, attendance: monthRecords),
+            child: AnimatedSwitcher(
+              duration: AppMotion.medium,
+              switchInCurve: AppMotion.emphasized,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0.08, 0),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
+                ),
+              ),
+              child: _SubjectCalendar(
+                key: ValueKey('${month.year}-${month.month}'),
+                month: month,
+                attendance: monthRecords,
+              ),
+            ),
           ),
 
         ],
@@ -395,7 +400,7 @@ class _SubjectCalendar extends StatelessWidget {
   final DateTime month;
   final List<Map<String, dynamic>> attendance;
 
-  const _SubjectCalendar({required this.month, required this.attendance});
+  const _SubjectCalendar({super.key, required this.month, required this.attendance});
 
   @override
   Widget build(BuildContext context) {
@@ -441,7 +446,12 @@ class _SubjectCalendar extends StatelessWidget {
             final isPresent = status == 'present';
             final isAbsent = status == 'absent';
             final color = isPresent ? Colors.green : isAbsent ? Colors.red : Colors.transparent;
-            return Container(
+            return TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0.6, end: 1),
+              duration: Duration(milliseconds: 260 + index * 12),
+              curve: Curves.easeOutBack,
+              builder: (context, v, child) => Transform.scale(scale: v, child: child),
+              child: Container(
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: status == null ? 0 : 0.14),
@@ -456,6 +466,7 @@ class _SubjectCalendar extends StatelessWidget {
                   color: isPresent ? Colors.green.shade800 : isAbsent ? Colors.red.shade800 : const Color(0xFF374151),
                 ),
               ),
+            ),
             );
           },
         ),
@@ -515,7 +526,7 @@ class _AttendanceSummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(color: Color(0xFF000153), fontSize: 22, fontWeight: FontWeight.w800)),
+          Text(title, style: const TextStyle(color: AppColors.primary, fontSize: 20, fontWeight: FontWeight.w800)),
           const SizedBox(height: 22),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -530,22 +541,19 @@ class _AttendanceSummaryCard extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(
-                width: 120,
-                height: 120,
-                child: total == 0
-                    ? const Center(child: Text('No Data'))
-                    : PieChart(
-                        PieChartData(
-                          centerSpaceRadius: 0,
-                          sectionsSpace: 1,
-                          sections: [
-                            PieChartSectionData(value: present.toDouble(), color: Colors.green, showTitle: false, radius: 54),
-                            PieChartSectionData(value: absent.toDouble(), color: Colors.red, showTitle: false, radius: 54),
-                          ],
-                        ),
-                      ),
-              ),
+              total == 0
+                  ? const SizedBox(
+                      width: 120,
+                      height: 120,
+                      child: Center(child: Text('No Data')),
+                    )
+                  : ProgressRing(
+                      value: present / total,
+                      size: 120,
+                      stroke: 12,
+                      color: AppColors.success,
+                      label: 'present',
+                    ),
             ],
           ),
           const SizedBox(height: 18),
@@ -565,12 +573,19 @@ class _SummaryText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RichText(
-      text: TextSpan(
-        style: const TextStyle(fontSize: 16, color: Color(0xFF4B5563)),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          TextSpan(text: '$label: ', style: TextStyle(color: color, fontWeight: FontWeight.w600)),
-          TextSpan(text: value.toString()),
+          Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+          const SizedBox(width: 8),
+          Text('$label  ', style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+          CountUp(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.primary)),
         ],
       ),
     );
@@ -580,10 +595,8 @@ class _SummaryText extends StatelessWidget {
 BoxDecoration _cardDecoration() {
   return BoxDecoration(
     color: Colors.white,
-    borderRadius: BorderRadius.circular(16),
-    border: Border.all(color: const Color(0xFFE5E7EB)),
-    boxShadow: [
-      BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 8, offset: const Offset(0, 4)),
-    ],
+    borderRadius: BorderRadius.circular(24),
+    border: Border.all(color: AppTones.haze, width: 1.2),
+    boxShadow: AppTones.depth(),
   );
 }

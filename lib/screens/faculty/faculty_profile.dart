@@ -466,7 +466,7 @@ class _FacultyProfileState extends State<FacultyProfile> {
     return Scaffold(
       backgroundColor: AppColors.background,
       drawer: _showRegularBatchTools ? _buildRegularBatchDrawer() : null,
-      appBar: AppBar(
+      appBar: GradientAppBar(
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.primary,
         elevation: 0,

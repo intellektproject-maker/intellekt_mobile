@@ -882,7 +882,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: const Text('Manage Students'),
         foregroundColor: AppColors.primary,
         backgroundColor: AppColors.surface,

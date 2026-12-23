@@ -349,7 +349,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.background,
-    appBar: AppBar(
+    appBar: GradientAppBar(
       title: const Text('Already Posted Tests'),
       foregroundColor: AppColors.primary,
       backgroundColor: AppColors.surface,

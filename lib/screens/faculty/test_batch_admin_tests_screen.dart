@@ -94,7 +94,7 @@ class _TestBatchAdminTestsScreenState extends State<TestBatchAdminTestsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: GradientAppBar(
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.primary,
         elevation: 0,

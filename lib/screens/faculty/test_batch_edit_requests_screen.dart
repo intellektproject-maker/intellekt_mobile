@@ -193,7 +193,7 @@ class _TestBatchEditRequestsScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: Text(_isAdmin ? 'Review Edit Requests' : 'My Edit Requests'),
         foregroundColor: AppColors.primary,
         backgroundColor: AppColors.surface,

@@ -28,7 +28,7 @@ class _RequestPdfScreenState extends State<RequestPdfScreen> {
     const primary = Color(0xFF000153);
     return Scaffold(
       backgroundColor: const Color(0xFFECECEF),
-      appBar: AppBar(backgroundColor: primary, foregroundColor: Colors.white, title: const Text('INTELLEKT')),
+      appBar: GradientAppBar(backgroundColor: primary, foregroundColor: Colors.white, title: const Text('INTELLEKT')),
       body: FutureBuilder<Map<String, dynamic>>(
         future: _countFuture,
         builder: (context, snapshot) {

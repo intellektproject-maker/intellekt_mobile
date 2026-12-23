@@ -529,7 +529,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
     final pages = (visibleStudents.length / _pageSize).ceil().clamp(1, 999999);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: const Text('Test Batch Students'),
         foregroundColor: AppColors.primary,
         backgroundColor: AppColors.surface,

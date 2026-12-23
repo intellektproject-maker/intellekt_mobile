@@ -530,7 +530,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
     onPopInvokedWithResult: (didPop, result) { if (!didPop) _close(); },
     child: Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: Text(_testBatch ? 'Enrol Test Batch Student' : 'Enrol Regular Student'),
         foregroundColor: AppColors.primary,
         backgroundColor: AppColors.surface,

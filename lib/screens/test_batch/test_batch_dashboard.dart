@@ -60,7 +60,7 @@ class _TestBatchDashboardState extends State<TestBatchDashboard> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: GradientAppBar(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         title: const Text('Test Batch Dashboard'),

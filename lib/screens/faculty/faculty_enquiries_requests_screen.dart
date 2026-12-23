@@ -527,7 +527,7 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.background,
-    appBar: AppBar(
+    appBar: GradientAppBar(
       title: const Text('Enquiries'),
       foregroundColor: AppColors.primary,
       backgroundColor: AppColors.surface,

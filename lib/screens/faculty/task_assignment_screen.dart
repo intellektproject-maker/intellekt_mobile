@@ -222,7 +222,7 @@ class _TaskAssignmentScreenState extends State<TaskAssignmentScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: GradientAppBar(
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.primary,
         elevation: 0,

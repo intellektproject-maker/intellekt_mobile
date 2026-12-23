@@ -582,7 +582,7 @@ class _TestBatchRegistrationScreenState
 
     return Scaffold(
       backgroundColor: const Color(0xFFECECEF),
-      appBar: AppBar(
+      appBar: GradientAppBar(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         title: Text(title),

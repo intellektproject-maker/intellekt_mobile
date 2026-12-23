@@ -64,7 +64,7 @@ class _RegisteredStudentsScreenState extends State<RegisteredStudentsScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: const Text('Registered Students'),
         foregroundColor: AppColors.primary,
         backgroundColor: AppColors.surface,

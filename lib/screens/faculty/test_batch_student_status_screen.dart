@@ -217,7 +217,7 @@ class _TestBatchStudentStatusScreenState extends State<TestBatchStudentStatusScr
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: GradientAppBar(
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.primary,
         elevation: 0,

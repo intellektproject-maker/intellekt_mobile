@@ -1206,3 +1206,54 @@ class SectionTitle extends StatelessWidget {
     );
   }
 }
+
+/// AppBar that paints the brand gradient when it uses the default navy
+/// colour. Any screen that asks for another colour keeps that colour.
+class GradientAppBar extends AppBar {
+  GradientAppBar({
+    super.key,
+    super.leading,
+    super.automaticallyImplyLeading,
+    super.title,
+    super.actions,
+    super.bottom,
+    super.elevation,
+    super.scrolledUnderElevation,
+    super.shadowColor,
+    super.surfaceTintColor,
+    super.shape,
+    super.backgroundColor,
+    super.foregroundColor,
+    super.iconTheme,
+    super.actionsIconTheme,
+    super.centerTitle,
+    super.titleSpacing,
+    super.toolbarHeight,
+    super.titleTextStyle,
+    super.systemOverlayStyle,
+  }) : super(
+          flexibleSpace: (backgroundColor == null ||
+                  backgroundColor == AppColors.primary)
+              ? const _AppBarGradient()
+              : null,
+        );
+}
+
+class _AppBarGradient extends StatelessWidget {
+  const _AppBarGradient();
+
+  @override
+  Widget build(BuildContext context) {
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [AppTones.navy, AppTones.indigo, AppTones.royal],
+          stops: [0, 0.6, 1],
+        ),
+      ),
+      child: SizedBox.expand(),
+    );
+  }
+}

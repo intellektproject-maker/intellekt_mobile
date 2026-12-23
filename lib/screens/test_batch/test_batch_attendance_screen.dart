@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -31,7 +32,7 @@ class TestBatchAttendanceScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: const Color(0xFFECECEF),
-      appBar: AppBar(backgroundColor: AppColors.primary, foregroundColor: Colors.white, title: const Text('Attendance')),
+      appBar: GradientAppBar(backgroundColor: AppColors.primary, foregroundColor: Colors.white, title: const Text('Attendance')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -150,7 +151,7 @@ class _SubjectAttendanceScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: const Color(0xFFECECEF),
-      appBar: AppBar(
+      appBar: GradientAppBar(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         title: Text(subject + ' Attendance'),

@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../providers/auth_provider.dart';
 import '../screens/auth/change_password.dart';
 import '../screens/auth/login_screen.dart';
-import '../screens/onboarding/welcome_screen.dart';
+import '../screens/welcome/welcome_home.dart';
 import '../screens/splash/splash_screen.dart';
 import '../screens/faculty/faculty_profile_shell.dart';
 import '../screens/faculty/faculty_notifications_screen.dart';

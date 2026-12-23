@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import 'depth.dart';
@@ -24,7 +25,7 @@ class _Logo3DState extends State<Logo3D> with TickerProviderStateMixin {
     vsync: this,
     duration: const Duration(milliseconds: 520),
   );
-  static const double _restTilt = -0.38;
+  static const double _restTilt = -0.244; // 14 degrees
   double _tiltX = _restTilt;
   static const double _idleSpeed = 0.9; // radians per second
 
@@ -34,16 +35,28 @@ class _Logo3DState extends State<Logo3D> with TickerProviderStateMixin {
     WidgetsBinding.instance.addPostFrameCallback((_) => _idle());
   }
 
-  void _idle([double from = 0]) {
-    if (!mounted) return;
-    if (reduceMotion(context)) return;
-    final start = from == 0 ? _spin.value : from;
-    // Turn forever at a gentle speed.
-    _spin.animateWith(_ConstantSpin(start, _idleSpeed));
+  late final Ticker _idleTicker = createTicker(_tickIdle);
+  Duration _last = Duration.zero;
+
+  void _idle() {
+    if (!mounted || reduceMotion(context)) return;
+    _last = Duration.zero;
+    if (!_idleTicker.isActive) _idleTicker.start();
+  }
+
+  // Slower while the logo faces the viewer, quicker past its thin side, so
+  // it is seen from the front most of the time.
+  void _tickIdle(Duration now) {
+    final dt = _last == Duration.zero ? 0.0 : (now - _last).inMicroseconds / 1e6;
+    _last = now;
+    if (dt <= 0 || dt > 0.1) return;
+    final a = _spin.value;
+    _spin.value = a + _idleSpeed * (1 - 0.45 * math.cos(a)) * dt;
   }
 
   void _fling(double velocity) {
     // Spin with the finger's speed, slow down, then go back to idle turning.
+    _idleTicker.stop();
     final sim = FrictionSimulation(0.35, _spin.value, velocity);
     _spin.animateWith(sim).whenCompleteOrCancel(() {
       if (mounted && !_spin.isAnimating) _idle();
@@ -52,6 +65,7 @@ class _Logo3DState extends State<Logo3D> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    _idleTicker.dispose();
     _spin.dispose();
     _hop.dispose();
     super.dispose();
@@ -70,7 +84,10 @@ class _Logo3DState extends State<Logo3D> with TickerProviderStateMixin {
           _hop.forward(from: 0);
           _fling(_spin.velocity.abs() < 4 ? 9 : _spin.velocity + 6);
         },
-        onPanStart: (_) => _spin.stop(),
+        onPanStart: (_) {
+          _idleTicker.stop();
+          _spin.stop();
+        },
         onPanUpdate: (d) {
           _spin.value += d.delta.dx * 0.018;
           setState(() => _tiltX = (_tiltX - d.delta.dy * 0.01).clamp(-0.6, 0.4));
@@ -94,7 +111,7 @@ class _Logo3DState extends State<Logo3D> with TickerProviderStateMixin {
                     angle: _spin.value,
                     tiltX: _tiltX,
                     lift: lift,
-                    squash: h == 0 ? 1 : 1 + 0.06 * math.sin(h * math.pi * 2),
+                    squash: 1,
                   ),
                 );
               },
@@ -104,18 +121,6 @@ class _Logo3DState extends State<Logo3D> with TickerProviderStateMixin {
       ),
     );
   }
-}
-
-class _ConstantSpin extends Simulation {
-  final double start;
-  final double speed;
-  _ConstantSpin(this.start, this.speed);
-  @override
-  double x(double t) => start + speed * t;
-  @override
-  double dx(double t) => speed;
-  @override
-  bool isDone(double t) => false;
 }
 
 class _LogoPainter extends CustomPainter {
@@ -173,7 +178,7 @@ class _LogoPainter extends CustomPainter {
     );
 
     const slices = 12;
-    final depth = unit * 0.13;
+    final depth = unit * 0.18;
     final facing = math.cos(angle) * math.cos(tiltX);
     // Draw the far side first so nearer slices cover it.
     final order = List<int>.generate(slices + 1, (i) => i);
@@ -185,11 +190,10 @@ class _LogoPainter extends CustomPainter {
       final isFace = i == slices || i == 0;
       final isFront = (i == slices) == frontIsPositive;
       final m = Matrix4.translationValues(center.dx, center.dy, 0)
-        ..multiply(Matrix4.identity()..setEntry(3, 2, 0.12 / unit))
-        ..rotateZ(-0.16)
+        ..multiply(Matrix4.identity()..setEntry(3, 2, 0.09 / unit))
+        ..rotateZ(-0.21) // 12 degrees lean, like a globe
         ..rotateX(tiltX)
         ..rotateY(angle)
-        ..scaleByDouble(squash, 1 / squash, 1, 1)
         ..translateByDouble(-unit / 2, -unit / 2, z, 1)
         ..scaleByDouble(unit, unit, 1, 1);
       canvas.save();

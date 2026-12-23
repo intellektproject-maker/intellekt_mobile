@@ -105,7 +105,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       const FadeSlideIn(
                         offset: Offset(0, -18),
-                        child: Logo3D(size: 120),
+                        child: Logo3D(size: 124),
                       ),
                       FadeSlideIn(
                         index: 1,

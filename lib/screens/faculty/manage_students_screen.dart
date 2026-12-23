@@ -619,11 +619,14 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
         ],
       ),
     );
+    // The menu and dialog give focus back to the search box on close.
+    FocusManager.instance.primaryFocus?.unfocus();
     if (confirmed != true) return;
     try {
       await _api.delete('/students/${Uri.encodeComponent(roll)}');
       _message('Student deleted successfully.');
       await _loadData();
+      FocusManager.instance.primaryFocus?.unfocus();
     } catch (error) {
       _message('Could not delete student: ${_errorText(error)}');
     }

@@ -72,9 +72,13 @@ class _FeeScreenState extends State<FeeScreen> {
         constraints: const BoxConstraints(minHeight: 72),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFFF8FAFC),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Colors.white, AppTones.haze],
+          ),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppTones.mist),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -171,11 +175,11 @@ class _FeeScreenState extends State<FeeScreen> {
               : ElevatedButton(
                   onPressed: _handlePay,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2563EB),
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    minimumSize: const Size.fromHeight(46),
+                    minimumSize: const Size.fromHeight(50),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     elevation: 0,
                   ),
@@ -374,7 +378,7 @@ class _FeeScreenState extends State<FeeScreen> {
                 const Text(
                   'Fee Details',
                   style: TextStyle(
-                    color: Color(0xFF1D4ED8),
+                    color: AppColors.primary,
                     fontSize: 34,
                     fontWeight: FontWeight.w800,
                   ),
@@ -388,14 +392,9 @@ class _FeeScreenState extends State<FeeScreen> {
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.08),
-                            blurRadius: 8,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: AppTones.haze, width: 1.2),
+                        boxShadow: AppTones.depth(),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

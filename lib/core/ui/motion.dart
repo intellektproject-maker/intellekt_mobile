@@ -694,8 +694,10 @@ class _RingPainter extends CustomPainter {
           transform: const GradientRotation(-math.pi / 2),
           colors: onDark
               ? [AppTones.mist, color, color]
-              : [AppTones.periwinkle, color, AppColors.primary],
-          stops: const [0, 0.6, 1],
+              : [Color.lerp(AppTones.periwinkle, color, 0.5)!, color, AppColors.primary],
+          // Spread the colours over the drawn part only, so a short arc
+          // is not just the pale start of the gradient.
+          stops: [0, (v * 0.6).clamp(0.001, 1.0), v.clamp(0.002, 1.0)],
         ).createShader(rect),
     );
     // Glossy highlight along the inner edge.

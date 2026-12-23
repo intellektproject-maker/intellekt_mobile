@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/depth.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../core/widgets/custom_button.dart';
@@ -72,7 +73,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     final last = _currentPage == _pages.length - 1;
     return Scaffold(
       backgroundColor: Colors.white,
-      body: AuroraBackground(
+      body: ParallaxBackground(
         child: SafeArea(
           child: Column(
             children: [

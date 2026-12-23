@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/depth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -89,8 +90,8 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final loading = context.watch<AuthProvider>().isLoading;
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: AuroraBackground(
+      backgroundColor: AppColors.background,
+      body: ParallaxBackground(
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -101,8 +102,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   key: _formKey,
                   child: Column(
                     children: [
-                      const SizedBox(height: 24),
+                      const FadeSlideIn(
+                        offset: Offset(0, -18),
+                        child: Scene3DSlot(
+                          kind: SceneKind.graduationCap,
+                          height: 200,
+                        ),
+                      ),
                       FadeSlideIn(
+                        index: 1,
                         offset: const Offset(0, -18),
                         child: const _FloatingMark(),
                       ),

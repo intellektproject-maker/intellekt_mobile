@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/depth.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -70,11 +71,13 @@ class _StudentDashboardState extends State<StudentDashboard> {
     return Scaffold(
       backgroundColor: AppColors.background,
       drawer: _StudentDrawer(rollNo: _rollNo),
-      body: SafeArea(
-        child: _buildBody(
-          studentProvider,
-          marksProvider,
-          attendanceProvider,
+      body: ParallaxBackground(
+        child: SafeArea(
+          child: _buildBody(
+            studentProvider,
+            marksProvider,
+            attendanceProvider,
+          ),
         ),
       ),
     );
@@ -170,6 +173,11 @@ class _StudentDashboardState extends State<StudentDashboard> {
           ),
         ],
       ),
+      const Scene3DSlot(
+        kind: SceneKind.books,
+        height: 200,
+        fallbackIcon: Icons.auto_stories_rounded,
+      ),
       HeroHeader(
         name: name,
         role: 'Student',
@@ -190,6 +198,12 @@ class _StudentDashboardState extends State<StudentDashboard> {
         ready: attendanceReady,
         loading: attendanceProvider.isLoading,
         percentage: attendanceProvider.attendancePercentage,
+        present: attendanceProvider.attendance
+            .where((r) => r['status']?.toString().trim().toLowerCase() == 'present')
+            .length,
+        absent: attendanceProvider.attendance
+            .where((r) => r['status']?.toString().trim().toLowerCase() == 'absent')
+            .length,
         onTap: _openAttendance,
       ),
       const SectionTitle('Quick access'),
@@ -248,14 +262,83 @@ class _AttendanceHighlight extends StatelessWidget {
   final bool ready;
   final bool loading;
   final double percentage;
+  final int present;
+  final int absent;
   final VoidCallback onTap;
 
   const _AttendanceHighlight({
     required this.ready,
     required this.loading,
     required this.percentage,
+    required this.present,
+    required this.absent,
     required this.onTap,
   });
+
+  Widget _openPill() => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            color: AppTones.haze,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'View details',
+                style: TextStyle(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12.5,
+                ),
+              ),
+              SizedBox(width: 4),
+              Icon(Icons.arrow_forward_rounded, size: 15, color: AppColors.primary),
+            ],
+          ),
+        ),
+      );
+
+  Widget _back() => Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: AppTones.header,
+          borderRadius: BorderRadius.circular(26),
+          boxShadow: AppTones.depth(1.2),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Attendance breakdown',
+              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+            ),
+            const Spacer(),
+            Row(
+              children: [
+                for (final (label, value, color) in [
+                  ('Present', present, const Color(0xFF7EE2A0)),
+                  ('Absent', absent, const Color(0xFFFF9C9C)),
+                  ('Total', present + absent, Colors.white),
+                ])
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        CountUp(value, style: TextStyle(color: color, fontSize: 26, fontWeight: FontWeight.w900)),
+                        Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+            const Spacer(),
+            const Text('Tap to flip back', style: TextStyle(color: Colors.white54, fontSize: 11.5)),
+          ],
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -265,9 +348,9 @@ class _AttendanceHighlight extends StatelessWidget {
         : pct >= 75
             ? ('Good going, stay consistent', Icons.thumb_up_alt_rounded)
             : ('Let\'s improve your attendance', Icons.trending_up_rounded);
-    return Pressable(
-      onTap: onTap,
-      child: Container(
+    return FlipCard(
+      back: _back(),
+      front: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -322,28 +405,7 @@ class _AttendanceHighlight extends StatelessWidget {
                       style: const TextStyle(color: AppColors.textSecondary),
                     ),
                   const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                    decoration: BoxDecoration(
-                      color: AppTones.haze,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'View details',
-                          style: TextStyle(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12.5,
-                          ),
-                        ),
-                        SizedBox(width: 4),
-                        Icon(Icons.arrow_forward_rounded, size: 15, color: AppColors.primary),
-                      ],
-                    ),
-                  ),
+                  _openPill(),
                 ],
               ),
             ),
@@ -510,7 +572,7 @@ class _DashboardCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Pressable(
+    return TiltCard(
       onTap: onTap,
       child: Container(
         width: double.infinity,

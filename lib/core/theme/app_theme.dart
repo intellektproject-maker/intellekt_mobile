@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../constants/colors.dart';
 import '../constants/app_sizes.dart';
 import 'text_theme.dart';
+import '../ui/depth.dart';
 import '../ui/motion.dart';
 
 /// ===========================================================
@@ -41,8 +42,8 @@ class AppTheme {
 
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: AppPageTransitionsBuilder(),
-          TargetPlatform.iOS: AppPageTransitionsBuilder(),
+          TargetPlatform.android: DepthPageTransitionsBuilder(),
+          TargetPlatform.iOS: DepthPageTransitionsBuilder(),
         },
       ),
 

@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/depth.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:async';
 
@@ -471,7 +472,7 @@ class _FacultyProfileState extends State<FacultyProfile> {
         foregroundColor: AppColors.primary,
         elevation: 0,
       ),
-      body: SafeArea(child: _buildBody()),
+      body: ParallaxBackground(child: SafeArea(child: _buildBody())),
     );
   }
 
@@ -482,29 +483,14 @@ class _FacultyProfileState extends State<FacultyProfile> {
 
     if (_error != null) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.error_outline_rounded,
-                size: 48,
-                color: AppColors.primary,
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Unable to load faculty profile',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 8),
-              Text(_error!, textAlign: TextAlign.center),
-              const SizedBox(height: 18),
-              FilledButton(
-                onPressed: _loadEverything,
-                child: const Text('Retry'),
-              ),
-            ],
+        child: AnimatedEmptyState(
+          icon: Icons.cloud_off_rounded,
+          title: 'Unable to load faculty profile',
+          message: _error!,
+          action: FilledButton.icon(
+            onPressed: _loadEverything,
+            icon: const Icon(Icons.refresh_rounded),
+            label: const Text('Retry'),
           ),
         ),
       );
@@ -524,7 +510,14 @@ class _FacultyProfileState extends State<FacultyProfile> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            FadeSlideIn(child: _ProfileHeader(faculty: faculty, isAdmin: _isAdmin)),
+            FadeSlideIn(
+              child: Scene3DSlot(
+                kind: _isAdmin ? SceneKind.trophy : SceneKind.calendar,
+                height: 200,
+                fallbackIcon: _isAdmin ? Icons.workspace_premium_rounded : Icons.co_present_rounded,
+              ),
+            ),
+            FadeSlideIn(index: 1, child: _ProfileHeader(faculty: faculty, isAdmin: _isAdmin)),
             const SizedBox(height: 20),
             FadeSlideIn(index: 1, child: _SectionCard(
               title: 'Personal Details',
@@ -975,8 +968,11 @@ class _FacultyProfileState extends State<FacultyProfile> {
         notification: _notifications.contains('tasks'),
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => FacultyTasksScreen(facultyId: _id, facultyOnly: true)))),
     ];
-    return GridView.count(crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12,
-      shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), childAspectRatio: 1.12, children: staggered(boxes, start: 6));
+    return Column(
+      children: staggered([
+        for (final b in boxes) Padding(padding: const EdgeInsets.only(bottom: 12), child: b),
+      ], start: 6),
+    );
   }
 
   String _formatDate(DateTime date) {
@@ -1286,60 +1282,72 @@ class _TaskBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
+    final icon = title.toLowerCase().contains('notification')
+        ? Icons.notifications_active_rounded
+        : Icons.task_alt_rounded;
+    return TiltCard(
       onTap: onTap,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: active
-              ? AppColors.primary.withValues(alpha: 0.06)
-              : AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
           border: Border.all(
-            color: active ? AppColors.primary : AppColors.border,
+            color: active ? AppColors.primary : AppTones.haze,
+            width: 1.2,
           ),
-          boxShadow: const [
-            BoxShadow(
-              blurRadius: 8,              offset: Offset(0, 3),
-              color: Color(0x14000000),
-            ),
-          ],
         ),
         child: Row(
           children: [
+            FloatAbove(
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  FeatureTile.iconBuilder?.call(icon, AppTones.royal) ??
+                      Container(
+                        width: 50,
+                        height: 50,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          gradient: const LinearGradient(
+                            colors: [AppTones.royal, AppTones.navy],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppTones.royal.withValues(alpha: 0.35),
+                              blurRadius: 12,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: Icon(icon, color: Colors.white),
+                      ),
+                  if (notification)
+                    const Positioned(top: -3, right: -3, child: _PulsingDot()),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.primary,
-                            fontSize: 14,
-                            height: 1.15,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      if (notification)
-                        Container(
-                          width: 10,
-                          height: 10,
-                          decoration: const BoxDecoration(
-                            color: Colors.red,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                    ],
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 14.5,
+                      height: 1.15,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Text(
                     description,
                     maxLines: 3,
@@ -1347,17 +1355,11 @@ class _TaskBox extends StatelessWidget {
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 12,
-                      height: 1.2,
+                      height: 1.25,
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(width: 12),
-            Icon(
-              active ? Icons.keyboard_arrow_up : Icons.arrow_forward_ios,
-              size: 18,
-              color: AppColors.primary,
             ),
           ],
         ),

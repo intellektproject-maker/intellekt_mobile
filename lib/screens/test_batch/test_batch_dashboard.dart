@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/depth.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -73,7 +74,7 @@ class _TestBatchDashboardState extends State<TestBatchDashboard> {
           ),
         ],
       ),
-      body: RefreshIndicator(
+      body: ParallaxBackground(child: RefreshIndicator(
         onRefresh: () => provider.load(_rollNo),
         child: provider.isLoading && provider.student == null
             ? const SkeletonList(count: 5)
@@ -92,9 +93,15 @@ class _TestBatchDashboardState extends State<TestBatchDashboard> {
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(20, 20, 20, 36),
                     children: staggered([
+                      const Scene3DSlot(
+                        kind: SceneKind.trophy,
+                        height: 200,
+                        fallbackIcon: Icons.emoji_events_rounded,
+                      ),
                       _ProfileCard(student: provider.student ?? {}),
                       const SizedBox(height: 16),
-                      Pressable(
+                      TiltCard(
+                        borderRadius: BorderRadius.circular(24),
                         onTap: () => context.push(AppRoutes.testBatchRegistration),
                         child: Container(
                           padding: const EdgeInsets.all(18),
@@ -171,7 +178,7 @@ class _TestBatchDashboardState extends State<TestBatchDashboard> {
                       ),
                     ]),
                   ),
-      ),
+      )),
     );
   }
 }
@@ -196,7 +203,7 @@ class _AcademicSummaryLauncher extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final number = double.tryParse(value.replaceAll('%', ''));
-    return Pressable(
+    return TiltCard(
       onTap: () => context.push(route),
       child: Container(
         padding: const EdgeInsets.all(16),

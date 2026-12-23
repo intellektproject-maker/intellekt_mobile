@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:intellekt_mobile/core/ui/depth.dart';
 import 'package:flutter/services.dart';
 
 import '../constants/colors.dart';
@@ -670,6 +671,19 @@ class _RingPainter extends CustomPainter {
     canvas.drawArc(rect, 0, 2 * math.pi, false,
         p..color = track ?? color.withValues(alpha: 0.12));
     if (v <= 0) return;
+    // Soft drop shadow under the arc so the ring stands off the card.
+    canvas.drawArc(
+      rect.shift(const Offset(0, 3)),
+      -math.pi / 2,
+      2 * math.pi * v,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..strokeCap = StrokeCap.round
+        ..color = (onDark ? Colors.black : AppTones.navy).withValues(alpha: 0.22)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    );
     canvas.drawArc(
       rect,
       -math.pi / 2,
@@ -683,6 +697,18 @@ class _RingPainter extends CustomPainter {
               : [AppTones.periwinkle, color, AppColors.primary],
           stops: const [0, 0.6, 1],
         ).createShader(rect),
+    );
+    // Glossy highlight along the inner edge.
+    canvas.drawArc(
+      rect.deflate(stroke * 0.22),
+      -math.pi / 2,
+      2 * math.pi * v,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke * 0.22
+        ..strokeCap = StrokeCap.round
+        ..color = Colors.white.withValues(alpha: 0.35),
     );
   }
 
@@ -747,7 +773,11 @@ class HeroHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final first = name.trim().isEmpty ? '' : name.trim().split(' ').first;
     final initial = first.isEmpty ? '?' : first[0].toUpperCase();
-    return ClipRRect(
+    return TiltCard(
+      maxTilt: 0.07,
+      haptic: false,
+      borderRadius: BorderRadius.circular(28),
+      child: ClipRRect(
       borderRadius: BorderRadius.circular(28),
       child: AuroraBackground(
         dark: true,
@@ -762,7 +792,7 @@ class HeroHeader extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  _PulseAvatar(initial: initial),
+                  FloatAbove(lift: 6, child: _PulseAvatar(initial: initial)),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
@@ -817,6 +847,7 @@ class HeroHeader extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 
@@ -995,6 +1026,12 @@ class FeatureTile extends StatelessWidget {
   final VoidCallback? onTap;
   final Color? tint;
 
+  /// Replaces the gradient icon badge (e.g. with a small 3D object).
+  final Widget? iconSlot;
+
+  /// Optional builder for a light 3D tile icon. Set once by the 3D engine.
+  static Widget Function(IconData icon, Color tint)? iconBuilder;
+
   const FeatureTile({
     super.key,
     required this.icon,
@@ -1002,12 +1039,13 @@ class FeatureTile extends StatelessWidget {
     this.subtitle,
     this.onTap,
     this.tint,
+    this.iconSlot,
   });
 
   @override
   Widget build(BuildContext context) {
     final c = tint ?? AppTones.royal;
-    return Pressable(
+    return TiltCard(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -1022,7 +1060,7 @@ class FeatureTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                Container(
+                FloatAbove(child: iconSlot ?? FeatureTile.iconBuilder?.call(icon, c) ?? Container(
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
@@ -1041,7 +1079,7 @@ class FeatureTile extends StatelessWidget {
                     ],
                   ),
                   child: Icon(icon, color: Colors.white, size: 24),
-                ),
+                )),
                 const Spacer(),
                 Container(
                   width: 30,

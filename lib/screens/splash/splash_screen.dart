@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/depth.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:async';
 
@@ -77,7 +78,7 @@ class _SplashScreenState extends State<SplashScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const Positioned.fill(child: AuroraBackground()),
+          const Positioned.fill(child: ParallaxBackground(child: SizedBox.expand())),
           const Positioned.fill(child: CustomPaint(painter: _WavePainter())),
           SafeArea(
             child: LayoutBuilder(

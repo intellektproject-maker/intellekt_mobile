@@ -4,7 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../constants/colors.dart';
+import 'depth.dart';
 import 'motion.dart';
+
+/// App-wide pulses that fire when a save succeeds or fails. Buttons that
+/// were just busy listen to these to show a tick or a gentle shake.
+class SaveFeedback {
+  SaveFeedback._();
+  static final ValueNotifier<int> success = ValueNotifier(0);
+  static final ValueNotifier<int> failure = ValueNotifier(0);
+}
 
 /// Watches every SnackBar the app shows. When the message reports a
 /// successful save ("saved", "submitted", "assigned", ...) a check mark pops
@@ -43,8 +52,10 @@ class _FeedbackMessengerState extends ScaffoldMessengerState {
       if (_success.hasMatch(text) && !_failure.hasMatch(text)) {
         HapticFeedback.mediumImpact();
         _checkKey.currentState?.play();
+        SaveFeedback.success.value++;
       } else if (_failure.hasMatch(text)) {
         HapticFeedback.heavyImpact();
+        SaveFeedback.failure.value++;
       }
     }
     return controller;
@@ -90,8 +101,11 @@ class _CheckLayerState extends State<_CheckLayer>
     duration: const Duration(milliseconds: 1300),
   );
 
+  int _burst = 0;
+
   void play() {
     if (!mounted) return;
+    setState(() => _burst++);
     _c.forward(from: 0);
   }
 
@@ -116,12 +130,18 @@ class _CheckLayerState extends State<_CheckLayer>
         return Opacity(
           opacity: fade,
           child: Center(
-            child: SizedBox(
-              width: 220,
-              height: 220,
-              child: CustomPaint(
-                painter: _CheckPainter(pop, draw, ripple),
-              ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                ConfettiBurst(key: ValueKey(_burst), size: 300),
+                SizedBox(
+                  width: 220,
+                  height: 220,
+                  child: CustomPaint(
+                    painter: _CheckPainter(pop, draw, ripple),
+                  ),
+                ),
+              ],
             ),
           ),
         );

@@ -24,7 +24,8 @@ class _Logo3DState extends State<Logo3D> with TickerProviderStateMixin {
     vsync: this,
     duration: const Duration(milliseconds: 520),
   );
-  double _tiltX = -0.18;
+  static const double _restTilt = -0.38;
+  double _tiltX = _restTilt;
   static const double _idleSpeed = 0.9; // radians per second
 
   @override
@@ -77,7 +78,7 @@ class _Logo3DState extends State<Logo3D> with TickerProviderStateMixin {
         onPanEnd: (d) {
           HapticFeedback.selectionClick();
           _fling(d.velocity.pixelsPerSecond.dx * 0.018);
-          setState(() => _tiltX = -0.18);
+          setState(() => _tiltX = _restTilt);
         },
         child: SizedBox(
           width: s * 1.5,
@@ -172,7 +173,7 @@ class _LogoPainter extends CustomPainter {
     );
 
     const slices = 12;
-    final depth = unit * 0.16;
+    final depth = unit * 0.13;
     final facing = math.cos(angle) * math.cos(tiltX);
     // Draw the far side first so nearer slices cover it.
     final order = List<int>.generate(slices + 1, (i) => i);
@@ -184,7 +185,8 @@ class _LogoPainter extends CustomPainter {
       final isFace = i == slices || i == 0;
       final isFront = (i == slices) == frontIsPositive;
       final m = Matrix4.translationValues(center.dx, center.dy, 0)
-        ..multiply(Matrix4.identity()..setEntry(3, 2, 0.0022 / (unit / 150)))
+        ..multiply(Matrix4.identity()..setEntry(3, 2, 0.12 / unit))
+        ..rotateZ(-0.16)
         ..rotateX(tiltX)
         ..rotateY(angle)
         ..scaleByDouble(squash, 1 / squash, 1, 1)

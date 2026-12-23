@@ -403,6 +403,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
     // dialog route is still completing its reverse animation, causing a
     // Flutter inherited-element/dependent assertion on some devices.
     var requestedText = student.marks.text;
+    FocusManager.instance.primaryFocus?.unfocus();
     final requested = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -594,6 +595,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
 
   Future<bool> _confirmAbsent(List<_TestBatchMarkStudent> absent) async {
     if (absent.isEmpty) return true;
+    FocusManager.instance.primaryFocus?.unfocus();
     return await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -617,6 +619,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
   }
 
   Future<bool> _confirmSubmit() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     return await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(

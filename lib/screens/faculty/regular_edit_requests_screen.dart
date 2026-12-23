@@ -141,6 +141,7 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
   }
 
   Future<void> _review(Map<String, dynamic> request, String decision) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -182,6 +183,7 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
   Future<void> _apply(Map<String, dynamic> request) async {
     final type = (request['record_type'] ?? '').toString();
     final controller = TextEditingController();
+    FocusManager.instance.primaryFocus?.unfocus();
     final value = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(

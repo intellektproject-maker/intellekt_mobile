@@ -206,6 +206,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
   }
 
   Future<void> _showForm() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -405,6 +406,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
   }
 
   Future<void> _delete(String roll) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(

@@ -116,6 +116,7 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
       final className = split >= 0 ? combined.substring(split + 1).trim() : '-';
       final academicYearFrom = (enquiry['academic_year_from'] ?? '').toString().trim();
       final academicYearTo = (enquiry['academic_year_to'] ?? '').toString().trim();
+      FocusManager.instance.primaryFocus?.unfocus();
       final decision = await showDialog<String>(
         context: context,
         barrierDismissible: false,
@@ -227,6 +228,7 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
     final id = enquiry['id'];
     if (id == null) return;
 
+    FocusManager.instance.primaryFocus?.unfocus();
     final reason = await showDialog<String>(
       context: context,
       barrierDismissible: false,
@@ -305,6 +307,7 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
     final rejectionComment = value('reason') != '-'
         ? value('reason')
         : value('comment');
+    FocusManager.instance.primaryFocus?.unfocus();
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -400,6 +403,7 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
   Future<void> _deleteEnquiry(Map<String, dynamic> enquiry) async {
     final id = enquiry['id'];
     if (id == null) return;
+    FocusManager.instance.primaryFocus?.unfocus();
     final confirmed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
       title: const Text('Delete enquiry?'),
       content: Text('Permanently delete the enquiry for ${enquiry['student_name'] ?? 'this student'}? This cannot be undone.'),

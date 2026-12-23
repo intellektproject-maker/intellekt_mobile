@@ -147,6 +147,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
 
   Future<void> _deleteTest(Map<String, dynamic> test) async {
     final testCode = (test['test_code'] ?? 'this test').toString();
+    FocusManager.instance.primaryFocus?.unfocus();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -230,6 +231,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
       'writing_close_date': DateTime.tryParse(_date(test['writing_close_date'])),
     };
     String? validation;
+    FocusManager.instance.primaryFocus?.unfocus();
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(

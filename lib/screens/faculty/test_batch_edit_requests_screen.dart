@@ -150,6 +150,7 @@ class _TestBatchEditRequestsScreenState
   Future<void> _applyApproved(Map<String, dynamic> request) async {
     final type = (request['record_type'] ?? '').toString();
     final controller = TextEditingController();
+    FocusManager.instance.primaryFocus?.unfocus();
     final value = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(

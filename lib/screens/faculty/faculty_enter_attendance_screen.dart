@@ -196,6 +196,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
       setState(() => _editDrafts[roll] = _savedAttendance[roll] ?? 'Present');
       return;
     }
+    FocusManager.instance.primaryFocus?.unfocus();
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -261,6 +262,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
       _show(existing['status'] == 'Approved' ? 'Overall attendance edit is approved.' : 'An overall attendance edit request is already pending.');
       return;
     }
+    FocusManager.instance.primaryFocus?.unfocus();
     final confirm = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
       title: const Text('Request overall edit access'),
       content: Text('Request admin approval to edit all saved attendance for the selected class, subject and date ($_dateKey)?'),
@@ -330,6 +332,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
   Future<void> _finishOverallAttendanceEdit() async {
     final request = _overallAttendanceRequest;
     if (!_overallAttendanceApproved || request == null) return;
+    FocusManager.instance.primaryFocus?.unfocus();
     final confirm = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
       title: const Text('Finish overall edit?'),
       content: const Text('This will close the overall attendance edit permission. Further changes will need new admin approval.'),
@@ -367,6 +370,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
     } catch (e) {
       final message = readableError(e);
       if (mounted && message.toLowerCase().contains('duplicate')) {
+        FocusManager.instance.primaryFocus?.unfocus();
         final confirm = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
           title: const Text('Attendance already exists'),
           content: const Text('Overwrite the attendance already recorded for this class, subject and date?'),

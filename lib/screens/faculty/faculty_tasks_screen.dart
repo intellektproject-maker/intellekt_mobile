@@ -103,6 +103,7 @@ class _FacultyTasksScreenState extends State<FacultyTasksScreen> with SingleTick
   }
 
   Future<void> _delete(FacultyTaskModel task) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
       title: const Text('Delete task?'), content: const Text('This task will be permanently deleted.'),
       actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
@@ -115,6 +116,7 @@ class _FacultyTasksScreenState extends State<FacultyTasksScreen> with SingleTick
 
   Future<void> _reassign(FacultyTaskModel task) async {
     if (_faculty.isEmpty) { _message('Faculty list is unavailable.'); return; }
+    FocusManager.instance.primaryFocus?.unfocus();
     final selected = await showDialog<FacultyModel>(context: context, builder: (ctx) => SimpleDialog(
       title: const Text('Reassign task'),
       children: _faculty.map((f) => SimpleDialogOption(

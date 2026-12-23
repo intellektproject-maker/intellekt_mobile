@@ -134,6 +134,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   }
 
   Future<void> _requestMarkEdit(_RegularMarkStudent student) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -186,6 +187,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       setState(() => _message = 'Overall edit access is already approved for this test.');
       return;
     }
+    FocusManager.instance.primaryFocus?.unfocus();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -423,6 +425,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   }
 
   Future<bool> _showMissing(List<_RegularMarkStudent> missing) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     return await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -437,6 +440,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
 
   Future<bool> _confirmAbsent(List<_RegularMarkStudent> absent) async {
     if (absent.isEmpty) return true;
+    FocusManager.instance.primaryFocus?.unfocus();
     return await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -460,6 +464,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   }
 
   Future<bool> _confirmSubmit() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     return await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -595,6 +600,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
     }
     String format = 'PDF';
     bool withColour = true;
+    FocusManager.instance.primaryFocus?.unfocus();
     final choice = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(

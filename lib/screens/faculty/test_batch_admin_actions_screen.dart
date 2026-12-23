@@ -63,7 +63,7 @@ class _TestBatchAdminActionsScreenState extends State<TestBatchAdminActionsScree
     if (!_isAuthorized) {
       return Scaffold(
         appBar: GradientAppBar(title: const Text('Test Batch Administration')),
-        body: const Center(child: Text('Access denied. This screen is for IG001, IG002, and faculty IG003 onward.')),
+        body: PageReveal(child: const Center(child: Text('Access denied. This screen is for IG001, IG002, and faculty IG003 onward.'))),
       );
     }
     return Scaffold(
@@ -90,14 +90,14 @@ class _TestBatchAdminActionsScreenState extends State<TestBatchAdminActionsScree
           ],
         ),
       ),
-      body: TabBarView(
+      body: PageReveal(child: TabBarView(
         controller: _tabs,
         children: [
           _PostTestTab(api: _api, adminId: widget.adminId),
           _EnterMarksTab(api: _api, adminId: widget.adminId),
           _AttendanceTab(api: _api, adminId: widget.adminId),
         ],
-      ),
+      )),
     );
   }
 }

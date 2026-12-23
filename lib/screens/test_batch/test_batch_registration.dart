@@ -588,7 +588,7 @@ class _TestBatchRegistrationScreenState
         foregroundColor: Colors.white,
         title: Text(title),
       ),
-      body: RefreshIndicator(
+      body: PageReveal(child: RefreshIndicator(
         onRefresh: _loadTests,
         child: _loading
             ? ListView(children: const [
@@ -630,7 +630,7 @@ class _TestBatchRegistrationScreenState
                                 separatorBuilder: (_, __) => const SizedBox(height: 12),
                                 itemBuilder: (context, index) => index < 6 ? FadeSlideIn(index: index, child: _testCard(visibleTests[index])) : _testCard(visibleTests[index]),
                               ),
-      ),
+      )),
     );
   }
 

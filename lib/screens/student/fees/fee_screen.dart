@@ -336,7 +336,7 @@ class _FeeScreenState extends State<FeeScreen> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
-      body: Consumer<FeeProvider>(
+      body: PageReveal(child: Consumer<FeeProvider>(
         builder: (context, provider, child) {
           if (provider.isLoading) {
             return const Center(child: AppLoader());
@@ -445,7 +445,7 @@ class _FeeScreenState extends State<FeeScreen> {
             ),
           );
         },
-      ),
+      )),
     );
   }
 }

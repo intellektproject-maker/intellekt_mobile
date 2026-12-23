@@ -84,7 +84,7 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
     const primary = Color(0xFF000153);
     return Scaffold(
       appBar: GradientAppBar(title: const Text('Date Change Request Tracking'), backgroundColor: primary, foregroundColor: Colors.white),
-      body: _loading ? const Center(child: AppLoader()) : ListView(
+      body: PageReveal(child: _loading ? const Center(child: AppLoader()) : ListView(
         padding: const EdgeInsets.all(18),
         children: [
           const Text('Find Regular Student', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: primary)),
@@ -175,7 +175,7 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
             ));
           }),
         ],
-      ),
+      )),
     );
   }
 }

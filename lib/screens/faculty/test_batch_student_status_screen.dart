@@ -224,7 +224,7 @@ class _TestBatchStudentStatusScreenState extends State<TestBatchStudentStatusScr
         title: const Text('Test Batch Student Status',
           style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800)),
       ),
-      body: RefreshIndicator(
+      body: PageReveal(child: RefreshIndicator(
         color: AppColors.primary,
         onRefresh: _loadFilters,
         child: _loading
@@ -249,7 +249,7 @@ class _TestBatchStudentStatusScreenState extends State<TestBatchStudentStatusScr
                   ],
                 ],
               ),
-      ),
+      )),
     );
   }
 

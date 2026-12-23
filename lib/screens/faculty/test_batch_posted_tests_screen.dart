@@ -355,7 +355,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
       backgroundColor: AppColors.surface,
       actions: [IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh))],
     ),
-    body: _loading
+    body: PageReveal(child: _loading
         ? const Center(child: AppLoader())
         : RefreshIndicator(
             onRefresh: _load,
@@ -509,7 +509,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
                 }),
               ],
             ),
-          ),
+          )),
   );
 }
 

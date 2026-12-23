@@ -70,7 +70,7 @@ class _RegisteredStudentsScreenState extends State<RegisteredStudentsScreen> {
         backgroundColor: AppColors.surface,
         actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh), tooltip: 'Refresh')],
       ),
-      body: SafeArea(
+      body: PageReveal(child: SafeArea(
         child: Column(children: [
           Padding(
             padding: const EdgeInsets.all(16),
@@ -148,7 +148,7 @@ class _RegisteredStudentsScreenState extends State<RegisteredStudentsScreen> {
                       ),
           ),
         ]),
-      ),
+      )),
     );
   }
 }

@@ -205,7 +205,7 @@ class _FacultyEnquiryFormScreenState extends State<FacultyEnquiryFormScreen> {
         foregroundColor: AppColors.primary,
         backgroundColor: AppColors.surface,
       ),
-      body: Form(
+      body: PageReveal(child: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -287,7 +287,7 @@ class _FacultyEnquiryFormScreenState extends State<FacultyEnquiryFormScreen> {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 }

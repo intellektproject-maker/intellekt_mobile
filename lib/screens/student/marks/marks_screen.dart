@@ -111,7 +111,7 @@ class _MarksScreenState extends State<MarksScreen> {
         ),
       ),
 
-      body: _isLoading
+      body: PageReveal(child: _isLoading
           ? const SkeletonList(count: 5)
           : SingleChildScrollView(
         padding: const EdgeInsets.symmetric(
@@ -183,7 +183,7 @@ class _MarksScreenState extends State<MarksScreen> {
             const SizedBox(height: 30),
           ],
         ),
-      ),
+      )),
     );
   }
 }

@@ -21,7 +21,7 @@ class TestBatchAcademicOverviewScreen extends StatelessWidget {
         foregroundColor: Colors.white,
         title: const Text('Academic Overview'),
       ),
-      body: ListView(
+      body: PageReveal(child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           const Text(
@@ -50,7 +50,7 @@ class TestBatchAcademicOverviewScreen extends StatelessWidget {
             onTap: () => context.push(AppRoutes.testBatchAttendance),
           ),
         ],
-      ),
+      )),
     );
   }
 }

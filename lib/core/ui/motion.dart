@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:intellekt_mobile/core/ui/depth.dart';
+import 'package:intellekt_mobile/core/ui/three_d/widgets.dart';
 import 'package:flutter/services.dart';
 
 import '../constants/colors.dart';
@@ -1265,7 +1266,8 @@ class GradientAppBar extends AppBar {
     super.leading,
     super.automaticallyImplyLeading,
     super.title,
-    super.actions,
+    List<Widget>? actions,
+    Object3DKind? object,
     super.bottom,
     super.elevation,
     super.scrolledUnderElevation,
@@ -1282,6 +1284,15 @@ class GradientAppBar extends AppBar {
     super.titleTextStyle,
     super.systemOverlayStyle,
   }) : super(
+          actions: object == null
+              ? actions
+              : [
+                  ...?actions,
+                  Padding(
+                    padding: const EdgeInsets.only(right: 10, left: 2),
+                    child: Object3DIcon(object, size: 40, active: true, onDark: true),
+                  ),
+                ],
           flexibleSpace: (backgroundColor == null ||
                   backgroundColor == AppColors.primary)
               ? const _AppBarGradient()
@@ -1304,6 +1315,59 @@ class _AppBarGradient extends StatelessWidget {
         ),
       ),
       child: SizedBox.expand(),
+    );
+  }
+}
+
+
+/// The page body rises in softly when a page opens (about 320 ms).
+/// Nothing in it is blocked while it moves.
+class PageReveal extends StatefulWidget {
+  final Widget child;
+  const PageReveal({super.key, required this.child});
+
+  @override
+  State<PageReveal> createState() => _PageRevealState();
+}
+
+class _PageRevealState extends State<PageReveal>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 320),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_c.status == AnimationStatus.dismissed) {
+      if (reduceMotion(context)) {
+        _c.value = 1;
+      } else {
+        _c.forward();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      child: widget.child,
+      builder: (context, child) {
+        final t = Curves.easeOutCubic.transform(_c.value);
+        if (t >= 1) return child!;
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(offset: Offset(0, 14 * (1 - t)), child: child),
+        );
+      },
     );
   }
 }

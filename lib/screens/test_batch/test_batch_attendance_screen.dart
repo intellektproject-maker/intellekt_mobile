@@ -33,7 +33,7 @@ class TestBatchAttendanceScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: GradientAppBar(backgroundColor: AppColors.primary, foregroundColor: Colors.white, title: const Text('Attendance')),
-      body: ListView(
+      body: PageReveal(child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           const SizedBox(height: 4),
@@ -69,7 +69,7 @@ class TestBatchAttendanceScreen extends StatelessWidget {
                 style: TextStyle(color: Color(0xFF6B7280)),
               ),
             ),        ],
-      ),
+      )),
     );
   }
 }
@@ -161,7 +161,7 @@ class _SubjectAttendanceScreen extends StatelessWidget {
         foregroundColor: Colors.white,
         title: Text(subject + ' Attendance'),
       ),
-      body: ListView(
+      body: PageReveal(child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           const SizedBox(height: 4),
@@ -193,7 +193,7 @@ class _SubjectAttendanceScreen extends StatelessWidget {
               );
             }),
         ],
-      ),
+      )),
     );
   }
 }

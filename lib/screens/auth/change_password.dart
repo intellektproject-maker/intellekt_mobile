@@ -82,7 +82,7 @@ class _ChangePasswordScreenState
         title: const Text("Change Password"),
         centerTitle: true,
       ),
-      body: SafeArea(
+      body: PageReveal(child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(
             AppSizes.paddingLarge,
@@ -165,7 +165,7 @@ class _ChangePasswordScreenState
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 }

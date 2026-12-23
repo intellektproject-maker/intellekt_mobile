@@ -192,7 +192,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
         elevation: 0,
         title: const Text('INTELLEKT', style: TextStyle(fontWeight: FontWeight.bold)),
       ),
-      body: SafeArea(child: _buildBody(provider)),
+      body: PageReveal(child: SafeArea(child: _buildBody(provider))),
     );
   }
 

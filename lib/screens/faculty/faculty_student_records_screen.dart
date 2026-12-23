@@ -201,7 +201,7 @@ class _FacultyStudentRecordsScreenState extends State<FacultyStudentRecordsScree
             ],
           ),
         ),
-        body: TabBarView(children: [
+        body: PageReveal(child: TabBarView(children: [
           ListView(padding: const EdgeInsets.all(16), children: [
         Card(color: AppColors.surface, elevation: 0, child: Padding(padding: const EdgeInsets.all(16), child: Column(children: [
           if (_loadingClasses) const LinearProgressIndicator(),
@@ -234,7 +234,7 @@ class _FacultyStudentRecordsScreenState extends State<FacultyStudentRecordsScree
         ))),
           ]),
           FacultyManageAttendanceScreen(facultyId: widget.facultyId, embedded: true),
-        ]),
+        ])),
       ),
     );
   }

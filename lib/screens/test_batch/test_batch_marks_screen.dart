@@ -44,7 +44,7 @@ class TestBatchMarksScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: GradientAppBar(backgroundColor: AppColors.primary, foregroundColor: Colors.white, title: const Text('Marks')),
-      body: ListView(
+      body: PageReveal(child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           const SizedBox(height: 4),
@@ -77,7 +77,7 @@ class TestBatchMarksScreen extends StatelessWidget {
               ),
             ),
         ],
-      ),
+      )),
     );
   }
 
@@ -221,7 +221,7 @@ class _SubjectMarksScreen extends StatelessWidget {
         foregroundColor: Colors.white,
         title: Text(subject + ' Marks'),
       ),
-      body: ListView(
+      body: PageReveal(child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           _SummaryCard(
@@ -238,7 +238,7 @@ class _SubjectMarksScreen extends StatelessWidget {
               attendanceMismatch: hasAttendanceMismatch(mark),
             )),
         ],
-      ),
+      )),
     );
   }
 }

@@ -158,7 +158,7 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: GradientAppBar(title: const Text('Attendance Report'), foregroundColor: AppColors.primary, backgroundColor: AppColors.surface, actions: [IconButton(onPressed: () => _search(), icon: const Icon(Icons.refresh))]),
-      body: reportBody,
+      body: PageReveal(child: reportBody),
     );
   }
 }

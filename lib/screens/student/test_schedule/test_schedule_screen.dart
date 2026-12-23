@@ -303,7 +303,7 @@ class _TestScheduleScreenState extends State<TestScheduleScreen> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
-      body: Consumer<TestScheduleProvider>(
+      body: PageReveal(child: Consumer<TestScheduleProvider>(
         builder: (context, provider, child) {
           if (provider.isLoading) {
             return const Center(child: AppLoader());
@@ -372,7 +372,7 @@ class _TestScheduleScreenState extends State<TestScheduleScreen> {
             ),
           );
         },
-      ),
+      )),
     );
   }
 }

@@ -35,7 +35,7 @@ class _UsefulLinksScreenState extends State<UsefulLinksScreen> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
-      body: Consumer<UsefulLinksProvider>(
+      body: PageReveal(child: Consumer<UsefulLinksProvider>(
         builder: (context, provider, child) {
           if (provider.isLoading) {
             return const Center(child: AppLoader());
@@ -142,7 +142,7 @@ class _UsefulLinksScreenState extends State<UsefulLinksScreen> {
             ),
           );
         },
-      ),
+      )),
     );
   }
 }

@@ -101,11 +101,11 @@ class _TestBatchAdminTestsScreenState extends State<TestBatchAdminTestsScreen> {
         title: const Text('Test Batch Posted Tests',
           style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800)),
       ),
-      body: RefreshIndicator(
+      body: PageReveal(child: RefreshIndicator(
         color: AppColors.primary,
         onRefresh: _loadTests,
         child: _buildBody(),
-      ),
+      )),
     );
   }
 

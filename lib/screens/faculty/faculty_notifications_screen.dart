@@ -444,7 +444,7 @@ class _FacultyNotificationsScreenState
           const SizedBox(width: 6),
         ],
       ),
-      body: RefreshIndicator(
+      body: PageReveal(child: RefreshIndicator(
         onRefresh: _loadNotifications,
         child: _loading
             ? const SkeletonList(count: 6)
@@ -587,7 +587,7 @@ class _FacultyNotificationsScreenState
                               ),
                             ],
                           ),
-      ),
+      )),
     );
   }
 }

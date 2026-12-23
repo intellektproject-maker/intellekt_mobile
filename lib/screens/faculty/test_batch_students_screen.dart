@@ -542,7 +542,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
         icon: const Icon(Icons.person_add_alt_1),
         label: const Text('Add Student'),
       ),
-      body: ListView(
+      body: PageReveal(child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
         children: [
           TextField(controller: _search, onSubmitted: (_) => _load(),
@@ -643,7 +643,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
             ],
           ),
         ],
-      ),
+      )),
     );
   }
 }

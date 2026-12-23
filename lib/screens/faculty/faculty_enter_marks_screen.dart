@@ -789,7 +789,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
         foregroundColor: AppColors.primary,
         backgroundColor: AppColors.surface,
       ),
-      body: ListView(
+      body: PageReveal(child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Card(
@@ -1047,7 +1047,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
               OutlinedButton.icon(onPressed: _exportSavedMarks, icon: const Icon(Icons.file_download_outlined), label: const Text('Export Report')),
           ],
         ],
-      ),
+      )),
     );
   }
 }

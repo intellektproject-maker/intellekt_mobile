@@ -276,7 +276,7 @@ class _FacultyPostTestScreenState extends State<FacultyPostTestScreen> {
           IconButton(onPressed: _load, icon: const Icon(Icons.refresh)),
         ],
       ),
-      body: _loading
+      body: PageReveal(child: _loading
           ? const Center(child: AppLoader())
           : RefreshIndicator(
               onRefresh: _load,
@@ -509,7 +509,7 @@ class _FacultyPostTestScreenState extends State<FacultyPostTestScreen> {
                   }),
                 ],
               ),
-            ),
+            )),
     );
   }
 }

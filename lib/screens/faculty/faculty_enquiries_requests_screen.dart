@@ -538,7 +538,7 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
       ),
       actions: [IconButton(onPressed: _loadEnquiries, icon: const Icon(Icons.refresh))],
     ),
-    body: TabBarView(controller: _tabs, children: [
+    body: PageReveal(child: TabBarView(controller: _tabs, children: [
       _state(
         loading: _loadingEnquiries,
         error: _enquiryError,
@@ -569,7 +569,7 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
         page: _rejectedPage,
         onPageChanged: (value) => setState(() => _rejectedPage = value),
       ),
-    ]),
+    ])),
   );
 }
 

@@ -199,7 +199,7 @@ class _TestBatchEditRequestsScreenState
         backgroundColor: AppColors.surface,
         actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
       ),
-      body: RefreshIndicator(
+      body: PageReveal(child: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -231,7 +231,7 @@ class _TestBatchEditRequestsScreenState
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 

@@ -314,7 +314,7 @@ class _FacultyTasksScreenState extends State<FacultyTasksScreen> with SingleTick
       appBar: GradientAppBar(title: const Text('Tasks'), backgroundColor: AppColors.surface, foregroundColor: AppColors.primary,
         bottom: widget.facultyOnly ? null : TabBar(controller: _tabs, isScrollable: true, tabAlignment: TabAlignment.start,
           labelColor: AppColors.primary, unselectedLabelColor: AppColors.textSecondary, tabs: labels.map((t) => Tab(text: t)).toList())),
-      body: widget.facultyOnly
+      body: PageReveal(child: widget.facultyOnly
         ? _taskList(_mine, _loadingMine, _mineFilter, (v) => setState(() => _mineFilter = v), checklist: true)
         : PageView(controller: _pages, onPageChanged: (i) { _tabs.animateTo(i); _loadPage(i); }, children: [
             _taskList(_all, _loadingAll, _allFilter, (v) => setState(() => _allFilter = v), checklist: false),
@@ -327,7 +327,7 @@ class _FacultyTasksScreenState extends State<FacultyTasksScreen> with SingleTick
               ]))),
             ]),
             _taskList(_mine, _loadingMine, _mineFilter, (v) => setState(() => _mineFilter = v), checklist: true),
-          ]),
+          ])),
     );
   }
 }

@@ -901,7 +901,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
         icon: const Icon(Icons.person_add_alt_1),
         label: const Text('Add Student'),
       ),
-      body: RefreshIndicator(
+      body: PageReveal(child: RefreshIndicator(
         onRefresh: _loadData,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
@@ -1129,7 +1129,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
             ],
           ],
         ),
-      ),
+      )),
     );
   }
 

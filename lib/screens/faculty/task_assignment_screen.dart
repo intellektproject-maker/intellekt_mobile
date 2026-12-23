@@ -234,13 +234,13 @@ class _TaskAssignmentScreenState extends State<TaskAssignmentScreen> {
           ),
         ),
       ),
-      body: SafeArea(
+      body: PageReveal(child: SafeArea(
         child: _loading
             ? const Center(
                 child: AppLoader(color: AppColors.primary),
               )
             : _buildForm(),
-      ),
+      )),
     );
   }
 

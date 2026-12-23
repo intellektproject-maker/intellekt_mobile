@@ -55,7 +55,7 @@ class ReportScreen extends StatelessWidget {
         foregroundColor: Colors.white,
         title: Text(subjectName),
       ),
-      body: ListView(
+      body: PageReveal(child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
         children: [
           Text(
@@ -134,7 +134,7 @@ class ReportScreen extends StatelessWidget {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 
@@ -343,7 +343,7 @@ class _ChapterDetailsScreenState extends State<_ChapterDetailsScreen> {
         foregroundColor: Colors.white,
         title: Text(widget.chapterCode),
       ),
-      body: ListView(
+      body: PageReveal(child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Text(
@@ -391,7 +391,7 @@ class _ChapterDetailsScreenState extends State<_ChapterDetailsScreen> {
               ),
           ],
         ],
-      ),
+      )),
     );
   }
 }

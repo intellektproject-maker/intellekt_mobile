@@ -30,7 +30,7 @@ class _RequestPdfScreenState extends State<RequestPdfScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: GradientAppBar(backgroundColor: primary, foregroundColor: Colors.white, title: const Text('INTELLEKT')),
-      body: FutureBuilder<Map<String, dynamic>>(
+      body: PageReveal(child: FutureBuilder<Map<String, dynamic>>(
         future: _countFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -76,7 +76,7 @@ class _RequestPdfScreenState extends State<RequestPdfScreen> {
             )),
           ]);
         },
-      ),
+      )),
     );
   }
 }

@@ -677,7 +677,7 @@ class _ManageFacultyScreenState extends State<ManageFacultyScreen> {
         icon: const Icon(Icons.person_add_alt_1),
         label: const Text('Add Faculty'),
       ),
-      body: RefreshIndicator(
+      body: PageReveal(child: RefreshIndicator(
         onRefresh: _loadData,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
@@ -858,7 +858,7 @@ class _ManageFacultyScreenState extends State<ManageFacultyScreen> {
             ],
           ],
         ),
-      ),
+      )),
     );
   }
 

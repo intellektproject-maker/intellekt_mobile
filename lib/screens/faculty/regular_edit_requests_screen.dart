@@ -224,7 +224,7 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
         backgroundColor: AppColors.surface,
         actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
       ),
-      body: ListView(
+      body: PageReveal(child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           if (false)
@@ -332,7 +332,7 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

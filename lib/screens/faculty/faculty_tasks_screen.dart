@@ -1,5 +1,6 @@
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../core/constants/colors.dart';
 import '../../models/faculty_model.dart';
 import '../../models/faculty_task_model.dart';
@@ -162,94 +163,145 @@ class _FacultyTasksScreenState extends State<FacultyTasksScreen> with SingleTick
     return RefreshIndicator(
       onRefresh: _reloadCurrent,
       child: ListView(padding: const EdgeInsets.all(16), children: [
-        LayoutBuilder(builder: (context, constraints) {
-          // Keep the statistic tiles tall enough for both the label and count
-          // on narrow phones and when the system text scale is increased.
-          final tileWidth = (constraints.maxWidth - 10) / 2;
-          final tileHeight = (tileWidth / 1.75).clamp(116.0, 150.0);
-          return GridView.count(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: 2,
-            childAspectRatio: tileWidth / tileHeight,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-            children: counts.map((c) => Card(
-              color: AppColors.surface,
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      c.$1,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: AppColors.textSecondary),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '${c.$2}',
-                      style: const TextStyle(
-                        fontSize: 23,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ],
-                ),
+        GridView.count(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisCount: 2,
+          childAspectRatio: 1.9,
+          crossAxisSpacing: 10,
+          mainAxisSpacing: 10,
+          children: staggered([
+            for (final c in counts)
+              _StatTile(
+                label: c.$1,
+                count: c.$2,
+                selected: filter == c.$1,
+                onTap: () => onFilter(filter == c.$1 ? 'All' : c.$1),
               ),
-            )).toList(),
-          );
-        }),
+          ]),
+        ),
         const SizedBox(height: 14),
-        DropdownButtonFormField<String>(value: filter, decoration: const InputDecoration(labelText: 'Filter tasks', border: OutlineInputBorder()),
-          items: const ['All', 'Pending', 'Completed', 'Overdue', 'Due Today'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-          onChanged: (v) { if (v != null) onFilter(v); }),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final v in const ['All', 'Pending', 'Completed', 'Overdue', 'Due Today'])
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(v),
+                    selected: filter == v,
+                    showCheckmark: false,
+                    selectedColor: AppColors.primary,
+                    labelStyle: TextStyle(
+                      color: filter == v ? Colors.white : AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    onSelected: (_) {
+                      HapticFeedback.selectionClick();
+                      onFilter(v);
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ),
         const SizedBox(height: 14),
-        if (loading) const Center(child: Padding(padding: EdgeInsets.all(24), child: AppLoader()))
-        else if (filtered.isEmpty) const Card(child: ListTile(title: Text('No tasks found for this filter.')))
-        else ...filtered.map((t) {
+        if (loading) const SkeletonList(count: 3, shrinkWrap: true)
+        else if (filtered.isEmpty) const Padding(
+          padding: EdgeInsets.only(top: 20),
+          child: AnimatedEmptyState(
+            icon: Icons.task_alt_rounded,
+            title: 'Nothing here',
+            message: 'No tasks found for this filter.',
+          ),
+        )
+        else ...staggered(filtered.map((t) {
           final isNotificationTarget = checklist &&
               widget.initialTaskId != null &&
               t.id.toString() == widget.initialTaskId;
-          return Card(
-            color: AppColors.surface,
-            margin: const EdgeInsets.only(bottom: 10),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: isNotificationTarget
-                  ? const BorderSide(color: AppColors.primary, width: 2)
-                  : BorderSide.none,
+          final p = t.priority.toLowerCase();
+          final accent = t.isCompleted
+              ? AppColors.success
+              : t.isOverdue
+                  ? AppColors.error
+                  : p.contains('high')
+                      ? const Color(0xFFE08A1E)
+                      : AppTones.royal;
+          Widget info(IconData icon, String text) => Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(icon, size: 16, color: AppTones.periwinkle),
+              const SizedBox(width: 8),
+              Expanded(child: Text(text, style: const TextStyle(color: AppColors.textPrimary, height: 1.3))),
+            ]),
+          );
+          return AnimatedContainer(
+            duration: AppMotion.medium,
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: isNotificationTarget ? AppColors.primary : AppTones.haze,
+                width: isNotificationTarget ? 2 : 1.2,
+              ),
+              boxShadow: AppTones.depth(0.8),
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                if (isNotificationTarget)
-                  const Text('Opened from notification',
-                    style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
-                Row(children: [Expanded(child: Text('${t.facultyName} (${t.facultyId})', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary))),
-                  if (checklist) Checkbox(value: t.isCompleted, onChanged: (_) => _toggle(t))]),
-                Text('Class: ${t.className}'),
-                Text('Frequency: ${t.taskType}   •   Priority: ${t.priority}'),
-                Text('Test Code: ${t.testCode.isEmpty ? '-' : t.testCode}'),
-                Text('Subject: ${t.subjectName.isEmpty ? '-' : t.subjectName}'),
-                if (t.totalTestNote.isNotEmpty) Text('No. of notes: ${t.totalTestNote}'),
-                if (t.otherTasks.isNotEmpty) Text('Other tasks: ${t.otherTasks}'),
-                Text('Due: ${t.dueDateLabel ?? 'No due date'}'),
-                if (t.assignedBy.isNotEmpty) Text('Assigned by: ${t.assignedBy}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-                if (t.isCompleted) const Text('Completed', style: TextStyle(color: Colors.green, fontWeight: FontWeight.w700)),
-                if (_admin && !checklist) Wrap(spacing: 8, children: [
-                  TextButton(onPressed: () => _edit(t), child: const Text('Edit')),
-                  TextButton(onPressed: () => _reassign(t), child: const Text('Reassign')),
-                  TextButton(onPressed: () => _delete(t), child: const Text('Delete', style: TextStyle(color: Colors.red))),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: IntrinsicHeight(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Container(width: 6, color: accent),
+                  Expanded(child: Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 14, 8, 14),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      if (isNotificationTarget)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(color: AppTones.haze, borderRadius: BorderRadius.circular(12)),
+                          child: const Text('Opened from notification',
+                            style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 12)),
+                        ),
+                      Row(children: [
+                        Expanded(child: Text('${t.facultyName} (${t.facultyId})',
+                          style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary, fontSize: 16))),
+                        if (checklist) _CheckBubble(done: t.isCompleted, onTap: () => _toggle(t)),
+                      ]),
+                      const SizedBox(height: 4),
+                      Wrap(spacing: 6, runSpacing: 6, children: [
+                        _Tag(t.taskType, AppTones.royal),
+                        _Tag(t.priority, accent),
+                        if (t.isCompleted) const _Tag('Completed', AppColors.success)
+                        else if (t.isOverdue) const _Tag('Overdue', AppColors.error)
+                        else if (t.isDueToday) const _Tag('Due today', Color(0xFFE08A1E)),
+                      ]),
+                      info(Icons.class_rounded, 'Class: ${t.className}'),
+                      info(Icons.qr_code_rounded, 'Test Code: ${t.testCode.isEmpty ? '-' : t.testCode}'),
+                      info(Icons.menu_book_rounded, 'Subject: ${t.subjectName.isEmpty ? '-' : t.subjectName}'),
+                      if (t.totalTestNote.isNotEmpty) info(Icons.sticky_note_2_rounded, 'No. of notes: ${t.totalTestNote}'),
+                      if (t.otherTasks.isNotEmpty) info(Icons.checklist_rounded, 'Other tasks: ${t.otherTasks}'),
+                      info(Icons.event_rounded, 'Due: ${t.dueDateLabel ?? 'No due date'}'),
+                      if (t.assignedBy.isNotEmpty) Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text('Assigned by: ${t.assignedBy}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                      ),
+                      if (_admin && !checklist) Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Wrap(spacing: 4, children: [
+                          TextButton.icon(onPressed: () => _edit(t), icon: const Icon(Icons.edit_rounded, size: 18), label: const Text('Edit')),
+                          TextButton.icon(onPressed: () => _reassign(t), icon: const Icon(Icons.swap_horiz_rounded, size: 18), label: const Text('Reassign')),
+                          TextButton.icon(onPressed: () => _delete(t), icon: const Icon(Icons.delete_outline_rounded, size: 18, color: Colors.red), label: const Text('Delete', style: TextStyle(color: Colors.red))),
+                        ]),
+                      ),
+                    ]),
+                  )),
                 ]),
-              ]),
+              ),
             ),
           );
-        }),
+        }).toList(), start: 4),
       ]),
     );
   }
@@ -276,6 +328,113 @@ class _FacultyTasksScreenState extends State<FacultyTasksScreen> with SingleTick
             ]),
             _taskList(_mine, _loadingMine, _mineFilter, (v) => setState(() => _mineFilter = v), checklist: true),
           ]),
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  final String label;
+  final int count;
+  final bool selected;
+  final VoidCallback onTap;
+  const _StatTile({required this.label, required this.count, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, color) = switch (label) {
+      'Pending' => (Icons.hourglass_top_rounded, AppTones.royal),
+      'Completed' => (Icons.task_alt_rounded, AppColors.success),
+      'Overdue' => (Icons.warning_amber_rounded, AppColors.error),
+      _ => (Icons.today_rounded, const Color(0xFFE08A1E)),
+    };
+    return Pressable(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: AppMotion.medium,
+        curve: AppMotion.emphasized,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          gradient: selected ? AppTones.header : null,
+          color: selected ? null : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: selected ? Colors.transparent : AppTones.haze, width: 1.2),
+          boxShadow: AppTones.depth(selected ? 1.6 : 0.6),
+        ),
+        child: Row(children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: selected ? Colors.white.withValues(alpha: 0.18) : color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, size: 20, color: selected ? Colors.white : color),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CountUp(count, style: TextStyle(
+                  fontSize: 22, fontWeight: FontWeight.w900,
+                  color: selected ? Colors.white : AppColors.primary)),
+                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12.5, color: selected ? Colors.white70 : AppColors.textSecondary)),
+              ],
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _Tag extends StatelessWidget {
+  final String text;
+  final Color color;
+  const _Tag(this.text, this.color);
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+    decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
+    child: Text(text, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 11.5)),
+  );
+}
+
+class _CheckBubble extends StatelessWidget {
+  final bool done;
+  final VoidCallback onTap;
+  const _CheckBubble({required this.done, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      checked: done,
+      button: true,
+      label: done ? 'Mark as pending' : 'Mark as completed',
+      child: Pressable(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: AppMotion.medium,
+          curve: Curves.easeOutBack,
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: done ? AppColors.success : Colors.white,
+            border: Border.all(color: done ? AppColors.success : AppTones.periwinkle, width: 2),
+          ),
+          child: AnimatedSwitcher(
+            duration: AppMotion.medium,
+            transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
+            child: done
+                ? const Icon(Icons.check_rounded, key: ValueKey(1), size: 20, color: Colors.white)
+                : const SizedBox(key: ValueKey(0)),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -536,17 +536,20 @@ class SkeletonBox extends StatelessWidget {
 class SkeletonList extends StatelessWidget {
   final int count;
   final EdgeInsetsGeometry padding;
+  final bool shrinkWrap;
   const SkeletonList({
     super.key,
     this.count = 5,
     this.padding = const EdgeInsets.all(16),
+    this.shrinkWrap = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Shimmer(
       child: ListView.separated(
-        padding: padding,
+        padding: shrinkWrap ? EdgeInsets.zero : padding,
+        shrinkWrap: shrinkWrap,
         physics: const NeverScrollableScrollPhysics(),
         itemCount: count,
         separatorBuilder: (_, __) => const SizedBox(height: 14),
@@ -586,6 +589,8 @@ class ProgressRing extends StatelessWidget {
   final Color? color;
   final Widget? center;
   final String? label;
+  final Color? trackColor;
+  final Color? textColor;
 
   const ProgressRing({
     super.key,
@@ -595,6 +600,8 @@ class ProgressRing extends StatelessWidget {
     this.color,
     this.center,
     this.label,
+    this.trackColor,
+    this.textColor,
   });
 
   @override
@@ -608,7 +615,7 @@ class ProgressRing extends StatelessWidget {
         width: size,
         height: size,
         child: CustomPaint(
-          painter: _RingPainter(v, c, stroke),
+          painter: _RingPainter(v, c, stroke, trackColor, textColor != null),
           child: Center(
             child: center ??
                 Column(
@@ -619,7 +626,7 @@ class ProgressRing extends StatelessWidget {
                       style: TextStyle(
                         fontSize: size * 0.22,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
+                        color: textColor ?? AppColors.primary,
                       ),
                     ),
                     if (label != null)
@@ -627,7 +634,8 @@ class ProgressRing extends StatelessWidget {
                         label!,
                         style: TextStyle(
                           fontSize: size * 0.1,
-                          color: AppColors.textSecondary,
+                          color: textColor?.withValues(alpha: 0.75) ??
+                              AppColors.textSecondary,
                         ),
                       ),
                   ],
@@ -643,7 +651,9 @@ class _RingPainter extends CustomPainter {
   final double v;
   final Color color;
   final double stroke;
-  _RingPainter(this.v, this.color, this.stroke);
+  final Color? track;
+  final bool onDark;
+  _RingPainter(this.v, this.color, this.stroke, [this.track, this.onDark = false]);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -658,7 +668,7 @@ class _RingPainter extends CustomPainter {
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(rect, 0, 2 * math.pi, false,
-        p..color = color.withValues(alpha: 0.12));
+        p..color = track ?? color.withValues(alpha: 0.12));
     if (v <= 0) return;
     canvas.drawArc(
       rect,
@@ -668,7 +678,9 @@ class _RingPainter extends CustomPainter {
       p
         ..shader = SweepGradient(
           transform: const GradientRotation(-math.pi / 2),
-          colors: [AppTones.periwinkle, color, AppColors.primary],
+          colors: onDark
+              ? [AppTones.mist, color, color]
+              : [AppTones.periwinkle, color, AppColors.primary],
           stops: const [0, 0.6, 1],
         ).createShader(rect),
     );

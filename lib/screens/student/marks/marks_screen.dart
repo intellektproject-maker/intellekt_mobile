@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/constants/colors.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -95,7 +96,7 @@ class _MarksScreenState extends State<MarksScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFECECEF),
+      backgroundColor: AppColors.background,
 
       appBar: GradientAppBar(
         backgroundColor: const Color(0xFF000153),
@@ -111,9 +112,7 @@ class _MarksScreenState extends State<MarksScreen> {
       ),
 
       body: _isLoading
-          ? const Center(
-        child: AppLoader(),
-      )
+          ? const SkeletonList(count: 5)
           : SingleChildScrollView(
         padding: const EdgeInsets.symmetric(
           horizontal: 24,
@@ -125,7 +124,7 @@ class _MarksScreenState extends State<MarksScreen> {
 
           children: [
             if (_mathsMarks.isNotEmpty)
-              _SubjectMarksSection(
+              FadeSlideIn(child: _SubjectMarksSection(
                 title: 'Mathematics',
                 marks: _mathsMarks,
                 formatDate: _formatDate,
@@ -144,13 +143,13 @@ class _MarksScreenState extends State<MarksScreen> {
                     ),
                   );
                 },
-              ),
+              )),
 
             if (_mathsMarks.isNotEmpty && _physicsMarks.isNotEmpty)
               const SizedBox(height: 36),
 
             if (_physicsMarks.isNotEmpty)
-              _SubjectMarksSection(
+              FadeSlideIn(index: 2, child: _SubjectMarksSection(
                 title: 'Physics',
                 marks: _physicsMarks,
                 formatDate: _formatDate,
@@ -169,16 +168,15 @@ class _MarksScreenState extends State<MarksScreen> {
                     ),
                   );
                 },
-              ),
+              )),
 
             if (_mathsMarks.isEmpty && _physicsMarks.isEmpty)
               const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(
-                  child: Text(
-                    'No marks available yet.',
-                    style: TextStyle(color: Colors.grey),
-                  ),
+                padding: EdgeInsets.only(top: 60),
+                child: AnimatedEmptyState(
+                  icon: Icons.menu_book_rounded,
+                  title: 'No marks yet',
+                  message: 'No marks available yet. They will appear here after your tests.',
                 ),
               ),
 
@@ -192,11 +190,8 @@ class _MarksScreenState extends State<MarksScreen> {
 
 class _SubjectMarksSection extends StatelessWidget {
   final String title;
-
   final List<Map<String, dynamic>> marks;
-
   final VoidCallback onViewReport;
-
   final String Function(dynamic) formatDate;
 
   const _SubjectMarksSection({
@@ -206,206 +201,208 @@ class _SubjectMarksSection extends StatelessWidget {
     required this.formatDate,
   });
 
+  double? _ratio(Map<String, dynamic> mark) {
+    final got = double.tryParse(mark['marks_obtained']?.toString() ?? '');
+    final total = double.tryParse(mark['total_marks']?.toString() ?? '');
+    if (got == null || total == null || total <= 0) return null;
+    return (got / total).clamp(0.0, 1.0);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final ratios = marks.map(_ratio).whereType<double>().toList();
+    final average = ratios.isEmpty ? null : ratios.reduce((a, b) => a + b) / ratios.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-
       children: [
-        Text(
-          title,
-          style: const TextStyle(
-            color: Color(0xFF000153),
-            fontSize: 28,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-
-        const SizedBox(height: 22),
-
-        SizedBox(
-          height: 58,
-
-          child: ElevatedButton(
-            onPressed: onViewReport,
-
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF000153),
-              foregroundColor: Colors.white,
-              elevation: 0,
-
-              padding: const EdgeInsets.symmetric(
-                horizontal: 30,
-              ),
-
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-
-            child: const Text(
-              'View Report',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 24),
-
         Container(
           width: double.infinity,
-
-          padding: const EdgeInsets.all(18),
-
+          padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: Colors.white,
-
-            borderRadius: BorderRadius.circular(16),
-
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(
-                  alpha: 0.08,
-                ),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            gradient: AppTones.header,
+            borderRadius: BorderRadius.circular(26),
+            boxShadow: AppTones.depth(2),
           ),
-
-          child: marks.isEmpty
-              ? const SizedBox(
-                  height: 150,
-                  child: Center(
-                    child: Text(
-                      'No records found',
-                      style: TextStyle(fontSize: 18, color: Colors.grey),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
-                  ),
-                )
-              : SizedBox(
-                  height: 480,
-                  child: _MarksTable(
-                    marks: marks,
-                    formatDate: formatDate,
-                  ),
-                ),
-        ),
-      ],
-    );
-  }
-}
-
-class _MarksTable extends StatelessWidget {
-  final List<Map<String, dynamic>> marks;
-  final String Function(dynamic) formatDate;
-
-  const _MarksTable({
-    required this.marks,
-    required this.formatDate,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    const borderColor = Color(0xFFD9DFF0);
-    const headerStyle = TextStyle(
-      color: Colors.white,
-      fontWeight: FontWeight.bold,
-      fontSize: 18,
-    );
-
-    return Column(
-      children: [
-        Table(
-          columnWidths: const {
-            0: FlexColumnWidth(3.2),
-            1: FlexColumnWidth(1.2),
-          },
-          border: TableBorder.all(color: borderColor, width: 1),
-          children: const [
-            TableRow(
-              decoration: BoxDecoration(color: Color(0xFF000153)),
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 14, vertical: 18),
-                  child: Text('Portions', style: headerStyle),
-                ),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 18),
-                  child: Text('Marks', style: headerStyle),
-                ),
-              ],
-            ),
-          ],
-        ),
-        Expanded(
-          child: Scrollbar(
-            thumbVisibility: true,
-            child: SingleChildScrollView(
-              child: Table(
-                columnWidths: const {
-                  0: FlexColumnWidth(3.2),
-                  1: FlexColumnWidth(1.2),
-                },
-                border: TableBorder.all(color: borderColor, width: 1),
-                children: marks.map((mark) {
-                  final obtainedMarks = mark['marks_obtained']?.toString() ?? '-';
-                  final totalMarks = mark['total_marks']?.toString() ?? '-';
-                  final marksDisplay = obtainedMarks.toUpperCase() == 'A'
-                      ? 'Absent'
-                      : '$obtainedMarks / $totalMarks';
-                  final portion = mark['portion']?.toString().trim();
-
-                  return TableRow(
-                    decoration: const BoxDecoration(color: Colors.white),
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                    const SizedBox(height: 4),
+                    Text(
+                      '${marks.length} test${marks.length == 1 ? '' : 's'}',
+                      style: const TextStyle(color: Colors.white70),
+                    ),
+                    const SizedBox(height: 16),
+                    Pressable(
+                      onTap: onViewReport,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
+                            Icon(Icons.insights_rounded, color: AppColors.primary, size: 20),
+                            SizedBox(width: 8),
                             Text(
-                              portion == null || portion.isEmpty ? '-' : portion,
-                              style: const TextStyle(
-                                color: Color(0xFF182044),
-                                fontSize: 18,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              formatDate(mark['test_date']),
-                              style: const TextStyle(
+                              'View Report',
+                              style: TextStyle(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w800,
                                 fontSize: 15,
-                                color: Color(0xFF6B7280),
                               ),
                             ),
                           ],
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
-                        child: Center(
-                          child: Text(
-                            marksDisplay,
-                            style: const TextStyle(
-                              color: Color(0xFF182044),
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                }).toList(),
+                    ),
+                  ],
+                ),
               ),
-            ),
+              if (average != null)
+                ProgressRing(
+                  value: average,
+                  size: 96,
+                  stroke: 9,
+                  color: Colors.white,
+                  trackColor: Colors.white24,
+                  textColor: Colors.white,
+                  label: 'average',
+                ),
+            ],
           ),
         ),
+        const SizedBox(height: 16),
+        if (marks.isEmpty)
+          const AnimatedEmptyState(
+            icon: Icons.inbox_rounded,
+            title: 'No records found',
+          )
+        else
+          ...staggered([
+            for (final mark in marks)
+              _MarkRow(
+                mark: mark,
+                ratio: _ratio(mark),
+                formatDate: formatDate,
+              ),
+          ], start: 1),
       ],
+    );
+  }
+}
+
+class _MarkRow extends StatelessWidget {
+  final Map<String, dynamic> mark;
+  final double? ratio;
+  final String Function(dynamic) formatDate;
+
+  const _MarkRow({required this.mark, required this.ratio, required this.formatDate});
+
+  @override
+  Widget build(BuildContext context) {
+    final obtained = mark['marks_obtained']?.toString() ?? '-';
+    final total = mark['total_marks']?.toString() ?? '-';
+    final absent = obtained.toUpperCase() == 'A';
+    final portion = mark['portion']?.toString().trim();
+    final r = ratio ?? 0;
+    final barColor = absent
+        ? AppColors.error
+        : r >= 0.75
+            ? AppColors.success
+            : r >= 0.5
+                ? AppTones.royal
+                : const Color(0xFFE08A1E);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppTones.haze, width: 1.2),
+        boxShadow: AppTones.depth(0.6),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      portion == null || portion.isEmpty ? '-' : portion,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(Icons.event_rounded, size: 14, color: AppColors.textSecondary),
+                        const SizedBox(width: 4),
+                        Text(
+                          formatDate(mark['test_date']),
+                          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                decoration: BoxDecoration(
+                  color: barColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Text(
+                  absent ? 'Absent' : '$obtained / $total',
+                  style: TextStyle(
+                    color: barColor,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (!absent && ratio != null) ...[
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: r),
+                duration: AppMotion.slow,
+                curve: AppMotion.emphasized,
+                builder: (context, v, _) => LinearProgressIndicator(
+                  value: v,
+                  minHeight: 7,
+                  backgroundColor: AppTones.haze,
+                  valueColor: AlwaysStoppedAnimation(barColor),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

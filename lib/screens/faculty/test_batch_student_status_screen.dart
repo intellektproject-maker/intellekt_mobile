@@ -209,7 +209,7 @@ class _TestBatchStudentStatusScreenState extends State<TestBatchStudentStatusScr
   Color get _statusColor {
     if (_category == 'Completed') return Colors.green;
     if (_category == 'Lapsed') return Colors.red;
-    if (_category == 'Registered') return Colors.blue;
+    if (_category == 'Registered') return AppTones.royal;
     return Colors.orange.shade800;
   }
 

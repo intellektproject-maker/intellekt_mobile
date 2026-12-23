@@ -262,7 +262,7 @@ class _ProgressRow extends StatelessWidget {
       elevation: 0,
       margin: const EdgeInsets.symmetric(vertical: 7),
       shape: RoundedRectangleBorder(
-        side: const BorderSide(color: Color(0xFFDDE2EA)),
+        side: const BorderSide(color: AppTones.haze),
         borderRadius: BorderRadius.circular(12),
       ),
       child: InkWell(
@@ -337,7 +337,7 @@ class _ChapterDetailsScreenState extends State<_ChapterDetailsScreen> {
         (b['test_date'] ?? '').toString(),
       ));
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F5F7),
+      backgroundColor: AppColors.background,
       appBar: GradientAppBar(
         backgroundColor: const Color(0xFF000153),
         foregroundColor: Colors.white,

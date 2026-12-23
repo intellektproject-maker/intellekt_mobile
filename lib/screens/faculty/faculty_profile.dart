@@ -1402,8 +1402,8 @@ class _StatBox extends StatelessWidget {
         text = Colors.amber.shade900;
         break;
       default:
-        border = Colors.blue.shade200;
-        background = Colors.blue.shade50;
+        border = AppTones.mist;
+        background = AppTones.haze;
         text = AppColors.primary;
     }
 
@@ -1660,7 +1660,7 @@ class _TeachingToolCard extends StatelessWidget {
     AppTones.royal,
     AppTones.indigo,
     Color(0xFF4F5BD5),
-    Color(0xFF2B5FB8),
+    AppTones.royal,
   ];
 
   @override

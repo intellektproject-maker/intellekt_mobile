@@ -251,7 +251,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
         title: 'Fee',
         value: 'View',
         subtitle: 'Fee Details',
-        tint: const Color(0xFF2B5FB8),
+        tint: AppTones.royal,
         onTap: _openFee,
       ),
       _DashboardCard(

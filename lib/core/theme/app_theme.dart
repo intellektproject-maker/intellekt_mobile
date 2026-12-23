@@ -175,14 +175,27 @@ class AppTheme {
             double.infinity,
             AppSizes.buttonHeight,
           ),
-          elevation: 4,
-          shadowColor: AppColors.primary.withValues(alpha: 0.35),
+          elevation: 0,
+          shadowColor: Colors.transparent,
+          enableFeedback: true,
           textStyle: const TextStyle(
             fontWeight: FontWeight.w700,
             letterSpacing: 0.3,
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
+          ),
+        ).copyWith(backgroundBuilder: depthButtonBackground),
+      ),
+
+      filledButtonTheme: const FilledButtonThemeData(
+        style: ButtonStyle(
+          backgroundBuilder: depthButtonBackground,
+          enableFeedback: true,
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(16)),
+            ),
           ),
         ),
       ),

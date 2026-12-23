@@ -995,3 +995,47 @@ class DepthPageTransitionsBuilder extends PageTransitionsBuilder {
     );
   }
 }
+
+/// Theme-wide "deep" look for ElevatedButton and FilledButton: a raised
+/// slab on a darker base that presses down. Brand-coloured buttons get the
+/// navy gradient; buttons a screen colours itself keep their colour.
+Widget depthButtonBackground(
+  BuildContext context,
+  Set<WidgetState> states,
+  Widget? child,
+) {
+  final material = context.findAncestorWidgetOfExactType<Material>();
+  final color = material?.color;
+  final disabled = states.contains(WidgetState.disabled);
+  final pressed = states.contains(WidgetState.pressed);
+  if (disabled || color == null || color.a < 0.5 || color.computeLuminance() > 0.8) {
+    return child ?? const SizedBox.shrink();
+  }
+  final radius = (material?.shape is RoundedRectangleBorder)
+      ? ((material!.shape! as RoundedRectangleBorder).borderRadius.resolve(TextDirection.ltr))
+      : BorderRadius.circular(16);
+  final brand = color.toARGB32() == AppColors.primary.toARGB32();
+  final base = Color.lerp(color, Colors.black, 0.45)!;
+  return AnimatedContainer(
+    duration: pressed ? const Duration(milliseconds: 60) : AppMotion.fast,
+    curve: Curves.easeOut,
+    transform: Matrix4.translationValues(0, pressed ? 2.5 : 0, 0),
+    decoration: BoxDecoration(
+      borderRadius: radius,
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: brand ? const [AppTones.royal, AppTones.navy] : [Color.lerp(color, Colors.white, 0.12)!, color],
+      ),
+      boxShadow: [
+        BoxShadow(color: base, offset: Offset(0, pressed ? 1 : 4)),
+        BoxShadow(
+          color: AppTones.navy.withValues(alpha: pressed ? 0.10 : 0.22),
+          blurRadius: pressed ? 4 : 12,
+          offset: Offset(0, pressed ? 2 : 8),
+        ),
+      ],
+    ),
+    child: child,
+  );
+}

@@ -173,11 +173,6 @@ class _StudentDashboardState extends State<StudentDashboard> {
           ),
         ],
       ),
-      const Scene3DSlot(
-        kind: SceneKind.books,
-        height: 200,
-        fallbackIcon: Icons.auto_stories_rounded,
-      ),
       HeroHeader(
         name: name,
         role: 'Student',

@@ -510,13 +510,6 @@ class _FacultyProfileState extends State<FacultyProfile> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            FadeSlideIn(
-              child: Scene3DSlot(
-                kind: _isAdmin ? SceneKind.trophy : SceneKind.calendar,
-                height: 200,
-                fallbackIcon: _isAdmin ? Icons.workspace_premium_rounded : Icons.co_present_rounded,
-              ),
-            ),
             FadeSlideIn(index: 1, child: _ProfileHeader(faculty: faculty, isAdmin: _isAdmin)),
             const SizedBox(height: 20),
             FadeSlideIn(index: 1, child: _SectionCard(

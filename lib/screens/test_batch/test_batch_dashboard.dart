@@ -93,11 +93,6 @@ class _TestBatchDashboardState extends State<TestBatchDashboard> {
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(20, 20, 20, 36),
                     children: staggered([
-                      const Scene3DSlot(
-                        kind: SceneKind.trophy,
-                        height: 200,
-                        fallbackIcon: Icons.emoji_events_rounded,
-                      ),
                       _ProfileCard(student: provider.student ?? {}),
                       const SizedBox(height: 16),
                       TiltCard(

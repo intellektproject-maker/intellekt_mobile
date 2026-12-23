@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import '../../core/api/api_client.dart';
 
 class TestBatchStudentStatusService {
@@ -574,7 +575,7 @@ class TestBatchStudentStatusService {
 
       return {'filters': filters, 'students': results};
     } catch (error) {
-      final message = error.toString().replaceFirst('Exception: ', '').trim();
+      final message = readableError(error).trim();
       throw Exception(message.isEmpty
           ? 'Failed to load Test Batch student status.'
           : message);

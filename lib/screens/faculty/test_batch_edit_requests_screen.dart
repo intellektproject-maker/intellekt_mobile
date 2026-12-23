@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 
@@ -52,7 +53,7 @@ class _TestBatchEditRequestsScreenState
   }
 
   String _errorText(Object error) =>
-      error.toString().replaceFirst('Exception: ', '').trim();
+      readableError(error).trim();
 
   Future<void> _load() async {
     setState(() { _loading = true; _error = null; });

@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:flutter/material.dart';
 
 import 'package:intellekt_mobile/services/student/attendance_service.dart';
@@ -30,7 +31,7 @@ class AttendanceProvider extends ChangeNotifier {
       await AttendanceService.getAttendance(studentId);
     } catch (error) {
       _attendance = [];
-      _error = error.toString().replaceFirst('Exception: ', '');
+      _error = readableError(error);
     } finally {
       _isLoading = false;
       notifyListeners();

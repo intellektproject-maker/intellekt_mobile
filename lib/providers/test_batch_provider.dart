@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:flutter/foundation.dart';
 
 import '../services/student/test_batch_service.dart';
@@ -75,7 +76,7 @@ class TestBatchProvider extends ChangeNotifier {
       _marks = [];
       _attendance = [];
       _attendancePercentage = 0;
-      _error = error.toString().replaceFirst('Exception: ', '');
+      _error = readableError(error);
     } finally {
       _isLoading = false;
       notifyListeners();

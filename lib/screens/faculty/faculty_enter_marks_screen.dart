@@ -1008,6 +1008,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                         border: const OutlineInputBorder(),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                         errorText: _markErrorsByRoll[student.rollNo],
+                        errorMaxLines: 3,
                       ),
                     ),
                   ),

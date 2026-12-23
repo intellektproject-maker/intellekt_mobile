@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -865,6 +866,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
                     border: const OutlineInputBorder(),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                     errorText: _markErrorsByRoll[student.rollNo],
+                    errorMaxLines: 3,
                   ),
                 ),
               ),
@@ -1343,7 +1345,7 @@ String _messageOfError(Object error) {
     if (detail != null && detail.isNotEmpty) return detail;
     return 'The request failed. Please try again.';
   }
-  final text = error.toString().replaceFirst('Exception: ', '').trim();
+  final text = readableError(error).trim();
   return text.isEmpty ? 'The request failed. Please try again.' : text;
 }
 

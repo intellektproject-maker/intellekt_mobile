@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -66,7 +67,7 @@ class _FacultyTasksScreenState extends State<FacultyTasksScreen> with SingleTick
         if (mounted) setState(() => _faculty = v);
       }
     } catch (e) {
-      if (mounted) _message(e.toString().replaceFirst('Exception: ', ''));
+      if (mounted) _message(readableError(e));
     } finally {
       if (mounted) setState(() { _loadingAll = false; _loadingDaily = false; _loadingMine = false; });
     }
@@ -88,7 +89,7 @@ class _FacultyTasksScreenState extends State<FacultyTasksScreen> with SingleTick
     try {
       await _repo.updateTaskStatus(task.id, !task.isCompleted);
       await _reloadCurrent();
-    } catch (e) { _message(e.toString().replaceFirst('Exception: ', '')); }
+    } catch (e) { _message(readableError(e)); }
   }
 
   Future<void> _reloadCurrent() async {
@@ -109,7 +110,7 @@ class _FacultyTasksScreenState extends State<FacultyTasksScreen> with SingleTick
     ));
     if (ok != true) return;
     try { await _repo.deleteTask(task.id, _id); await _reloadCurrent(); }
-    catch (e) { _message(e.toString().replaceFirst('Exception: ', '')); }
+    catch (e) { _message(readableError(e)); }
   }
 
   Future<void> _reassign(FacultyTaskModel task) async {
@@ -124,7 +125,7 @@ class _FacultyTasksScreenState extends State<FacultyTasksScreen> with SingleTick
     try {
       await _repo.reassignTask(taskId: task.id, facultyId: selected.facultyId, facultyName: selected.name);
       await _reloadCurrent();
-    } catch (e) { _message(e.toString().replaceFirst('Exception: ', '')); }
+    } catch (e) { _message(readableError(e)); }
   }
 
   Future<void> _edit(FacultyTaskModel task) async {

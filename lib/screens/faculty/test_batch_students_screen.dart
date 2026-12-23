@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
@@ -129,7 +130,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
       });
     } catch (error) {
       if (mounted) setState(() {
-        _error = error.toString().replaceFirst('Exception: ', '');
+        _error = readableError(error);
         _loading = false;
       });
     }
@@ -323,7 +324,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
       _clearForm();
       await _load();
     } catch (error) {
-      if (mounted) setState(() => _formError = error.toString().replaceFirst('Exception: ', ''));
+      if (mounted) setState(() => _formError = readableError(error));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -347,7 +348,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
         data: {'adminId': widget.adminId});
       await _load();
     } catch (error) {
-      if (mounted) setState(() => _actionError = error.toString().replaceFirst('Exception: ', ''));
+      if (mounted) setState(() => _actionError = readableError(error));
     }
   }
 
@@ -510,7 +511,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
       debugPrint('Test Batch PDF export failed for $roll: $error');
       debugPrintStack(stackTrace: stackTrace);
       if (mounted) {
-        final message = error.toString().replaceFirst('Exception: ', '');
+        final message = readableError(error);
         setState(() => _actionError = 'Could not create student report: $message');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Could not create student report: $message')),

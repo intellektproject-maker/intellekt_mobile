@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import '../../core/api/api_client.dart';
 
 class TestBatchAdminTestService {
@@ -22,7 +23,7 @@ class TestBatchAdminTestService {
           .map((item) => Map<String, dynamic>.from(item))
           .toList();
     } catch (error) {
-      final message = error.toString().replaceFirst('Exception: ', '').trim();
+      final message = readableError(error).trim();
       throw Exception(
         message.isEmpty ? 'Failed to load Test Batch posted tests.' : message,
       );

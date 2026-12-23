@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -36,7 +37,7 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
       final res = await _api.get('/enquiries');
       if (res.data is! List) throw Exception('Unexpected enquiries response.');
       _enquiries = (res.data as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-    } catch (e) { _enquiryError = e.toString().replaceFirst('Exception: ', ''); }
+    } catch (e) { _enquiryError = readableError(e); }
     finally { if (mounted) setState(() => _loadingEnquiries = false); }
   }
 
@@ -200,7 +201,7 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
       // Dio's default exception text hides the useful JSON error returned by
       // the API (especially HTTP 409 admission-lock conflicts). Prefer the
       // server's explanation so the admin knows what action is required.
-      var message = e.toString().replaceFirst('Exception: ', '');
+      var message = readableError(e);
       if (e is DioException) {
         final responseData = e.response?.data;
         if (responseData is Map) {
@@ -248,7 +249,7 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
       );
       await _loadEnquiries();
     } catch (e) {
-      var message = e.toString().replaceFirst('Exception: ', '');
+      var message = readableError(e);
       if (e is DioException) {
         final responseData = e.response?.data;
         if (responseData is Map) {
@@ -287,7 +288,7 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
       await _loadEnquiries();
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not mark as pending: ${e.toString().replaceFirst('Exception: ', '')}')),
+        SnackBar(content: Text('Could not mark as pending: ${readableError(e)}')),
       );
     }
   }
@@ -414,7 +415,7 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enquiry deleted.')));
       await _loadEnquiries();
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not delete enquiry: ${e.toString().replaceFirst('Exception: ', '')}')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not delete enquiry: ${readableError(e)}')));
     }
   }
   Widget _state({required bool loading, required String? error, required Future<void> Function() retry, required String empty, required List<Map<String, dynamic>> items, required int page, required ValueChanged<int> onPageChanged}) {

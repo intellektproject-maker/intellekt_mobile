@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/depth.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:async';
@@ -210,7 +211,7 @@ class _FacultyProfileState extends State<FacultyProfile> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.toString().replaceFirst('Exception: ', '');
+        _error = readableError(e);
         _loading = false;
       });
     }
@@ -273,7 +274,7 @@ class _FacultyProfileState extends State<FacultyProfile> {
       final tasks = await _taskRepository.getMyTasks(_id);
       if (mounted) setState(() => _myTasks = tasks);
     } catch (e) {
-      _showMessage(e.toString().replaceFirst('Exception: ', ''));
+      _showMessage(readableError(e));
     }
   }
 
@@ -284,14 +285,14 @@ class _FacultyProfileState extends State<FacultyProfile> {
       final allTasks = await _taskRepository.getAllTasks(_id);
       if (mounted) setState(() => _allTasks = allTasks);
     } catch (e) {
-      _showMessage(e.toString().replaceFirst('Exception: ', ''));
+      _showMessage(readableError(e));
     }
 
     try {
       final dailyTasks = await _taskRepository.getDailyTasks(_id);
       if (mounted) setState(() => _dailyTasks = dailyTasks);
     } catch (e) {
-      _showMessage(e.toString().replaceFirst('Exception: ', ''));
+      _showMessage(readableError(e));
     }
   }
 
@@ -332,7 +333,7 @@ class _FacultyProfileState extends State<FacultyProfile> {
       await _refreshMyTasks();
       if (_isAdmin) await _refreshAdminTasks();
     } catch (e) {
-      _showMessage(e.toString().replaceFirst('Exception: ', ''));
+      _showMessage(readableError(e));
     }
   }
 
@@ -364,7 +365,7 @@ class _FacultyProfileState extends State<FacultyProfile> {
       await _refreshMyTasks();
       await _refreshAdminTasks();
     } catch (e) {
-      _showMessage(e.toString().replaceFirst('Exception: ', ''));
+      _showMessage(readableError(e));
     }
   }
 
@@ -402,7 +403,7 @@ class _FacultyProfileState extends State<FacultyProfile> {
       await _refreshAdminTasks();
       await _refreshMyTasks();
     } catch (e) {
-      _showMessage(e.toString().replaceFirst('Exception: ', ''));
+      _showMessage(readableError(e));
     }
   }
 

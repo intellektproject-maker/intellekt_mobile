@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -247,7 +248,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   String _cleanErrorMessage(Object error) {
-    return error.toString().replaceFirst('Exception: ', '').trim();
+    return readableError(error).trim();
   }
 
   void _setLoading(bool value) {

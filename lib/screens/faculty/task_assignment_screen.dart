@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 
@@ -89,7 +90,7 @@ class _TaskAssignmentScreenState extends State<TaskAssignmentScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _loadError = e.toString().replaceFirst('Exception: ', '');
+        _loadError = readableError(e);
       });
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -207,7 +208,7 @@ class _TaskAssignmentScreenState extends State<TaskAssignmentScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      _showMessage(e.toString().replaceFirst('Exception: ', ''));
+      _showMessage(readableError(e));
     }
   }
 

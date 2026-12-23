@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -36,7 +37,7 @@ class _ManageFacultyScreenState extends State<ManageFacultyScreen> {
   String _value(dynamic value) => (value ?? '').toString().trim();
   String _id(dynamic value) => _value(value).toUpperCase();
   String _errorText(Object error) =>
-      error.toString().replaceFirst('Exception: ', '').trim();
+      readableError(error).trim();
 
   bool _isProtected(String facultyId) =>
       _protectedAdmins.contains(_id(facultyId));

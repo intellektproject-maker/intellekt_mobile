@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/constants/colors.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
@@ -40,7 +41,7 @@ class _RequestPdfScreenState extends State<RequestPdfScreen> {
             return Center(child: Padding(
               padding: const EdgeInsets.all(24),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(snapshot.error.toString().replaceFirst('Exception: ', ''), textAlign: TextAlign.center),
+                Text(readableError(snapshot.error!), textAlign: TextAlign.center),
                 const SizedBox(height: 12),
                 ElevatedButton(onPressed: _reload, child: const Text('Retry')),
               ]),

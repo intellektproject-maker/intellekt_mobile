@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -101,7 +102,7 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
             0;
       });
     } catch (e) {
-      _error = e.toString().replaceFirst('Exception: ', '');
+      _error = readableError(e);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -135,7 +136,7 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
       setState(() { _actionMessage = '${isTestBatch ? 'Test Batch' : 'Regular Student'} edit approval request sent.'; _actionIsError = false; });
       await _load();
     } catch (e) {
-      if (mounted) setState(() { _actionMessage = e.toString().replaceFirst('Exception: ', ''); _actionIsError = true; });
+      if (mounted) setState(() { _actionMessage = readableError(e); _actionIsError = true; });
     } finally { if (mounted) setState(() => _saving = false); }
   }
 
@@ -174,7 +175,7 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
       // Keep the server-confirmed status in the card. Do not immediately
       // overwrite it with a second list request that may hit a stale replica.
     } catch (e) {
-      if (mounted) setState(() { _actionMessage = e.toString().replaceFirst('Exception: ', ''); _actionIsError = true; });
+      if (mounted) setState(() { _actionMessage = readableError(e); _actionIsError = true; });
     }
   }
 
@@ -210,7 +211,7 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
       if (mounted) setState(() { _actionMessage = 'Approved edit saved successfully.'; _actionIsError = false; });
       await _load();
     } catch (e) {
-      if (mounted) setState(() { _actionMessage = e.toString().replaceFirst('Exception: ', ''); _actionIsError = true; });
+      if (mounted) setState(() { _actionMessage = readableError(e); _actionIsError = true; });
     }
   }
 

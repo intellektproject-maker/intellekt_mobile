@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
@@ -71,7 +72,7 @@ class _FacultyPostTestScreenState extends State<FacultyPostTestScreen> {
                 .toList()
           : [];
     } catch (e) {
-      _error = e.toString().replaceFirst('Exception: ', '');
+      _error = readableError(e);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -212,7 +213,7 @@ class _FacultyPostTestScreenState extends State<FacultyPostTestScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Could not save test: ${e.toString().replaceFirst('Exception: ', '')}',
+              'Could not save test: ${readableError(e)}',
             ),
           ),
         );

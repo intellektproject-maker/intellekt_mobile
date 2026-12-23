@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -39,7 +40,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
 
   String _text(dynamic value) => (value ?? '').toString().trim();
   String _errorText(Object error) =>
-      error.toString().replaceFirst('Exception: ', '').trim();
+      readableError(error).trim();
 
   bool _isRegularStudent(Map<String, dynamic> student) {
     final batch = _text(student['batch']).toLowerCase();

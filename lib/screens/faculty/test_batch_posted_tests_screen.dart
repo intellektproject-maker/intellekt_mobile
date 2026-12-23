@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
@@ -86,7 +87,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
         return 'The requested Test Batch service endpoint was not found. Please contact the administrator.';
       }
     }
-    return error.toString().replaceFirst('Exception: ', '');
+    return readableError(error);
   }
 
   String _classOf(Map<String, dynamic> test) =>

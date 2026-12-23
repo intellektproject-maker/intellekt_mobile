@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 
@@ -68,7 +69,7 @@ class _TestBatchStudentStatusScreenState extends State<TestBatchStudentStatusScr
     } catch (e) {
       if (!mounted || requestId != _filterRequestId) return;
       setState(() {
-        _error = e.toString().replaceFirst('Exception: ', '');
+        _error = readableError(e);
         _loading = false;
       });
     }
@@ -197,7 +198,7 @@ class _TestBatchStudentStatusScreenState extends State<TestBatchStudentStatusScr
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() { _error = e.toString().replaceFirst('Exception: ', ''); _studentsLoading = false; });
+      setState(() { _error = readableError(e); _studentsLoading = false; });
     }
   }
 

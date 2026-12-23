@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
@@ -39,7 +40,7 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
     try {
       final res = await _api.get('/classes');
       _classes = res.data is List ? (res.data as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : [];
-    } catch (e) { _error = e.toString().replaceFirst('Exception: ', ''); }
+    } catch (e) { _error = readableError(e); }
     finally { if (mounted) setState(() => _loadingClasses = false); }
   }
 
@@ -85,7 +86,7 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
       final res = await _api.get('/attendance', queryParameters: params);
       if (res.data is! List) throw Exception('Unexpected attendance response.');
       _rows = (res.data as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-    } catch (e) { _error = e.toString().replaceFirst('Exception: ', ''); }
+    } catch (e) { _error = readableError(e); }
     finally { if (mounted) setState(() => _loading = false); }
   }
 
@@ -113,7 +114,7 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
       });
       setState(() { _actionMessage = 'Attendance updated successfully.'; _actionIsError = false; });
     } catch (e) {
-      if (mounted) setState(() { _actionMessage = 'Update failed: ${e.toString().replaceFirst('Exception: ', '')}'; _actionIsError = true; });
+      if (mounted) setState(() { _actionMessage = 'Update failed: ${readableError(e)}'; _actionIsError = true; });
     }
   }
 

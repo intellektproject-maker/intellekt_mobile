@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 
@@ -34,7 +35,7 @@ class _TestBatchAdminTestsScreenState extends State<TestBatchAdminTestsScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = error.toString().replaceFirst('Exception: ', '');
+        _error = readableError(error);
         _loading = false;
       });
     }

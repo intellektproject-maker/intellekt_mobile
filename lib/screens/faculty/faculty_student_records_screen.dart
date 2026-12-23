@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -34,7 +35,7 @@ class _FacultyStudentRecordsScreenState extends State<FacultyStudentRecordsScree
     try {
       final res = await _api.get('/classes');
       _classes = res.data is List ? (res.data as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : [];
-    } catch (e) { _error = e.toString().replaceFirst('Exception: ', ''); }
+    } catch (e) { _error = readableError(e); }
     finally { if (mounted) setState(() => _loadingClasses = false); }
   }
 
@@ -46,7 +47,7 @@ class _FacultyStudentRecordsScreenState extends State<FacultyStudentRecordsScree
       final res = await _api.get('/student-records', queryParameters: {'className': parts.length > 1 ? parts[1] : '', 'board': parts.first});
       if (res.data is! List) throw Exception('Unexpected student records response.');
       _students = (res.data as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-    } catch (e) { _error = e.toString().replaceFirst('Exception: ', ''); }
+    } catch (e) { _error = readableError(e); }
     finally { if (mounted) setState(() => _loadingStudents = false); }
   }
 
@@ -178,7 +179,7 @@ class _FacultyStudentRecordsScreenState extends State<FacultyStudentRecordsScree
     } catch (e) {
       if (!mounted) return;
       Navigator.of(context, rootNavigator: true).pop();
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not generate report: ${e.toString().replaceFirst('Exception: ', '')}')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not generate report: ${readableError(e)}')));
     }
   }
 

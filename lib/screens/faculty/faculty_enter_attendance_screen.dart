@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -129,7 +130,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
     try {
       final response = await _api.get('/classes');
       _classes = response.data is List ? (response.data as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : [];
-    } catch (e) { _error = e.toString().replaceFirst('Exception: ', ''); }
+    } catch (e) { _error = readableError(e); }
     finally { if (mounted) setState(() => _loadingClasses = false); }
   }
 
@@ -169,7 +170,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
         }
       }
       await _loadEditRequests();
-    } catch (e) { _error = e.toString().replaceFirst('Exception: ', ''); }
+    } catch (e) { _error = readableError(e); }
     finally { if (mounted) setState(() => _loadingStudents = false); }
   }
 
@@ -221,7 +222,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
       _show(confirmation);
       await _loadEditRequests();
     } catch (e) {
-      _show('Could not send edit request: ' + e.toString().replaceFirst('Exception: ', ''));
+      _show('Could not send edit request: ' + readableError(e));
     } finally {
       if (mounted) setState(() => _busyRoll = '');
     }
@@ -243,7 +244,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
       _show('Approved attendance edit saved.');
       await _loadEditRequests();
     } catch (e) {
-      _show('Could not save attendance edit: ' + e.toString().replaceFirst('Exception: ', ''));
+      _show('Could not save attendance edit: ' + readableError(e));
     } finally {
       if (mounted) setState(() => _busyRoll = '');
     }
@@ -287,7 +288,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
           behavior: SnackBarBehavior.floating,
         ));
       await _loadEditRequests();
-    } catch (e) { _show('Could not send overall request: ' + e.toString().replaceFirst('Exception: ', '')); }
+    } catch (e) { _show('Could not send overall request: ' + readableError(e)); }
     finally { if (mounted) setState(() => _busyRoll = ''); }
   }
 
@@ -318,7 +319,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
       _show('Overall attendance saved for ${records.length} student(s). Edit access is now closed.');
       await _loadStudents();
     } catch (e) {
-      _show('Overall attendance was not saved. No partial changes should be applied; reload and review before retrying. ' + e.toString().replaceFirst('Exception: ', ''));
+      _show('Overall attendance was not saved. No partial changes should be applied; reload and review before retrying. ' + readableError(e));
       await _loadStudents();
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -342,7 +343,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
       await _api.post('/record-edit-requests/' + _value(request['id']) + '/finish', data: {'facultyId': _facultyId});
       _show('Overall attendance edit session completed.');
       await _loadEditRequests();
-    } catch (e) { _show(e.toString().replaceFirst('Exception: ', '')); }
+    } catch (e) { _show(readableError(e)); }
     finally { if (mounted) setState(() => _busyRoll = ''); }
   }
 
@@ -363,7 +364,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
       _show('Attendance saved successfully.');
       await _loadStudents();
     } catch (e) {
-      final message = e.toString().replaceFirst('Exception: ', '');
+      final message = readableError(e);
       if (mounted && message.toLowerCase().contains('duplicate')) {
         final confirm = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
           title: const Text('Attendance already exists'),
@@ -411,7 +412,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
       await _loadStudents();
     } catch (e) {
       _show('Could not update attendance: ' +
-          e.toString().replaceFirst('Exception: ', ''));
+          readableError(e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -553,7 +554,15 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
         if (_students.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Row(children: [
           Builder(builder: (context) {
             final total = _visibleStudents.length;
-            final present = _visibleStudents.where((st) => (_attendance[(st['roll_no'] ?? '').toString()] ?? 'Present') == 'Present').length;
+            // Same status the row shows: saved rows use the draft or saved
+            // value, new rows the unsaved choice.
+            final present = _visibleStudents.where((st) {
+              final roll = (st['roll_no'] ?? '').toString();
+              final status = _savedAttendance.containsKey(roll)
+                  ? (_editDrafts[roll] ?? _savedAttendance[roll] ?? 'Present')
+                  : (_attendance[roll] ?? 'Present');
+              return status.toString().toLowerCase() == 'present';
+            }).length;
             return Padding(
               padding: const EdgeInsets.only(right: 10),
               child: ProgressRing(

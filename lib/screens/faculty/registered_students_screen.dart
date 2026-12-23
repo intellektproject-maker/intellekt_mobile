@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
@@ -48,7 +49,7 @@ class _RegisteredStudentsScreenState extends State<RegisteredStudentsScreen> {
       if (data is! List) throw Exception('Unexpected response from server.');
       _students = data.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
     } catch (e) {
-      _error = e.toString().replaceFirst('Exception: ', '');
+      _error = readableError(e);
     } finally {
       if (mounted) setState(() => _loading = false);
     }

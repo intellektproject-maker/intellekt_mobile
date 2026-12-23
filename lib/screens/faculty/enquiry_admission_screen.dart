@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -232,7 +233,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
       }
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = 'Unable to generate roll number: ${e.toString().replaceFirst('Exception: ', '')}');
+      setState(() => _error = 'Unable to generate roll number: ${readableError(e)}');
     }
   }
 
@@ -263,7 +264,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
       }
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = 'Unable to generate Test Batch roll number: ${e.toString().replaceFirst('Exception: ', '')}');
+      setState(() => _error = 'Unable to generate Test Batch roll number: ${readableError(e)}');
     }
   }
 
@@ -343,7 +344,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
         await _refreshRegularRollNumber();
       }
     } catch (e) {
-      _error = e.toString().replaceFirst('Exception: ', '');
+      _error = readableError(e);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -491,7 +492,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
             : 'Enrolment failed (HTTP ${e.response?.statusCode ?? 'network error'}). Please try again.');
       }
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
+      if (mounted) setState(() => _error = readableError(e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

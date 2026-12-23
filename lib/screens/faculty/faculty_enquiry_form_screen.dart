@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import '../../core/api/api_client.dart';
@@ -146,7 +147,7 @@ class _FacultyEnquiryFormScreenState extends State<FacultyEnquiryFormScreen> {
       });
     } catch (e) {
       if (mounted) {
-        setState(() { _actionMessage = e.toString().replaceFirst('Exception: ', ''); _actionIsError = true; });
+        setState(() { _actionMessage = readableError(e); _actionIsError = true; });
       }
     } finally {
       if (mounted) setState(() => _saving = false);

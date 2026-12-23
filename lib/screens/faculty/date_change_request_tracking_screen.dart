@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import '../../services/student/date_change_request_service.dart';
@@ -42,7 +43,7 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
       });
     } catch (e) {
       if (mounted) setState(() {
-        _error = e.toString().replaceFirst('Exception: ', '');
+        _error = readableError(e);
         _loading = false;
       });
     }
@@ -61,7 +62,7 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
         board: _nameMode ? null : _selectedBoard,
       );
       if (mounted) setState(() => _students = rows);
-    } catch (e) { if (mounted) setState(() => _error = e.toString().replaceFirst('Exception: ', '')); }
+    } catch (e) { if (mounted) setState(() => _error = readableError(e)); }
     finally { if (mounted) setState(() => _searching = false); }
   }
 
@@ -75,7 +76,7 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
       setState(() => student['request_count'] = result['request_count']);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Count updated for ${student['name']}')));
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(readableError(e))));
     } finally { if (mounted) setState(() => _busy.remove(roll)); }
   }
 

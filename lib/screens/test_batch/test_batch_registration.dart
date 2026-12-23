@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/depth.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
@@ -77,7 +78,7 @@ class _TestBatchRegistrationScreenState
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = error.toString().replaceFirst('Exception: ', '');
+        _error = readableError(error);
         _loading = false;
       });
     }
@@ -544,7 +545,7 @@ class _TestBatchRegistrationScreenState
       await _loadTests();
     } catch (error) {
       if (!mounted) return;
-      final errorMessage = error.toString().replaceFirst('Exception: ', '');
+      final errorMessage = readableError(error);
       final conflictMatch = RegExp(
         r'^([A-Z0-9]+) has been registered on this day already',
         caseSensitive: false,

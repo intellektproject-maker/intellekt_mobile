@@ -91,7 +91,7 @@ class _FeeScreenState extends State<FeeScreen> {
               ),
             ),
             const SizedBox(height: 5),
-            Text(
+            CountUpText(
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

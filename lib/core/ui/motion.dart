@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:intellekt_mobile/core/ui/depth.dart';
-import 'package:intellekt_mobile/core/ui/three_d/widgets.dart';
 import 'package:flutter/services.dart';
 
 import '../constants/colors.dart';
@@ -1266,8 +1265,7 @@ class GradientAppBar extends AppBar {
     super.leading,
     super.automaticallyImplyLeading,
     super.title,
-    List<Widget>? actions,
-    Object3DKind? object,
+    super.actions,
     super.bottom,
     super.elevation,
     super.scrolledUnderElevation,
@@ -1284,15 +1282,6 @@ class GradientAppBar extends AppBar {
     super.titleTextStyle,
     super.systemOverlayStyle,
   }) : super(
-          actions: object == null
-              ? actions
-              : [
-                  ...?actions,
-                  Padding(
-                    padding: const EdgeInsets.only(right: 10, left: 2),
-                    child: Object3DIcon(object, size: 40, active: true, onDark: true),
-                  ),
-                ],
           flexibleSpace: (backgroundColor == null ||
                   backgroundColor == AppColors.primary)
               ? const _AppBarGradient()
@@ -1441,6 +1430,41 @@ class _RiseState extends State<_Rise> with SingleTickerProviderStateMixin {
             child: Transform.scale(scale: 0.97 + 0.03 * t, child: child),
           ),
         );
+      },
+    );
+  }
+}
+
+
+/// Text with a number in it (like "₹12,500" or "84%") whose number counts up
+/// from zero when it first shows. The last frame is exactly [text].
+class CountUpText extends StatelessWidget {
+  final String text;
+  final TextStyle? style;
+  final int? maxLines;
+  final TextOverflow? overflow;
+  const CountUpText(this.text, {super.key, this.style, this.maxLines, this.overflow});
+
+  static final _number = RegExp(r'\d[\d,]*(\.\d+)?');
+
+  @override
+  Widget build(BuildContext context) {
+    final m = _number.firstMatch(text);
+    if (m == null || reduceMotion(context)) {
+      return Text(text, style: style, maxLines: maxLines, overflow: overflow);
+    }
+    final raw = m.group(0)!;
+    final target = double.tryParse(raw.replaceAll(',', '')) ?? 0;
+    final decimals = m.group(1) == null ? 0 : m.group(1)!.length - 1;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 800),
+      curve: AppMotion.decelerate,
+      builder: (context, t, _) {
+        final shown = t >= 1
+            ? text
+            : text.replaceRange(m.start, m.end, (target * t).toStringAsFixed(decimals));
+        return Text(shown, style: style, maxLines: maxLines, overflow: overflow);
       },
     );
   }

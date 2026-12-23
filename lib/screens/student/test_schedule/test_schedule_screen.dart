@@ -356,16 +356,19 @@ class _TestScheduleScreenState extends State<TestScheduleScreen> {
                 if (!provider.hasTests)
                   const _EmptyTestSchedule()
                 else
-                  ...provider.tests.map(
-                    (test) => Padding(
+                  ...provider.tests.indexed.map(
+                    (e) => FadeSlideIn(
+                      index: e.$1 < 8 ? e.$1 : 8,
+                      child: Padding(
                       padding: const EdgeInsets.only(bottom: 20),
                       child: _TestCard(
-                        test: test,
+                        test: e.$2,
                         formatDate: _formatDate,
                         onRegister: () {
-                          _showRegistrationDialog(test);
+                          _showRegistrationDialog(e.$2);
                         },
                       ),
+                    ),
                     ),
                   ),
               ],

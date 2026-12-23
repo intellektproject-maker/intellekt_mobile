@@ -1,4 +1,3 @@
-import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:dio/dio.dart';
 
 /// Turns an error into a short sentence a person can read.
@@ -39,5 +38,5 @@ String readableError(Object error) {
     }
     return 'Something went wrong. Please check the details and try again.';
   }
-  return readableError(error);
+  return error.toString().replaceFirst('Exception: ', '').trim();
 }

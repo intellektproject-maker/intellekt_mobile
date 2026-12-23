@@ -251,10 +251,17 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
                 },
               ),
               const SizedBox(height: 10),
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: EdgeInsets.only(left: 4, bottom: 6),
+                  child: Text('Academic Year', style: TextStyle(fontWeight: FontWeight.w600)),
+                ),
+              ),
               Row(children: [
                 Expanded(child: DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white,
                   value: _yearFrom,
-                  decoration: const InputDecoration(labelText: 'Academic Year From', border: OutlineInputBorder()),
+                  decoration: const InputDecoration(labelText: 'From', border: OutlineInputBorder()),
                   items: _yearOptions(4, _yearFrom).map((y) => DropdownMenuItem(value: y, child: Text(y))).toList(),
                   onChanged: (value) => setSheetState(() {
                     _yearFrom = value;
@@ -264,7 +271,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
                 const SizedBox(width: 10),
                 Expanded(child: DropdownButtonFormField<String>(borderRadius: const BorderRadius.all(Radius.circular(16)), dropdownColor: Colors.white,
                   value: _yearTo,
-                  decoration: const InputDecoration(labelText: 'Academic Year To', border: OutlineInputBorder()),
+                  decoration: const InputDecoration(labelText: 'To', border: OutlineInputBorder()),
                   items: _yearOptions(5, _yearTo)
                       .where((y) => _yearFrom == null || int.parse(y) > int.parse(_yearFrom!))
                       .map((y) => DropdownMenuItem(value: y, child: Text(y))).toList(),
@@ -426,11 +433,15 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
         ],
       ),
     );
+    // Closing the menu and the dialog gives focus back to the search box,
+    // which brings the keyboard up again; drop it before and after.
+    FocusManager.instance.primaryFocus?.unfocus();
     if (confirmed != true) return;
     try {
       await _api.delete('/test-batch/students/${Uri.encodeComponent(roll)}',
         data: {'adminId': widget.adminId});
       await _load();
+      FocusManager.instance.primaryFocus?.unfocus();
     } catch (error) {
       if (mounted) setState(() => _actionError = readableError(error));
     }

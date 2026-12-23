@@ -19,7 +19,7 @@ class AppStrings {
   static const String appTagline =
       'Learn • Connect • Grow';
 
-  static const String appVersion = '1.0.0';
+  static const String appVersion = '1.0.1';
 
   // ==========================================================
   // Authentication

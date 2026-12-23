@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/logo3d.dart';
 import 'package:intellekt_mobile/core/ui/depth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -104,10 +105,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       const FadeSlideIn(
                         offset: Offset(0, -18),
-                        child: Scene3DSlot(
-                          kind: SceneKind.graduationCap,
-                          height: 200,
-                        ),
+                        child: Logo3D(size: 120),
                       ),
                       FadeSlideIn(
                         index: 1,

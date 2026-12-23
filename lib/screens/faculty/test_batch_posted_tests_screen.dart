@@ -365,7 +365,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
                 if (_error != null) _notice(_error!, true),
                 if (_message != null) _notice(_message!, false),
                 if (_tests.isNotEmpty) ...[
-                  Card(
+                  RevealCard(
                     margin: const EdgeInsets.only(bottom: 14),
                     child: Padding(
                       padding: const EdgeInsets.all(14),
@@ -459,13 +459,13 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
                   ),
                 ],
                 if (_filteredTests.isEmpty)
-                  const Card(child: ListTile(title: Text('No matching tests found.'))),
+                  const RevealCard(child: ListTile(title: Text('No matching tests found.'))),
                 ..._filteredTests.map((test) {
                   final request = _isAdmin ? null : _requestFor(test, recordType: 'schedule');
                   final deleteRequest = _isAdmin ? null : _requestFor(test, recordType: 'delete_test');
                   final pending = request?['status'] == 'Pending';
                   final approved = request?['status'] == 'Approved';
-                  return Card(
+                  return RevealCard(
                     margin: const EdgeInsets.only(bottom: 12),
                     child: Padding(
                       padding: const EdgeInsets.all(14),

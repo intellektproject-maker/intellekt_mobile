@@ -169,7 +169,7 @@ class _SubjectAttendanceScreen extends StatelessWidget {
           const Text('Attendance Records', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: AppColors.primary)),
           const SizedBox(height: 12),
           if (records.isEmpty)
-            const Card(
+            const RevealCard(
               child: Padding(
                 padding: EdgeInsets.all(24),
                 child: Text('No attendance records are available yet.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF6B7280))),
@@ -178,7 +178,7 @@ class _SubjectAttendanceScreen extends StatelessWidget {
           else
             ...records.map((item) {
               final isPresent = item['status']?.toString().toLowerCase() == 'present';
-              return Card(
+              return RevealCard(
                 elevation: 2,
                 margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
@@ -221,7 +221,7 @@ class _SummaryCard extends StatelessWidget {
   const _SummaryCard({required this.title, required this.value});
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => RevealCard(
     elevation: 2,
     child: Padding(
       padding: const EdgeInsets.all(17),

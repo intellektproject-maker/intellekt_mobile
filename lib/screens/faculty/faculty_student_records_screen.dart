@@ -203,7 +203,7 @@ class _FacultyStudentRecordsScreenState extends State<FacultyStudentRecordsScree
         ),
         body: PageReveal(child: TabBarView(children: [
           ListView(padding: const EdgeInsets.all(16), children: [
-        Card(color: AppColors.surface, elevation: 0, child: Padding(padding: const EdgeInsets.all(16), child: Column(children: [
+        RevealCard(color: AppColors.surface, elevation: 0, child: Padding(padding: const EdgeInsets.all(16), child: Column(children: [
           if (_loadingClasses) const LinearProgressIndicator(),
           DropdownButtonFormField<String>(value: _classKey, isExpanded: true, decoration: const InputDecoration(labelText: 'Select class', border: OutlineInputBorder()),
             items: _classes.map((c) { final b = (c['board'] ?? '').toString(); final cl = (c['class'] ?? c['class_name'] ?? '').toString(); return DropdownMenuItem(value: '$b||$cl', child: Text('$b-$cl')); }).toList(),
@@ -219,10 +219,10 @@ class _FacultyStudentRecordsScreenState extends State<FacultyStudentRecordsScree
           const SizedBox(height: 10),
           TextField(controller: _search, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Search by name or roll number', prefixIcon: Icon(Icons.search), border: OutlineInputBorder())),
         ]))),
-        if (_error != null) Card(color: Colors.red.shade50, child: ListTile(title: const Text('Could not load records'), subtitle: Text(_error!))),
+        if (_error != null) RevealCard(color: Colors.red.shade50, child: ListTile(title: const Text('Could not load records'), subtitle: Text(_error!))),
         if (_loadingStudents) const Padding(padding: EdgeInsets.all(24), child: Center(child: AppLoader())),
-        if (!_loadingStudents && _students.isEmpty) const Card(child: ListTile(title: Text('Select a class to view student records.'))),
-        ...visible.map((s) => Card(color: AppColors.surface, elevation: 0, child: ListTile(
+        if (!_loadingStudents && _students.isEmpty) const RevealCard(child: ListTile(title: Text('Select a class to view student records.'))),
+        ...visible.map((s) => RevealCard(color: AppColors.surface, elevation: 0, child: ListTile(
           title: Text((s['name'] ?? s['student_name'] ?? 'Student').toString(), style: const TextStyle(fontWeight: FontWeight.w800)),
           subtitle: Text('Roll No: ${s['roll_no'] ?? '-'} • Phone: ${s['phone'] ?? '-'}'),
           trailing: FilledButton.tonalIcon(

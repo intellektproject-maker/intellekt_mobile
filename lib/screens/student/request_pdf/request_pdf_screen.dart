@@ -51,7 +51,7 @@ class _RequestPdfScreenState extends State<RequestPdfScreen> {
           return ListView(padding: const EdgeInsets.all(24), children: [
             const Text('Date Change Requests', style: TextStyle(color: primary, fontSize: 28, fontWeight: FontWeight.w800)),
             const SizedBox(height: 20),
-            Card(color: Colors.white, child: Padding(
+            RevealCard(color: Colors.white, child: Padding(
               padding: const EdgeInsets.all(22),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(data['name']?.toString() ?? '', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
@@ -64,7 +64,7 @@ class _RequestPdfScreenState extends State<RequestPdfScreen> {
               ]),
             )),
             const SizedBox(height: 18),
-            const Card(color: Colors.white, child: Padding(
+            const RevealCard(color: Colors.white, child: Padding(
               padding: EdgeInsets.all(20),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('For date change requests, please contact the academy.'),

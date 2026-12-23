@@ -682,7 +682,7 @@ class _ManageFacultyScreenState extends State<ManageFacultyScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
-            Card(
+            RevealCard(
               color: AppColors.surface,
               elevation: 0,
               child: Padding(
@@ -739,7 +739,7 @@ class _ManageFacultyScreenState extends State<ManageFacultyScreen> {
               ),
             ),
             if (_error != null)
-              Card(
+              RevealCard(
                 color: Colors.red.shade50,
                 child: ListTile(
                   leading: const Icon(Icons.error_outline, color: Colors.red),
@@ -757,7 +757,7 @@ class _ManageFacultyScreenState extends State<ManageFacultyScreen> {
                 child: Center(child: AppLoader()),
               )
             else if (visible.isEmpty)
-              const Card(
+              const RevealCard(
                 color: AppColors.surface,
                 child: Padding(
                   padding: EdgeInsets.all(24),
@@ -768,7 +768,7 @@ class _ManageFacultyScreenState extends State<ManageFacultyScreen> {
               ..._pageFaculty.map((faculty) {
                 final facultyId = _id(faculty['faculty_id']);
                 final protected = _isProtected(facultyId);
-                return Card(
+                return RevealCard(
                   color: AppColors.surface,
                   elevation: 0,
                   margin: const EdgeInsets.only(bottom: 10),

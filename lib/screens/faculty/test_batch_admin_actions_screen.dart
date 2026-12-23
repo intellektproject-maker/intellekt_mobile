@@ -214,7 +214,7 @@ class _PostTestTabState extends State<_PostTestTab> {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(16),
     children: [
-      Card(child: Padding(padding: const EdgeInsets.all(16), child: Form(
+      RevealCard(child: Padding(padding: const EdgeInsets.all(16), child: Form(
         key: _formKey,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const Text('Post a Test Batch test', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.primary)),
@@ -705,7 +705,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(16),
     children: [
-      Card(
+      RevealCard(
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -776,7 +776,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
             icon: Icon(_editingExisting ? Icons.lock_outline : Icons.edit_outlined),
             label: Text(_editingExisting ? 'Finish editing' : 'Edit saved marks'),
           )),
-        Card(
+        RevealCard(
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Wrap(
@@ -823,7 +823,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
             SizedBox(width: 120, child: Text('Marks (A if absent)', style: TextStyle(fontWeight: FontWeight.w700))),
           ]),
         ),
-        ..._visibleStudents.map((student) => Card(
+        ..._visibleStudents.map((student) => RevealCard(
           margin: const EdgeInsets.only(bottom: 8),
           child: Padding(
             padding: const EdgeInsets.all(12),
@@ -1202,7 +1202,7 @@ class _AttendanceTabState extends State<_AttendanceTab> {
 
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
-    Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    RevealCard(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const Text('Test Batch attendance', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.primary)),
       OutlinedButton.icon(onPressed: _pickDate, icon: const Icon(Icons.calendar_month_outlined), label: Text('Writing date: $_dateString')),
       FilledButton.icon(onPressed: _loading ? null : _load, icon: const Icon(Icons.people_outline), label: Text(_loading ? 'Loading...' : 'Load registered students')),
@@ -1239,7 +1239,7 @@ class _AttendanceTabState extends State<_AttendanceTab> {
       onFromChanged: (value) => setState(() => _academicYearFrom = value ?? ''),
       onToChanged: (value) => setState(() => _academicYearTo = value ?? ''),
     ),
-    if (!_loading && _visibleStudents.isEmpty) const Card(child: ListTile(title: Text('Load students registered for a test on this date.'))),
+    if (!_loading && _visibleStudents.isEmpty) const RevealCard(child: ListTile(title: Text('Load students registered for a test on this date.'))),
     ..._visibleStudents.map((s) {
       final roll = (s['roll_no'] ?? '').toString();
       final savedStatus = _savedAttendanceStatus(s);
@@ -1251,7 +1251,7 @@ class _AttendanceTabState extends State<_AttendanceTab> {
           (_adminOverallEdit || _adminIndividualEditKeys.contains(key));
       final canMark = !hasPendingRequest &&
           (savedStatus == null || (_isFaculty ? (overallApproved || hasApprovedEdit) : adminEditEnabled));
-      return Card(
+      return RevealCard(
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(

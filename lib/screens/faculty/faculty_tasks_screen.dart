@@ -320,7 +320,7 @@ class _FacultyTasksScreenState extends State<FacultyTasksScreen> with SingleTick
             _taskList(_all, _loadingAll, _allFilter, (v) => setState(() => _allFilter = v), checklist: false),
             _taskList(_daily, _loadingDaily, _dailyFilter, (v) => setState(() => _dailyFilter = v), checklist: false),
             ListView(padding: const EdgeInsets.all(16), children: [
-              Card(color: AppColors.surface, child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              RevealCard(color: AppColors.surface, child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('Task Assignment', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.primary)),
                 const SizedBox(height: 8), const Text('Create and assign weekly or daily tasks to faculty members.'),
                 const SizedBox(height: 18), SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: _assign, icon: const Icon(Icons.add_task), label: const Text('Assign Task'))),

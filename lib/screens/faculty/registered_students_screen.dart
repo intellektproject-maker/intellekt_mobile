@@ -125,7 +125,7 @@ class _RegisteredStudentsScreenState extends State<RegisteredStudentsScreen> {
                             final roll = (s['roll_no'] ?? '-').toString();
                             final cls = (s['class'] ?? s['class_name'] ?? '-').toString();
                             final board = (s['board'] ?? '-').toString();
-                            return Card(
+                            return RevealCard(
                               elevation: 0,
                               color: AppColors.surface,
                               shape: RoundedRectangleBorder(

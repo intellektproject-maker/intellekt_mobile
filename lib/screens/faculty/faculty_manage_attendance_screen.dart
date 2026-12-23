@@ -120,7 +120,7 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
   @override
   Widget build(BuildContext context) {
     final reportBody = ListView(padding: const EdgeInsets.all(16), children: [
-        Card(color: AppColors.surface, elevation: 0, child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        RevealCard(color: AppColors.surface, elevation: 0, child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (_loadingClasses) const LinearProgressIndicator(),
           DropdownButtonFormField<String>(value: _classBoard, isExpanded: true, decoration: InputDecoration(labelText: 'Class / Board', border: const OutlineInputBorder(), errorText: _classError), items: _classes.map((c) { final b = (c['board'] ?? '').toString(); final cl = (c['class'] ?? c['class_name'] ?? '').toString(); return DropdownMenuItem(value: '$b-$cl', child: Text('$b-$cl')); }).toList(), onChanged: (v) => setState(() { _classBoard = v; _classError = null; })),
           const SizedBox(height: 12),
@@ -138,10 +138,10 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
           onFromChanged: (value) => setState(() => _academicYearFrom = value ?? ''),
           onToChanged: (value) => setState(() => _academicYearTo = value ?? ''),
         ),
-        if (_error != null) Card(color: Colors.red.shade50, child: ListTile(title: const Text('Could not load attendance'), subtitle: Text(_error!))),
+        if (_error != null) RevealCard(color: Colors.red.shade50, child: ListTile(title: const Text('Could not load attendance'), subtitle: Text(_error!))),
         if (_loading) const Padding(padding: EdgeInsets.all(24), child: Center(child: AppLoader())),
-        if (!_loading && _visibleRows.isEmpty) const Card(child: ListTile(title: Text('No attendance records loaded.'))),
-        ..._visibleRows.map((r) => Card(color: AppColors.surface, elevation: 0, margin: const EdgeInsets.only(bottom: 8), child: ListTile(
+        if (!_loading && _visibleRows.isEmpty) const RevealCard(child: ListTile(title: Text('No attendance records loaded.'))),
+        ..._visibleRows.map((r) => RevealCard(color: AppColors.surface, elevation: 0, margin: const EdgeInsets.only(bottom: 8), child: ListTile(
           title: Text((r['name'] ?? r['student_name'] ?? 'Student').toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: Text('Roll: ${r['roll_no'] ?? '-'} • ${_displayAttendanceDate(r['attendance_date'])}\nSubject: ${_displaySubject(r)}'),
           isThreeLine: true,
@@ -149,7 +149,7 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
               ? TextButton(onPressed: () => _edit(r), child: Text((r['status'] ?? '-').toString()))
               : Text((r['status'] ?? '-').toString()),
         ))),
-        if (_actionMessage != null) Card(
+        if (_actionMessage != null) RevealCard(
           color: _actionIsError ? Colors.red.shade50 : Colors.green.shade50,
           child: Padding(padding: const EdgeInsets.all(12), child: Text(_actionMessage!, style: TextStyle(color: _actionIsError ? Colors.red.shade800 : Colors.green.shade800))),
         ),

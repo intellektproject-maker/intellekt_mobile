@@ -1,5 +1,6 @@
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
 import '../../widgets/academic_year_prefix_filter.dart';
@@ -421,26 +422,67 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
     ValueChanged<String> onChanged,
   ) {
     return Wrap(
-      spacing: 12,
-      runSpacing: 4,
+      spacing: 10,
+      runSpacing: 6,
       children: ['Present', 'Absent'].map((status) {
-        return InkWell(
-          onTap: () => onChanged(status),
-          borderRadius: BorderRadius.circular(8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Radio<String>(
-                value: status,
-                groupValue: value,
-                visualDensity: VisualDensity.compact,
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                onChanged: (selected) {
-                  if (selected != null) onChanged(selected);
-                },
+        final on = value == status;
+        final tone = status == 'Present' ? AppColors.success : AppColors.error;
+        return Semantics(
+          inMutuallyExclusiveGroup: true,
+          checked: on,
+          button: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              if (!on) HapticFeedback.selectionClick();
+              onChanged(status);
+            },
+            child: AnimatedScale(
+              scale: on ? 1.0 : 0.94,
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutBack,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: on ? tone : tone.withValues(alpha: 0.07),
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: tone.withValues(alpha: on ? 1 : 0.35)),
+                  boxShadow: on
+                      ? [BoxShadow(color: tone.withValues(alpha: 0.30), blurRadius: 10, offset: const Offset(0, 4))]
+                      : const [],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      transitionBuilder: (c, a) => RotationTransition(
+                        turns: Tween(begin: 0.5, end: 1.0).animate(a),
+                        child: ScaleTransition(scale: a, child: c),
+                      ),
+                      child: Icon(
+                        on
+                            ? (status == 'Present' ? Icons.check_circle_rounded : Icons.cancel_rounded)
+                            : Icons.circle_outlined,
+                        key: ValueKey(on),
+                        size: 18,
+                        color: on ? Colors.white : tone,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      status,
+                      style: TextStyle(
+                        color: on ? Colors.white : tone,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              Text(status),
-            ],
+            ),
           ),
         );
       }).toList(),
@@ -509,6 +551,20 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
           ),
         ),
         if (_students.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Row(children: [
+          Builder(builder: (context) {
+            final total = _visibleStudents.length;
+            final present = _visibleStudents.where((st) => (_attendance[(st['roll_no'] ?? '').toString()] ?? 'Present') == 'Present').length;
+            return Padding(
+              padding: const EdgeInsets.only(right: 10),
+              child: ProgressRing(
+                value: total == 0 ? 0 : present / total,
+                size: 46,
+                stroke: 5,
+                color: AppColors.success,
+                center: Text('$present', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppColors.primary)),
+              ),
+            );
+          }),
           Expanded(child: Text('${_visibleStudents.length} ${_visibleStudents.length == 1 ? 'student' : 'students'}', style: const TextStyle(fontWeight: FontWeight.w800))),
           TextButton(
             onPressed: _visibleStudents.isEmpty ? null : () => setState(() { for (final s in _visibleStudents) { _attendance[(s['roll_no'] ?? '').toString()] = 'Present'; } }),

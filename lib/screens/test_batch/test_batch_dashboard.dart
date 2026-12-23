@@ -352,7 +352,7 @@ class _SummaryCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => RevealCard(
         margin: EdgeInsets.zero,
         elevation: 1,
         child: Padding(

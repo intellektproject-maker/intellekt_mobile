@@ -249,7 +249,7 @@ class _SummaryCard extends StatelessWidget {
   const _SummaryCard({required this.title, required this.value});
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => RevealCard(
     elevation: 2,
     child: Padding(
       padding: const EdgeInsets.all(17),
@@ -283,7 +283,7 @@ class _MarkCard extends StatelessWidget {
     final code = mark['test_code']?.toString() ?? '-';
 
 
-    return Card(
+    return RevealCard(
       elevation: 2,
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -367,7 +367,7 @@ class _EmptyCard extends StatelessWidget {
   const _EmptyCard({required this.message});
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => RevealCard(
     child: Padding(
       padding: const EdgeInsets.all(24),
       child: Text(message, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF6B7280))),

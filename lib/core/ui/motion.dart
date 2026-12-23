@@ -1371,3 +1371,77 @@ class _PageRevealState extends State<PageReveal>
     );
   }
 }
+
+
+/// A [Card] that rises in softly the first time it is built (also when a list
+/// scrolls it into view). Same look and behaviour as [Card] otherwise.
+class RevealCard extends Card {
+  const RevealCard({
+    super.key,
+    super.color,
+    super.shadowColor,
+    super.surfaceTintColor,
+    super.elevation,
+    super.shape,
+    super.borderOnForeground,
+    super.margin,
+    super.clipBehavior,
+    super.child,
+    super.semanticContainer,
+  });
+
+  @override
+  Widget build(BuildContext context) => _Rise(child: super.build(context));
+}
+
+class _Rise extends StatefulWidget {
+  final Widget child;
+  const _Rise({required this.child});
+
+  @override
+  State<_Rise> createState() => _RiseState();
+}
+
+class _RiseState extends State<_Rise> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 300),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_c.status == AnimationStatus.dismissed) {
+      if (reduceMotion(context)) {
+        _c.value = 1;
+      } else {
+        _c.forward();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      child: widget.child,
+      builder: (context, child) {
+        final t = Curves.easeOutCubic.transform(_c.value);
+        if (t >= 1) return child!;
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(
+            offset: Offset(0, 18 * (1 - t)),
+            child: Transform.scale(scale: 0.97 + 0.03 * t, child: child),
+          ),
+        );
+      },
+    );
+  }
+}

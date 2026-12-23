@@ -206,7 +206,7 @@ class _TestBatchEditRequestsScreenState
           children: [
             // Faculty edit-request submission is disabled in the mobile app.
             if (_error != null)
-              Card(child: Padding(
+              RevealCard(child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Text(_error!, style: const TextStyle(color: Colors.red)),
               )),
@@ -220,9 +220,9 @@ class _TestBatchEditRequestsScreenState
             const SizedBox(height: 10),
             if (_loading) const Center(child: AppLoader()),
             if (!_loading && _requests.isEmpty)
-              const Card(child: ListTile(title: Text('No edit requests found.'))),
+              const RevealCard(child: ListTile(title: Text('No edit requests found.'))),
             ..._requests.map(_requestCard),
-            if (_actionMessage != null) Card(
+            if (_actionMessage != null) RevealCard(
               color: _actionIsError ? Colors.red.shade50 : Colors.green.shade50,
               child: Padding(
                 padding: const EdgeInsets.all(12),
@@ -235,7 +235,7 @@ class _TestBatchEditRequestsScreenState
     );
   }
 
-  Widget _requestForm() => Card(
+  Widget _requestForm() => RevealCard(
     child: Padding(
       padding: const EdgeInsets.all(16),
       child: Form(
@@ -299,7 +299,7 @@ class _TestBatchEditRequestsScreenState
     final record = type == 'marks'
         ? 'Test ${request['test_code'] ?? '-'} · ${request['subject_name'] ?? '-'}'
         : 'Attendance · ${request['attendance_date'] ?? '-'}';
-    return Card(
+    return RevealCard(
       margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
         padding: const EdgeInsets.all(14),

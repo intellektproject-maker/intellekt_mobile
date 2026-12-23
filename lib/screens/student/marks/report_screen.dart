@@ -258,7 +258,7 @@ class _ProgressRow extends StatelessWidget {
         : percent < 70
         ? Colors.orange
         : Colors.green;
-    return Card(
+    return RevealCard(
       elevation: 0,
       margin: const EdgeInsets.symmetric(vertical: 7),
       shape: RoundedRectangleBorder(
@@ -410,14 +410,14 @@ class _TestTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (tests.isEmpty) {
-      return const Card(
+      return const RevealCard(
         child: Padding(
           padding: EdgeInsets.all(24),
           child: Center(child: Text('No tests found for this chapter')),
         ),
       );
     }
-    return Card(
+    return RevealCard(
       clipBehavior: Clip.antiAlias,
       child: DataTable(
         showCheckboxColumn: false,
@@ -541,7 +541,7 @@ class _MarksBarChart extends StatelessWidget {
     )
         .toDouble();
 
-    return Card(
+    return RevealCard(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 18, 12, 12),
         child: SingleChildScrollView(

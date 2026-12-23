@@ -284,14 +284,14 @@ class _FacultyPostTestScreenState extends State<FacultyPostTestScreen> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   if (_error != null)
-                    Card(
+                    RevealCard(
                       color: Colors.red.shade50,
                       child: ListTile(
                         title: const Text('Unable to load test data'),
                         subtitle: Text(_error!),
                       ),
                     ),
-                  Card(
+                  RevealCard(
                     color: AppColors.surface,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
@@ -473,13 +473,13 @@ class _FacultyPostTestScreenState extends State<FacultyPostTestScreen> {
                   ),
                   const SizedBox(height: 8),
                   if (_tests.isEmpty)
-                    const Card(
+                    const RevealCard(
                       child: ListTile(title: Text('No posted tests found.')),
                     ),
                   ..._tests.map((t) {
                     final code = (t['test_code'] ?? '').toString();
 
-                    return Card(
+                    return RevealCard(
                       color: AppColors.surface,
                       elevation: 0,
                       child: ListTile(

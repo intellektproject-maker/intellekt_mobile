@@ -157,7 +157,7 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
           if (_students.isEmpty && !_searching && _error == null) const Text('Search for a student to view their request count.'),
           ..._students.map((s) {
             final roll = s['roll_no'].toString(); final busy = _busy.contains(roll);
-            return Card(margin: const EdgeInsets.only(bottom: 12), child: Padding(
+            return RevealCard(margin: const EdgeInsets.only(bottom: 12), child: Padding(
               padding: const EdgeInsets.all(14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(s['name']?.toString() ?? '-', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),

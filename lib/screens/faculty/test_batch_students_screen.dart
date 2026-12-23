@@ -551,7 +551,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
               border: const OutlineInputBorder(),
               suffixIcon: IconButton(onPressed: _load, icon: const Icon(Icons.search)),
             )),
-          if (_students.isNotEmpty) Card(
+          if (_students.isNotEmpty) RevealCard(
             color: AppColors.surface,
             elevation: 0,
             child: Padding(
@@ -599,8 +599,8 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
           if (_loading) const Padding(
             padding: EdgeInsets.all(24), child: Center(child: AppLoader())),
           if (!_loading && visibleStudents.isEmpty)
-            const Card(child: ListTile(title: Text('No Test Batch students found.'))),
-          ...pageRows.map((student) => Card(
+            const RevealCard(child: ListTile(title: Text('No Test Batch students found.'))),
+          ...pageRows.map((student) => RevealCard(
             child: ListTile(
               title: Text(student['name']?.toString() ?? '-',
                 style: const TextStyle(fontWeight: FontWeight.w800)),

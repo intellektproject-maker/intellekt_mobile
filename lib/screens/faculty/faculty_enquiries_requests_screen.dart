@@ -436,7 +436,7 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
               itemBuilder: (context, i) {
                 final item = pageItems[i];
         final name = (item['student_name'] ?? 'Student').toString();
-        return Card(
+        return RevealCard(
           color: AppColors.surface,
           elevation: 0,
           child: InkWell(

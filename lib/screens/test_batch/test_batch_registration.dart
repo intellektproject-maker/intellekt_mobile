@@ -684,7 +684,7 @@ class _TestBatchRegistrationScreenState
 
   Widget _subjectCard({required String subject, required IconData icon}) {
     return TiltCard(
-      child: Card(
+      child: RevealCard(
       elevation: 2,
       margin: EdgeInsets.zero,
       child: InkWell(
@@ -728,7 +728,7 @@ class _TestBatchRegistrationScreenState
 
   Widget _categoryCard({required String title, required String subtitle, required IconData icon, required String category}) {
     return TiltCard(
-      child: Card(
+      child: RevealCard(
       elevation: 2,
       margin: EdgeInsets.zero,
       child: InkWell(
@@ -795,7 +795,7 @@ class _TestBatchRegistrationScreenState
       }
     }
 
-    return Card(
+    return RevealCard(
       elevation: isExpanded ? 3 : 2,
       margin: EdgeInsets.zero,
       child: Column(

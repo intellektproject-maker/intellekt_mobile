@@ -264,7 +264,7 @@ class _FacultyNotificationsScreenState
   }) {
     final isRead = item['is_read'] == true;
     final createdAt = item['created_at']?.toString() ?? '';
-    return Card(
+    return RevealCard(
       elevation: isRead || archived ? 0 : 3,
       shadowColor: AppTones.royal.withValues(alpha: 0.25),
       color: Colors.white,

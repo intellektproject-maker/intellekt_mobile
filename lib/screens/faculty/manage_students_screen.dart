@@ -906,7 +906,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
-            Card(
+            RevealCard(
               color: AppColors.surface,
               elevation: 0,
               child: Padding(
@@ -1003,7 +1003,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
               ),
             ),
             if (_error != null)
-              Card(
+              RevealCard(
                 color: Colors.red.shade50,
                 child: ListTile(
                   leading: const Icon(Icons.error_outline, color: Colors.red),
@@ -1021,7 +1021,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                 child: Center(child: AppLoader()),
               )
             else if (visible.isEmpty)
-              const Card(
+              const RevealCard(
                 color: AppColors.surface,
                 child: Padding(
                   padding: EdgeInsets.all(24),
@@ -1032,7 +1032,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
               const SizedBox(height: 8),
               ..._pageStudents.map((student) {
                 final roll = _text(student['roll_no']);
-                return Card(
+                return RevealCard(
                   color: AppColors.surface,
                   elevation: 0,
                   margin: const EdgeInsets.only(bottom: 10),

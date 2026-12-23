@@ -228,7 +228,7 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           if (false)
-            Card(
+            RevealCard(
               color: AppColors.surface,
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -285,9 +285,9 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
           const SizedBox(height: 16),
           Text(_isAdmin ? 'Requests awaiting review' : 'Approved requests', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.primary)),
           const SizedBox(height: 8),
-          if (_error != null) Card(color: Colors.red.shade50, child: ListTile(title: const Text('Could not load requests'), subtitle: Text(_error!))),
+          if (_error != null) RevealCard(color: Colors.red.shade50, child: ListTile(title: const Text('Could not load requests'), subtitle: Text(_error!))),
           if (_loading) const Center(child: Padding(padding: EdgeInsets.all(24), child: AppLoader())),
-          if (!_loading && _requests.isEmpty) Card(color: AppColors.surface, child: ListTile(title: Text(_isAdmin ? 'No edit requests found.' : 'No approved requests available.'), subtitle: const Text('Pull down or tap refresh to check again.'))),
+          if (!_loading && _requests.isEmpty) RevealCard(color: AppColors.surface, child: ListTile(title: Text(_isAdmin ? 'No edit requests found.' : 'No approved requests available.'), subtitle: const Text('Pull down or tap refresh to check again.'))),
           ..._requests.map((r) {
             final status = (r['status'] ?? 'Pending').toString();
             final type = (r['record_type'] ?? 'marks').toString();
@@ -299,7 +299,7 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
                     : type == 'attendance'
                         ? 'Attendance • ${_formatAttendanceDate(r['attendance_date'])}'
                         : 'Marks • ${r['test_code'] ?? '-'}';
-            return Card(
+            return RevealCard(
               color: AppColors.surface,
               margin: const EdgeInsets.only(bottom: 10),
               child: Padding(
@@ -324,7 +324,7 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
               ),
             );
           }),
-          if (_actionMessage != null) Card(
+          if (_actionMessage != null) RevealCard(
             color: _actionIsError ? Colors.red.shade50 : Colors.green.shade50,
             child: Padding(
               padding: const EdgeInsets.all(12),

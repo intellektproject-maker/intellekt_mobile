@@ -238,7 +238,13 @@ class AppTheme {
 
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        // The field in use gets a soft lilac glow.
+        fillColor: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.focused) &&
+                  !states.contains(WidgetState.error)
+              ? const Color(0xFFF4F5FF)
+              : Colors.white,
+        ),
         floatingLabelStyle: const TextStyle(
           color: AppColors.primary,
           fontWeight: FontWeight.w600,

@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/three_d/widgets.dart';
 import 'package:intellekt_mobile/core/ui/depth.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:async';
@@ -86,7 +87,9 @@ class _SplashScreenState extends State<SplashScreen> {
                 final compact = constraints.maxHeight < 650;
                 return Column(
                   children: [
-                    const Spacer(flex: 7),
+                    const Spacer(flex: 5),
+                    Object3D(Object3DKind.logo, size: compact ? 130 : 170, drag: false),
+                    const SizedBox(height: 8),
                     TweenAnimationBuilder<double>(
                       tween: Tween(begin: 0, end: 1),
                       duration: const Duration(milliseconds: 900),

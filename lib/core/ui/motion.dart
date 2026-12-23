@@ -690,6 +690,9 @@ class _RingPainter extends CustomPainter {
       2 * math.pi * v,
       false,
       p
+        // The track colour is see-through; the arc must be fully opaque,
+        // because the paint's alpha also fades the gradient.
+        ..color = const Color(0xFF000000)
         ..shader = SweepGradient(
           transform: const GradientRotation(-math.pi / 2),
           colors: onDark

@@ -42,12 +42,31 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> {
 
   TextEditingController _field(String key) => _fields.putIfAbsent(key, () => TextEditingController());
 
+  bool _syncingPassword = false;
+  bool _passwordManuallyEdited = false;
+
   @override
   void initState() {
     super.initState();
     for (final key in _fieldNames) { _field(key); }
+    _field('roll_no').addListener(_syncPasswordWithRollNo);
+    _field('password').addListener(_trackPasswordEdit);
     _batch = _testBatch ? 'Test Batch' : 'Regular Batch';
     _prefill();
+  }
+
+  void _trackPasswordEdit() {
+    if (!_syncingPassword) _passwordManuallyEdited = true;
+  }
+
+  void _syncPasswordWithRollNo() {
+    if (_passwordManuallyEdited) return;
+    _syncingPassword = true;
+    _field('password').text = _field('roll_no').text;
+    _field('password').selection = TextSelection.collapsed(
+      offset: _field('password').text.length,
+    );
+    _syncingPassword = false;
   }
 
   @override
@@ -88,8 +107,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> {
         _seriesId = _series.isEmpty ? null : _series.first['id']?.toString();
         final wanted = (enquiry['subjects'] ?? '').toString().toLowerCase();
         _subjectChoice = wanted.contains('both') ? 'Both' : wanted.contains('phys') ? 'Physics' : wanted.contains('math') ? 'Mathematics' : null;
-        final next = await _api.get('/test-batch/students/next-roll', queryParameters: {'adminId': widget.adminId});
-        _field('roll_no').text = (next.data is Map ? next.data['roll_no'] : null)?.toString() ?? 'IAT001';
+        // Roll number is intentionally entered by the admin; do not generate or prefill it.
       } else {
         final lastRollResponse = await _api.get('/students/last-roll-number');
         final lastRollData = lastRollResponse.data;
@@ -159,7 +177,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> {
       setState(() => _error = 'Enter a different 10-digit secondary contact number.');
       return;
     }
-    if (!_testBatch && _field('date_of_birth').text.trim().isEmpty) {
+    if (_field('date_of_birth').text.trim().isEmpty) {
       setState(() => _error = 'Date of birth is required.');
       return;
     }
@@ -278,7 +296,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> {
             _input('school_name', 'School Name', required: !_testBatch),
             _input('parent_name', 'Parent Name'),
             _input('secondary_contact', 'Secondary Contact', required: !_testBatch, keyboard: TextInputType.phone),
-            if (!_testBatch) _input('date_of_birth', 'Date of Birth (YYYY-MM-DD)', required: true),
+            _input('date_of_birth', 'Date of Birth (YYYY-MM-DD)', required: true),
             _input('password', 'Password (leave blank to use roll number)', obscure: true),
             _input('academic_year_from', 'Academic Year From', keyboard: TextInputType.number),
             _input('academic_year_to', 'Academic Year To', keyboard: TextInputType.number),

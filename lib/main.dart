@@ -1,3 +1,5 @@
+import 'package:intellekt_mobile/core/ui/motion.dart';
+import 'package:intellekt_mobile/core/ui/three_d/tile_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -28,6 +30,7 @@ Future<void> firebaseMessagingBackgroundHandler(
 }
 
 Future<void> main() async {
+  FeatureTile.iconBuilder = tileObject;
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp();

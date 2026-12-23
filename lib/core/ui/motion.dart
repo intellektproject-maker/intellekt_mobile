@@ -1030,7 +1030,7 @@ class FeatureTile extends StatelessWidget {
   final Widget? iconSlot;
 
   /// Optional builder for a light 3D tile icon. Set once by the 3D engine.
-  static Widget Function(IconData icon, Color tint)? iconBuilder;
+  static Widget? Function(IconData icon, Color tint)? iconBuilder;
 
   const FeatureTile({
     super.key,

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'three_d/widgets.dart' as three_d;
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:intellekt_mobile/core/constants/colors.dart';
@@ -52,6 +53,7 @@ class DeviceTilt {
             final t = tilt.value;
             // Low-pass filter so the background glides instead of jittering.
             tilt.value = Offset(t.dx + (x - t.dx) * 0.18, t.dy + (y - t.dy) * 0.18);
+            three_d.deviceTilt.value = tilt.value;
           }
         },
         onError: (_) => _stop(unavailable: true),

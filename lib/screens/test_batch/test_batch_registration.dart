@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/depth.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -615,17 +616,19 @@ class _TestBatchRegistrationScreenState
                             ? ListView(
                                 padding: const EdgeInsets.all(24),
                                 children: const [
-                                  SizedBox(height: 150),
-                                  Icon(Icons.event_busy_outlined, size: 56, color: Color(0xFF6B7280)),
-                                  SizedBox(height: 14),
-                                  Text('No tests in this section.', textAlign: TextAlign.center, style: TextStyle(fontSize: 16, color: Color(0xFF4B5563))),
+                                  SizedBox(height: 100),
+                                  AnimatedEmptyState(
+                                    icon: Icons.event_busy_rounded,
+                                    title: 'Nothing here yet',
+                                    message: 'No tests in this section.',
+                                  ),
                                 ],
                               )
                             : ListView.separated(
                                 padding: const EdgeInsets.all(16),
                                 itemCount: visibleTests.length,
                                 separatorBuilder: (_, __) => const SizedBox(height: 12),
-                                itemBuilder: (context, index) => _testCard(visibleTests[index]),
+                                itemBuilder: (context, index) => index < 6 ? FadeSlideIn(index: index, child: _testCard(visibleTests[index])) : _testCard(visibleTests[index]),
                               ),
       ),
     );
@@ -680,7 +683,8 @@ class _TestBatchRegistrationScreenState
   }
 
   Widget _subjectCard({required String subject, required IconData icon}) {
-    return Card(
+    return TiltCard(
+      child: Card(
       elevation: 2,
       margin: EdgeInsets.zero,
       child: InkWell(
@@ -689,14 +693,14 @@ class _TestBatchRegistrationScreenState
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
           child: Row(children: [
-            Container(width: 52, height: 52, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(14)), child: Icon(icon, color: AppColors.primary, size: 28)),
+            Container(width: 52, height: 52, decoration: BoxDecoration(gradient: const LinearGradient(colors: [AppTones.royal, AppTones.navy], begin: Alignment.topLeft, end: Alignment.bottomRight), borderRadius: BorderRadius.circular(16), boxShadow: [BoxShadow(color: AppTones.royal.withValues(alpha: 0.35), blurRadius: 12, offset: const Offset(0, 6))]), child: Icon(icon, color: Colors.white, size: 28)),
             const SizedBox(width: 16),
             Expanded(child: Text(subject, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.primary))),
             const Icon(Icons.chevron_right_rounded, color: AppColors.primary, size: 30),
           ]),
         ),
       ),
-    );
+    ));
   }
 
   Widget _categorySelection(String subject) {
@@ -723,7 +727,8 @@ class _TestBatchRegistrationScreenState
   }
 
   Widget _categoryCard({required String title, required String subtitle, required IconData icon, required String category}) {
-    return Card(
+    return TiltCard(
+      child: Card(
       elevation: 2,
       margin: EdgeInsets.zero,
       child: InkWell(
@@ -743,7 +748,7 @@ class _TestBatchRegistrationScreenState
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
           child: Row(children: [
-            Container(width: 48, height: 48, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(14)), child: Icon(icon, color: AppColors.primary)),
+            Container(width: 48, height: 48, decoration: BoxDecoration(gradient: const LinearGradient(colors: [AppTones.royal, AppTones.navy], begin: Alignment.topLeft, end: Alignment.bottomRight), borderRadius: BorderRadius.circular(16), boxShadow: [BoxShadow(color: AppTones.royal.withValues(alpha: 0.35), blurRadius: 12, offset: const Offset(0, 6))]), child: Icon(icon, color: Colors.white)),
             const SizedBox(width: 15),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.primary)),
@@ -754,7 +759,7 @@ class _TestBatchRegistrationScreenState
           ]),
         ),
       ),
-    );
+    ));
   }
 
   Widget _testCard(Map<String, dynamic> test) {

@@ -12,7 +12,7 @@ class FacultyTaskRepository {
 
     return data.whereType<Map>().map<FacultyTaskModel>((item) {
       return FacultyTaskModel.fromJson(Map<String, dynamic>.from(item));
-    }).toList(growable: false);
+    }).toList();
   }
 
   List<Map<String, dynamic>> _parseNotificationList(dynamic data) {
@@ -20,7 +20,10 @@ class FacultyTaskRepository {
 
     return data.whereType<Map>().map<Map<String, dynamic>>((item) {
       return Map<String, dynamic>.from(item);
-    }).toList(growable: false);
+    // Growable: the notifications screen removes items (restore) and clears
+    // the list (Clear all). A fixed-length list threw there after the server
+    // had already saved, so the screen never updated.
+    }).toList();
   }
 
   List<FacultyModel> _parseFacultyList(dynamic data) {
@@ -28,7 +31,7 @@ class FacultyTaskRepository {
 
     return data.whereType<Map>().map<FacultyModel>((item) {
       return FacultyModel.fromJson(Map<String, dynamic>.from(item));
-    }).toList(growable: false);
+    }).toList();
   }
 
   // Retained for existing faculty-profile workflows that still load posted test codes.
@@ -40,7 +43,7 @@ class FacultyTaskRepository {
         .map<String>((item) => item['test_code']?.toString() ?? '')
         .where((value) => value.isNotEmpty)
         .toSet()
-        .toList(growable: false);
+        .toList();
   }
 
   Future<List<String>> getTestCodes() async {

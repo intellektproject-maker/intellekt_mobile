@@ -66,6 +66,13 @@ class ApiClient {
         parts[3].isNotEmpty &&
         parts[4] == 'marks' &&
         parts[5] == 'submit';
+    // Edit or delete one posted Test Batch test: /test-batch/tests/<id>.
+    // Only the admission (dashboard) API has these routes; the mobile API
+    // answers 404, so editing or deleting a posted test failed.
+    final isTestById = parts.length == 4 &&
+        parts[1] == 'test-batch' &&
+        parts[2] == 'tests' &&
+        parts[3].isNotEmpty;
     final isRegisteredStudents = parts.length == 5 &&
         parts[1] == 'test-batch' &&
         parts[2] == 'tests' &&
@@ -113,6 +120,7 @@ class ApiClient {
         normalized.startsWith('/test-batch/mark-entry/') ||
         isTestMarkEntry ||
         isTestMarkSubmit ||
+        isTestById ||
         normalized.startsWith('/test-batch/students');
   }
 

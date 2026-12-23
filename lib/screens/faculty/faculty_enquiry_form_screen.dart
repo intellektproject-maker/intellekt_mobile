@@ -86,6 +86,7 @@ class _FacultyEnquiryFormScreenState extends State<FacultyEnquiryFormScreen> {
 
   Future<void> _pickDob() async {
     final now = DateTime.now();
+    FocusManager.instance.primaryFocus?.unfocus();
     final picked = await showDatePicker(
       context: context,
       initialDate: DateTime(now.year - 15, now.month, now.day),

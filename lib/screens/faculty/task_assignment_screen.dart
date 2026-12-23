@@ -108,6 +108,7 @@ class _TaskAssignmentScreenState extends State<TaskAssignmentScreen> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
 
+    FocusManager.instance.primaryFocus?.unfocus();
     final picked = await showDatePicker(
       context: context,
       firstDate: today,

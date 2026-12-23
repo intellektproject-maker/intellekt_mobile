@@ -137,6 +137,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
   Future<void> _pickDate() async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
+    FocusManager.instance.primaryFocus?.unfocus();
     final picked = await showDatePicker(context: context, initialDate: _date.isAfter(today) ? today : _date, firstDate: DateTime(now.year - 1), lastDate: today);
     if (picked != null && mounted) setState(() { _date = picked; _students = []; _attendance = {}; _savedAttendance.clear(); _attendanceAuditByRoll.clear(); _editRequests = []; _editDrafts.clear(); });
   }

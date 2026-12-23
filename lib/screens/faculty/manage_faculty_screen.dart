@@ -219,6 +219,7 @@ class _ManageFacultyScreenState extends State<ManageFacultyScreen> {
           Future<void> chooseJoiningDate() async {
             final now = DateTime.now();
             final current = DateTime.tryParse(controllers['date_of_joining']!.text);
+            FocusManager.instance.primaryFocus?.unfocus();
             final date = await showDatePicker(
               context: context,
               initialDate: current ?? now,

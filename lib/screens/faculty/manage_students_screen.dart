@@ -274,6 +274,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
             Future<void> pickDate(String key, String label, {bool allowFuture = true}) async {
               final now = DateTime.now();
               final existing = DateTime.tryParse(controllers[key]!.text);
+              FocusManager.instance.primaryFocus?.unfocus();
               final picked = await showDatePicker(
                 context: context,
                 initialDate: existing ?? DateTime(now.year, now.month, now.day),

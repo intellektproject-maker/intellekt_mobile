@@ -265,6 +265,7 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
                       const SizedBox(height: 10),
                       TextField(controller: _attendanceDate, readOnly: true, decoration: const InputDecoration(labelText: 'Attendance date (YYYY-MM-DD)', border: OutlineInputBorder(), suffixIcon: Icon(Icons.calendar_today)), onTap: () async {
                         final now = DateTime.now();
+                        FocusManager.instance.primaryFocus?.unfocus();
                         final picked = await showDatePicker(context: context, initialDate: now, firstDate: DateTime(now.year - 5), lastDate: DateTime(now.year + 1));
                         if (picked != null && mounted) setState(() => _attendanceDate.text = picked.toIso8601String().split('T').first);
                       }),

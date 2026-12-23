@@ -90,6 +90,7 @@ class _FacultyPostTestScreenState extends State<FacultyPostTestScreen> {
         : field == 'registration'
         ? _registrationEnd
         : _writingTill;
+    FocusManager.instance.primaryFocus?.unfocus();
     final picked = await showDatePicker(
       context: context,
       initialDate: current ?? now,

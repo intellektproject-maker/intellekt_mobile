@@ -267,6 +267,7 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
                     child: OutlinedButton.icon(
                       onPressed: () async {
                         final initial = dates[key] ?? DateTime.now();
+                        FocusManager.instance.primaryFocus?.unfocus();
                         final picked = await showDatePicker(context: context, initialDate: initial, firstDate: DateTime(2020), lastDate: DateTime(2100));
                         if (picked != null) refresh(() => dates[key] = picked);
                       },
@@ -288,7 +289,9 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
             FilledButton(onPressed: () {
-              if (seriesId == null || controllers.values.any((c) => c.text.trim().isEmpty) ||
+              // Portion and chapter are optional, as when the test is posted.
+              const optional = {'portion', 'chapter'};
+              if (seriesId == null || controllers.entries.any((e) => !optional.contains(e.key) && e.value.text.trim().isEmpty) ||
                   int.tryParse(controllers['duration_minutes']!.text) == null ||
                   double.tryParse(controllers['total_marks']!.text) == null ||
                   dates['application_open_date'] == null || dates['application_close_date'] == null || dates['writing_close_date'] == null) {

@@ -128,6 +128,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   String get _testDateString => '${_testDate.year.toString().padLeft(4, '0')}-${_testDate.month.toString().padLeft(2, '0')}-${_testDate.day.toString().padLeft(2, '0')}';
 
   Future<void> _pickTestDate() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final picked = await showDatePicker(context: context, initialDate: _testDate, firstDate: DateTime(2020), lastDate: DateTime(2100));
     if (picked != null && mounted) setState(() => _testDate = picked);
   }

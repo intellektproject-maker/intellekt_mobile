@@ -155,12 +155,17 @@ class _PostTestTabState extends State<_PostTestTab> {
     }
   }
 
-  Future<DateTime?> _pick(DateTime? initial, {DateTime? first}) => showDatePicker(
-    context: context,
-    initialDate: initial ?? first ?? DateTime.now(),
-    firstDate: first ?? DateTime(2020),
-    lastDate: DateTime(2100),
-  );
+  Future<DateTime?> _pick(DateTime? initial, {DateTime? first}) {
+    // Close the keyboard first, so it does not come back after the date
+    // is picked and cover the form.
+    FocusManager.instance.primaryFocus?.unfocus();
+    return showDatePicker(
+      context: context,
+      initialDate: initial ?? first ?? DateTime.now(),
+      firstDate: first ?? DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+  }
 
   String? _required(String? value) => value == null || value.trim().isEmpty ? 'Required' : null;
 
@@ -1191,6 +1196,7 @@ class _AttendanceTabState extends State<_AttendanceTab> {
   }
 
   Future<void> _pickDate() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final d = await showDatePicker(context: context, initialDate: _date, firstDate: DateTime(2020), lastDate: DateTime(2100));
     if (d != null && mounted) setState(() {
       _date = d;

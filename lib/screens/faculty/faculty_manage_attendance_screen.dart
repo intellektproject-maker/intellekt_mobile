@@ -65,6 +65,7 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
   }
   Future<void> _pickDate(bool from) async {
     final now = DateTime.now();
+    FocusManager.instance.primaryFocus?.unfocus();
     final picked = await showDatePicker(context: context, initialDate: from ? _from : _to, firstDate: DateTime(now.year - 5), lastDate: now);
     if (picked != null && mounted) setState(() { if (from) { _from = picked; } else { _to = picked; } });
   }

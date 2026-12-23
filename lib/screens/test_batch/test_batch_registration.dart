@@ -250,6 +250,7 @@ class _TestBatchRegistrationScreenState
                       const SizedBox(height: 8),
                       OutlinedButton.icon(
                         onPressed: () async {
+                          FocusManager.instance.primaryFocus?.unfocus();
                           final picked = await showDatePicker(
                             context: context,
                             firstDate: firstDate,

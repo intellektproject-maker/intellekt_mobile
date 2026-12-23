@@ -867,6 +867,9 @@ class Scene3DSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final b = builder;
+    // NG asked to remove the moving emblem from the front pages: with no 3D
+    // engine installed the slot takes no space at all.
+    if (b == null) return const SizedBox.shrink();
     return SizedBox(
       height: height,
       width: double.infinity,

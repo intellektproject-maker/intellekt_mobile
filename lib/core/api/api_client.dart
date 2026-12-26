@@ -21,19 +21,19 @@ class ApiClient {
   // Main mobile backend.
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://test-api-not-configured.invalid',
+    defaultValue: 'https://intellektmobile-production.up.railway.app',
   );
 
   // Existing admission and Test Batch student/series management backend.
   static const String admissionApiBaseUrl = String.fromEnvironment(
     'ADMISSION_API_BASE_URL',
-    defaultValue: 'https://intellektdashboard-production-65aed1fa.up.railway.app',
+    defaultValue: 'https://responsible-wonder-production.up.railway.app',
   );
 
   // Dedicated Test Batch test scheduling and edit-request backend.
   static const String testBatchRegistrationApiBaseUrl = String.fromEnvironment(
     'TEST_BATCH_REGISTRATION_API_BASE_URL',
-    defaultValue: 'https://responsible-wonder-production-aea7de41.up.railway.app',
+    defaultValue: 'https://responsible-wonder-production.up.railway.app',
   );
 
   static bool _usesTestBatchRegistrationApi(String path) {

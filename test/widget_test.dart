@@ -32,7 +32,9 @@ void main() {
     // The splash screen intentionally waits 2 seconds before routing.
     // Advance fake time so its delayed timer completes before the test ends.
     await tester.pump(const Duration(seconds: 2));
-    await tester.pumpAndSettle();
+    // The new login page has a gently floating logo that never settles,
+    // so step a fixed time instead of pumpAndSettle.
+    await tester.pump(const Duration(seconds: 1));
 
     expect(find.byType(IntellektApp), findsOneWidget);
 

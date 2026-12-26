@@ -429,6 +429,9 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
                           ),
                           const SizedBox(height: 8),
                           Autocomplete<String>(
+                            // The box is rebuilt after a reload (e.g. after Edit): show the
+                            // filter that is still applied instead of an empty box.
+                            initialValue: TextEditingValue(text: _testCodeQuery),
                             optionsBuilder: (textEditingValue) {
                               final query = textEditingValue.text.trim().toLowerCase();
                               if (query.isEmpty) return const Iterable<String>.empty();

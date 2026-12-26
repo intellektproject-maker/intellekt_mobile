@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/ui/keyboard_guard.dart';
 import 'package:go_router/go_router.dart';
 
 import '../providers/auth_provider.dart';
@@ -44,6 +45,7 @@ class AppRouter {
   static GoRouter createRouter(AuthProvider authProvider) {
     return GoRouter(
       debugLogDiagnostics: true,
+      observers: [KeyboardGuardObserver()],
       initialLocation: AppRoutes.splash,
       refreshListenable: authProvider,
       redirect: (context, state) {

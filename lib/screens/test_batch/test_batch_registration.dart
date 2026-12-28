@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/constants/colors.dart';
 import '../../services/student/test_batch_registration_service.dart';
+import 'registration_window.dart';
 
 class TestBatchRegistrationScreen extends StatefulWidget {
   final String rollNo;
@@ -139,25 +140,18 @@ class _TestBatchRegistrationScreenState
       _tests.where((test) => _matchesSubject(test, subject)).toList();
 
   Future<void> _startRegistration(Map<String, dynamic> test) async {
-    final openDate = _dateOnly(test['application_open_date']);
-    final closeDate = _dateOnly(test['application_close_date']);
-
-    final today = DateTime.now();
-    final minimumDate = DateTime(today.year, today.month, today.day)
-        .add(const Duration(days: 3));
-
-    var firstDate = openDate ?? minimumDate;
-    if (firstDate.isBefore(minimumDate)) firstDate = minimumDate;
-
-    final lastDate = closeDate ?? firstDate;
-
-    if (lastDate.isBefore(firstDate)) {
-      _showMessage(
-        'Registration is not currently available for this test.',
-        isError: true,
-      );
+    final window = registrationWindow(
+      today: indiaToday(),
+      openDate: _dateOnly(test['application_open_date']),
+      closeDate: _dateOnly(test['application_close_date']),
+      writingCloseDate: _dateOnly(test['writing_close_date']),
+    );
+    if (!window.isOpen) {
+      _showMessage(window.error!, isError: true);
       return;
     }
+    final firstDate = window.firstDate!;
+    final lastDate = window.lastDate!;
 
     var selectedDate = _dateOnly(test['writing_date']);
     if (selectedDate == null ||
@@ -204,7 +198,7 @@ class _TestBatchRegistrationScreenState
 
     String? selectedSlot;
     var dateConflict = false;
-    DateTime dialogDate = selectedDate!;
+    DateTime dialogDate = selectedDate;
     List<Map<String, String>> dialogSlots = slots;
 
     await showModalBottomSheet<void>(

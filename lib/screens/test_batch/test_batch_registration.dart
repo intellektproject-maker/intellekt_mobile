@@ -139,13 +139,21 @@ class _TestBatchRegistrationScreenState
   List<Map<String, dynamic>> _subjectTests(String subject) =>
       _tests.where((test) => _matchesSubject(test, subject)).toList();
 
+  RegistrationWindow _windowFor(Map<String, dynamic> test) =>
+      registrationWindow(
+        today: indiaToday(),
+        openDate: _dateOnly(test['application_open_date']),
+        closeDate: _dateOnly(test['application_close_date']),
+        writingCloseDate: _dateOnly(test['writing_close_date']),
+      );
+
+  /// A test the student could still sign up for: not registered, not
+  /// completed and not lapsed.
+  bool _canSignUp(Map<String, dynamic> test) =>
+      !_isRegistered(test) && !_isCompleted(test) && !_isLapsed(test);
+
   Future<void> _startRegistration(Map<String, dynamic> test) async {
-    final window = registrationWindow(
-      today: indiaToday(),
-      openDate: _dateOnly(test['application_open_date']),
-      closeDate: _dateOnly(test['application_close_date']),
-      writingCloseDate: _dateOnly(test['writing_close_date']),
-    );
+    final window = _windowFor(test);
     if (!window.isOpen) {
       _showMessage(window.error!, isError: true);
       return;
@@ -763,6 +771,8 @@ class _TestBatchRegistrationScreenState
     final code = test['test_code']?.toString() ?? '-';
     final subject = test['subject_name']?.toString() ?? '-';
     final isExpanded = _expandedCode == code;
+    final canSignUp = _canSignUp(test);
+    final window = canSignUp ? _windowFor(test) : null;
 
     final marks = test['total_marks']?.toString() ?? '-';
     final duration = test['duration_minutes']?.toString() ?? '-';
@@ -826,7 +836,9 @@ class _TestBatchRegistrationScreenState
                             ? 'Lapsed'
                             : registered
                                 ? 'Registered'
-                                : 'Available',
+                                : window != null && window.isOpen
+                                    ? 'Available'
+                                    : 'Not open',
                     _isLapsed(test) || _isCompleted(test) || registered,
                   ),
                   const SizedBox(width: 4),
@@ -840,28 +852,11 @@ class _TestBatchRegistrationScreenState
               ),
             ),
           ),
-          if (isExpanded) ...[
-            const Divider(height: 1),
+          if (window != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ...details.map(
-                    (detail) => Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Text(
-                        detail,
-                        style: const TextStyle(
-                          color: Color(0xFF4B5563),
-                          height: 1.35,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (!registered && !_isCompleted(test)) ...[
-                    const SizedBox(height: 8),
-                    SizedBox(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+              child: window.isOpen
+                  ? SizedBox(
                       width: double.infinity,
                       child: FilledButton.icon(
                         style: FilledButton.styleFrom(
@@ -887,8 +882,35 @@ class _TestBatchRegistrationScreenState
                               : 'Register for Test',
                         ),
                       ),
+                    )
+                  : Text(
+                      window.error!,
+                      style: TextStyle(
+                        color: Colors.red.shade700,
+                        fontWeight: FontWeight.w600,
+                        height: 1.35,
+                      ),
                     ),
-                  ],
+            ),
+          if (isExpanded) ...[
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ...details.map(
+                    (detail) => Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Text(
+                        detail,
+                        style: const TextStyle(
+                          color: Color(0xFF4B5563),
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

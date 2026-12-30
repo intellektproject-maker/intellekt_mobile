@@ -1479,7 +1479,7 @@ app.post('/marks', async (req, res) => {
 			if (cleanMarks !== 'A') {
 				const obtainedMarks = Number(cleanMarks);
 
-				if (!Number.isInteger(obtainedMarks) || obtainedMarks < 0) {
+				if (!/^\d+$/.test(cleanMarks) || !Number.isSafeInteger(obtainedMarks)) {
 					return res.status(400).json({
 						error: `Invalid marks for ${record.roll_no}`
 					});
@@ -1644,7 +1644,7 @@ const cleanMarks = String(marks).trim().toUpperCase();
 if (cleanMarks !== 'A') {
 	const obtainedMarks = Number(cleanMarks);
 
-	if (!Number.isInteger(obtainedMarks) || obtainedMarks < 0) {
+	if (!/^\d+$/.test(cleanMarks) || !Number.isSafeInteger(obtainedMarks)) {
 		return res.status(400).json({
 			error: 'Invalid marks entered'
 		});

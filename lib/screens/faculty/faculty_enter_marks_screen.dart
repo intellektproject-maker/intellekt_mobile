@@ -84,7 +84,12 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   String? _markValidationError(String rawValue) {
     final value = rawValue.trim().toUpperCase();
     if (value.isEmpty || value == 'A') return null;
-    if (!RegExp(r'^\d+
+    if (!RegExp(r'^\\d+$').hasMatch(value)) return 'Enter a whole number or A';
+    final number = int.tryParse(value);
+    if (number == null || number > 100000) return 'Marks must be between 0 and 100000';
+    return null;
+  }
+
   void dispose() {
     _testCode.dispose();
     _chapter.dispose();

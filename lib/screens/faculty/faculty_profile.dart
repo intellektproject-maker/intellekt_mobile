@@ -612,9 +612,9 @@ class _FacultyProfileState extends State<FacultyProfile> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'Regular Batch',
-                    style: TextStyle(color: Colors.white70),
+                  Text(
+                    _selectedAdminBatch,
+                    style: const TextStyle(color: Colors.white70),
                   ),
                 ],
               ),

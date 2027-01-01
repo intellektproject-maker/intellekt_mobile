@@ -20,7 +20,7 @@ import '../screens/faculty/faculty_enter_attendance_screen.dart';
 import '../screens/faculty/faculty_enquiries_requests_screen.dart';
 import '../screens/faculty/date_change_request_tracking_screen.dart';
 import '../screens/faculty/faculty_student_records_screen.dart';
-import '../screens/faculty/manage_students_screen.dart';
+import '../screens/faculty/student_directory_screen.dart';
 import '../screens/faculty/manage_faculty_screen.dart';
 
 import '../screens/student/dashboard/student_dashboard.dart';
@@ -175,7 +175,7 @@ class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.manageStudents,
-          builder: (context, state) => ManageStudentsScreen(
+          builder: (context, state) => StudentDirectoryScreen(
             userId: authProvider.user?.id.trim().toUpperCase() ?? '',
           ),
         ),

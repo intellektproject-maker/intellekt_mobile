@@ -47,9 +47,14 @@ async function start(t, { env } = {}) {
 			};
 		}
 		if (url.endsWith('/students/NOPE')) return reply(404, {});
-		if (url.endsWith('/integrations/status')) return reply(403, {});
+		if (url.endsWith('/integrations/status')) {
+			if (state.systems) return reply(200, { integrations: state.systems });
+			return reply(403, {});
+		}
 		if (url.endsWith('/groups')) {
-			return reply(200, { groups: [{ group_name: 'G', group_invite_link: 'https://chat.test/abc' }] });
+			return reply(200, {
+				groups: [{ group_name: 'G', group_invite_link: 'https://chat.test/abc' }, { group_name: '' }]
+			});
 		}
 		if (url.endsWith('/receipts')) {
 			return reply(200, {
@@ -64,7 +69,8 @@ async function start(t, { env } = {}) {
 			return reply(200, {
 				metrics: { total_students: 3, test_records_excluded: 9 },
 				students: [{ parent_name: 'Parent' }], integration_modes: { a: 1 },
-				pending_verifications: [{ roll_no: '27IA004', fee_id: 77 }]
+				pending_verifications: [{ roll_no: '27IA004', fee_id: 77 }],
+				sync_state: { last_run_at: '2027-01-01T12:26:00Z', baseline_max_fee_id: 77 }
 			});
 		}
 		if (url.endsWith('/students/27IA003')) {
@@ -221,6 +227,7 @@ test('every page returns only its listed fields', async (t) => {
 	const overview = (await read(token, 'overview')).body;
 	assert.equal(overview.metrics.total_students, 3);
 	assert.equal(overview.alerts[0].ia_number, '27IA004');
+	assert.equal(overview.last_checked_at, '2027-01-01T12:26:00Z');
 	assert.doesNotMatch(JSON.stringify(overview), /Parent|excluded|integration|77/);
 
 	const receipts = (await read(token, 'receipts')).body;
@@ -230,6 +237,8 @@ test('every page returns only its listed fields', async (t) => {
 
 	const groups = (await read(token, 'groups')).body;
 	assert.equal(groups.items[0].has_link, true);
+	assert.equal(groups.items[0].group_name, 'G');
+	assert.equal(groups.items[1].group_name, 'No group name');
 	assert.doesNotMatch(JSON.stringify(groups), /chat\.test/);
 
 	const details = (await read(token, 'students/27IA003')).body;
@@ -239,6 +248,13 @@ test('every page returns only its listed fields', async (t) => {
 
 	assert.equal((await read(token, 'students/NOPE')).code, 404);
 	assert.equal((await read(token, 'systems')).code, 403);
+	state.systems = [
+		{ name: 'DocuMind AI', status: 'Connected', missing: 'API key required.' },
+		{ name: 'WATI', status: 'Not configured', missing: 'Key missing.' },
+		{ name: 'GenieCampus', status: 'Polling Active', last_error: 'Timed out', missing: null }
+	];
+	const systems = (await read(token, 'systems')).body;
+	assert.deepEqual(systems.items.map((row) => row.problem), [null, 'Key missing.', 'Timed out']);
 	for (const path of ['nothing', 'constructor', 'pdf/a%2Fb..%2Fstudents']) {
 		assert.equal((await read(token, path)).code, 404, path);
 	}

@@ -78,7 +78,7 @@ const PAGES = {
 				'ia_number', 'student_name', 'class_grade', 'board', 'balance_fee', 'next_due_date', 'due_status'
 			]),
 			alerts: (data.pending_verifications || []).map(feeAlert),
-			last_checked_at: data.sync_state?.last_poll_at ?? null
+			last_checked_at: data.sync_state?.last_run_at ?? null
 		})
 	},
 	students: {
@@ -120,7 +120,8 @@ const PAGES = {
 		shape: (data) => ({
 			// An invite link lets anyone join, so only say whether there is one.
 			items: data.groups.map((row) => ({
-				...pick(row, ['board', 'class_grade', 'subject', 'batch', 'group_name', 'is_active']),
+				...pick(row, ['board', 'class_grade', 'subject', 'batch', 'is_active']),
+				group_name: row.group_name?.trim() || 'No group name',
 				has_link: Boolean(row.group_invite_link)
 			}))
 		})
@@ -130,7 +131,8 @@ const PAGES = {
 		shape: (data) => ({
 			items: (data.integrations || []).map((row) => ({
 				...pick(row, ['name', 'status', 'last_poll_at']),
-				problem: safeText(row.last_error || row.missing)
+				// Admissions sends its setup note for DocuMind even when that is connected.
+				problem: safeText(row.last_error || (/^connected/i.test(row.status) ? null : row.missing))
 			}))
 		})
 	}

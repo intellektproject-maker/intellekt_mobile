@@ -7,6 +7,8 @@ const crypto = require("node:crypto");
 const admin = require('firebase-admin');
 const { createNotificationWorker } = require('./app-notification-worker');
 const { createFacultyNotification } = require('./faculty-notification-service');
+const { createLoginGuard } = require('./login-guard');
+const { createAdmissionsView } = require('./admissions-view');
 const app = express();
 
 let firebaseMessaging = null;
@@ -39,6 +41,18 @@ if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
 
 app.use(cors());
 app.use(express.json());
+
+// Names the table that the password routes below will update.
+function passwordTarget(req) {
+	const id = String(req.body?.id ?? '').toUpperCase().trim();
+	if (id.startsWith('IAT') || /^\d{2}IAT/.test(id)) return 'testBatch';
+	if (req.path.toLowerCase().startsWith('/mobile/')) return 'student';
+	return req.body?.role === 'student' ? 'student' : 'faculty';
+}
+app.use(createLoginGuard({ pool, resolveTarget: passwordTarget }));
+
+const admissionsView = createAdmissionsView({ pool });
+app.use(admissionsView.router);
 
 // Register faculty device-token routes directly on this app. This avoids
 // relying on Express.listen monkey-patching, which can leave DELETE routes
@@ -333,7 +347,10 @@ app.post('/login', async (req, res) => {
 				success: true,
 				role: prefix === 'IG' ? 'faculty' : 'admin',
 				id: idUpper,
-				mustResetPassword: user.must_reset_password === true
+				mustResetPassword: user.must_reset_password === true,
+				admissionToken: user.must_reset_password === true
+					? undefined
+					: admissionsView.issueToken(idUpper, user.password)
 			});
 		}
 

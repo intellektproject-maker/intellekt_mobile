@@ -7,7 +7,7 @@ import '../screens/auth/change_password.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/welcome/welcome_home.dart';
 import '../screens/splash/splash_screen.dart';
-import '../screens/faculty/admission_status_screen.dart';
+import '../screens/faculty/admissions_dashboard_screen.dart';
 import '../screens/faculty/faculty_profile_shell.dart';
 import '../screens/faculty/faculty_notifications_screen.dart';
 import '../screens/faculty/faculty_tasks_screen.dart';
@@ -91,6 +91,7 @@ class AppRouter {
             location == AppRoutes.facultyDateChangeRequests ||
             location == AppRoutes.facultyStudentRecords ||
             location == AppRoutes.facultyAdmissionStatus ||
+            location == AppRoutes.facultyAdmissionsDashboard ||
             location == AppRoutes.manageStudents ||
             location == AppRoutes.manageFaculty;
 
@@ -194,17 +195,22 @@ class AppRouter {
             facultyId: authProvider.user?.id.trim().toUpperCase() ?? '',
           ),
         ),
-        GoRoute(
-          path: AppRoutes.facultyAdmissionStatus,
-          redirect: (context, state) {
-            final userId = authProvider.user?.id.trim().toUpperCase() ?? '';
-            if (!const {'IG001', 'IG002'}.contains(userId)) {
-              return AppRoutes.facultyProfile;
-            }
-            return null;
-          },
-          builder: (context, state) => const AdmissionStatusScreen(),
-        ),
+        for (final (path, tab) in const [
+          (AppRoutes.facultyAdmissionsDashboard, AdmissionsTab.overview),
+          (AppRoutes.facultyAdmissionStatus, AdmissionsTab.students),
+        ])
+          GoRoute(
+            path: path,
+            redirect: (context, state) {
+              final userId = authProvider.user?.id.trim().toUpperCase() ?? '';
+              if (!const {'IG001', 'IG002'}.contains(userId)) {
+                return AppRoutes.facultyProfile;
+              }
+              return null;
+            },
+            builder: (context, state) =>
+                AdmissionsDashboardScreen(initialTab: tab),
+          ),
         GoRoute(
           path: AppRoutes.facultyDateChangeRequests,
           redirect: (context, state) {

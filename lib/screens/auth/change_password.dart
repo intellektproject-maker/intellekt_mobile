@@ -31,8 +31,11 @@ class _ChangePasswordScreenState
 
 
 
+  final _currentPasswordController = TextEditingController();
+
   @override
   void dispose() {
+    _currentPasswordController.dispose();
     _newPasswordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -45,6 +48,7 @@ class _ChangePasswordScreenState
     Provider.of<AuthProvider>(context, listen: false);
 
     final success = await auth.changePassword(
+      currentPassword: _currentPasswordController.text,
       newPassword:
       _newPasswordController.text.trim(),
     );
@@ -118,6 +122,16 @@ class _ChangePasswordScreenState
                 ),
 
                 const SizedBox(height: 40),
+
+                CustomTextField(
+                  controller: _currentPasswordController,
+                  label: "Current Password",
+                  obscureText: true,
+                  validator: (value) => value == null || value.isEmpty
+                      ? "Enter current password"
+                      : null,
+                ),
+                const SizedBox(height: 20),
 
                 CustomTextField(
                   controller: _newPasswordController,

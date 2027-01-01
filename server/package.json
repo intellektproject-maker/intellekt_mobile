@@ -4,6 +4,7 @@
   "description": "",
   "main": "server.js",
   "scripts": {
+    "test": "node --test",
     "start": "node -r ./faculty-device-token-routes.js server.js"
   },
   "keywords": [],

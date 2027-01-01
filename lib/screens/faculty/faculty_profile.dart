@@ -467,7 +467,7 @@ class _FacultyProfileState extends State<FacultyProfile> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      drawer: _isAdmin || _showRegularBatchTools ? _buildRegularBatchDrawer() : null,
+      drawer: _buildRegularBatchDrawer(),
       appBar: GradientAppBar(
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.primary,
@@ -619,8 +619,7 @@ class _FacultyProfileState extends State<FacultyProfile> {
                 ],
               ),
             ),
-            if (_isAdmin)
-              ListTile(
+            ListTile(
                 leading: const Icon(Icons.people_alt_outlined, color: AppColors.primary),
                 title: const Text('Manage Students'),
                 onTap: () {
@@ -772,8 +771,7 @@ class _FacultyProfileState extends State<FacultyProfile> {
         subtitle: 'Enter and manage regular batch attendance',
         onTap: () => context.push(AppRoutes.facultyEnterAttendance),
       ),
-      if (_isAdmin)
-        _TeachingToolCard(
+      _TeachingToolCard(
           icon: Icons.badge_outlined,
           title: 'Manage Faculty',
           subtitle: 'Manage faculty accounts',

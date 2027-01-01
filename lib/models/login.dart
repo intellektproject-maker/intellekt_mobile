@@ -21,6 +21,10 @@ class LoginModel {
   final String studentType;
   final bool mustResetPassword;
 
+  /// Lets the main admins read Admission Status without a second login.
+  /// Empty for everyone else.
+  final String admissionToken;
+
   LoginModel({
     required this.success,
     this.message,
@@ -29,6 +33,7 @@ class LoginModel {
     required this.role,
     this.studentType = 'regular',
     required this.mustResetPassword,
+    this.admissionToken = '',
   });
 
   factory LoginModel.fromJson(Map<String, dynamic> json) {
@@ -43,6 +48,8 @@ class LoginModel {
           json["mustResetPassword"] ??
           json["must_reset_password"] ??
           false,
+      admissionToken:
+          (json["admissionToken"] ?? json["admission_token"] ?? "").toString(),
     );
   }
 
@@ -55,8 +62,12 @@ class LoginModel {
       "role": role,
       "student_type": studentType,
       "must_reset_password": mustResetPassword,
+      "admission_token": admissionToken,
     };
   }
+
+  LoginModel withAdmissionToken(String token) =>
+      LoginModel.fromJson({...toJson(), "admission_token": token});
 
   // ==========================================================
   // ROLE HELPERS

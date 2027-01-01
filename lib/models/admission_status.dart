@@ -17,8 +17,6 @@ class AdmissionStatus {
   final String classGrade;
   final String board;
   final String academicYear;
-  final double agreedFee;
-  final double paidAmount;
   final AdmissionStep pdf;
   final AdmissionStep contact;
   final AdmissionStep whatsApp;
@@ -30,8 +28,6 @@ class AdmissionStatus {
     required this.classGrade,
     required this.board,
     required this.academicYear,
-    required this.agreedFee,
-    required this.paidAmount,
     required this.pdf,
     required this.contact,
     required this.whatsApp,
@@ -44,7 +40,6 @@ class AdmissionStatus {
 
   factory AdmissionStatus.fromJson(Map<String, dynamic> json) {
     String text(String key) => (json[key] ?? '').toString().trim();
-    double number(String key) => double.tryParse(text(key)) ?? 0;
 
     return AdmissionStatus(
       rollNo: text('ia_number'),
@@ -52,11 +47,8 @@ class AdmissionStatus {
       classGrade: text('class_grade'),
       board: text('board'),
       academicYear: text('academic_year'),
-      agreedFee: number('agreed_fee'),
-      paidAmount: number('paid_amount'),
       pdf: _pdfStep(
-        hasDocument: text('documind_document_id').isNotEmpty ||
-            text('documind_receipt_no').isNotEmpty,
+        hasDocument: json['has_pdf'] == true,
         feeStatus: text('fee_verification_status'),
       ),
       contact: _contactStep(text('contact_sync_status')),
@@ -105,6 +97,10 @@ class AdmissionStatus {
     }
     return AdmissionStep(name, raw, AdmissionStepLevel.attention);
   }
+
+  /// Plain words for one WhatsApp message or group invite.
+  static AdmissionStep messageStep(String name, String raw) =>
+      _messageStep(name, raw);
 
   static AdmissionStep _messageStep(String name, String raw) {
     final status = raw.toLowerCase();

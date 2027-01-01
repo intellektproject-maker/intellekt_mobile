@@ -37,7 +37,15 @@ class AuthProvider extends ChangeNotifier {
   String? get error => _error;
 
   AuthProvider() {
+    AdmissionsService.instance.onTokenRenewed = _saveAdmissionToken;
     restoreSession();
+  }
+
+  Future<void> _saveAdmissionToken(String token) async {
+    final current = _user;
+    if (current == null || !current.isAdmin) return;
+    _user = current.withAdmissionToken(token);
+    await _saveSession(_user!);
   }
 
   // ==========================================================
@@ -65,6 +73,7 @@ class AuthProvider extends ChangeNotifier {
       }
 
       _user = restoredUser;
+      AdmissionsService.instance.token = restoredUser.admissionToken;
 
       if (restoredUser.isStudent) {
         try {
@@ -126,6 +135,7 @@ class AuthProvider extends ChangeNotifier {
       }
 
       _user = loginResult;
+      AdmissionsService.instance.token = loginResult.admissionToken;
       await _saveSession(loginResult);
 
       if (loginResult.isTestBatchStudent) {
@@ -172,6 +182,7 @@ class AuthProvider extends ChangeNotifier {
   // ==========================================================
 
   Future<bool> changePassword({
+    required String currentPassword,
     required String newPassword,
   }) async {
     if (_user == null) {
@@ -188,6 +199,7 @@ class AuthProvider extends ChangeNotifier {
       final result = await _repository.changePassword(
         id: _user!.id,
         role: _user!.role,
+        currentPassword: currentPassword,
         newPassword: newPassword,
       );
 
@@ -235,7 +247,7 @@ class AuthProvider extends ChangeNotifier {
       }
     }
 
-    AdmissionsService.instance.signOut();
+    AdmissionsService.instance.token = '';
     await _secureStorage.delete(key: _sessionKey);
     _user = null;
     _error = null;

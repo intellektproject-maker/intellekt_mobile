@@ -33,6 +33,7 @@ class AuthRepository {
   Future<bool> changePassword({
     required String id,
     required String role,
+    required String currentPassword,
     required String newPassword,
   }) async {
     try {
@@ -54,11 +55,13 @@ class AuthRepository {
         data: isTestBatchStudent
             ? {
                 "id": id,
+                "currentPassword": currentPassword,
                 "newPassword": newPassword,
               }
             : {
                 "id": id,
                 "role": role,
+                "currentPassword": currentPassword,
                 "newPassword": newPassword,
               },
       );

@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../models/login.dart';
 import '../repositories/auth_repository.dart';
+import '../services/admissions_service.dart';
 import '../services/push_notification_service.dart';
 
 class AuthProvider extends ChangeNotifier {
@@ -234,6 +235,7 @@ class AuthProvider extends ChangeNotifier {
       }
     }
 
+    AdmissionsService.instance.signOut();
     await _secureStorage.delete(key: _sessionKey);
     _user = null;
     _error = null;

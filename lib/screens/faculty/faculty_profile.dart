@@ -8,8 +8,10 @@ import 'package:flutter/services.dart';
 import '../../core/ui/motion.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/colors.dart';
+import '../../core/constants/strings.dart';
 import '../../core/api/api_client.dart';
 import '../../models/faculty_model.dart';
 import '../../models/faculty_task_model.dart';
@@ -792,6 +794,18 @@ class _FacultyProfileState extends State<FacultyProfile> {
           subtitle: 'View regular student academic records',
           onTap: () => context.push(AppRoutes.facultyStudentRecords),
         ),
+        _TeachingToolCard(
+          icon: Icons.fact_check_outlined,
+          title: 'Admission Status',
+          subtitle: 'PDF and WhatsApp',
+          onTap: () => context.push(AppRoutes.facultyAdmissionStatus),
+        ),
+        _TeachingToolCard(
+          icon: Icons.dashboard_outlined,
+          title: 'Admissions Dashboard',
+          subtitle: 'Opens in browser',
+          onTap: _openAdmissionsDashboard,
+        ),
       ]);
     }
 
@@ -804,6 +818,22 @@ class _FacultyProfileState extends State<FacultyProfile> {
       childAspectRatio: 0.95,
       children: staggered(tools, start: 4),
     );
+  }
+
+  /// Opens the separate Admissions web app in the browser. It has its own
+  /// login, so no GenieCampus session or ID is passed to it.
+  Future<void> _openAdmissionsDashboard() async {
+    if (!_isAdmin) return;
+    try {
+      final opened = await launchUrl(
+        Uri.parse(AppStrings.admissionsDashboardUrl),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!opened) _showMessage('Could not open the Admissions dashboard.');
+    } catch (e) {
+      debugPrint('Admissions dashboard open failed: $e');
+      _showMessage('Could not open the Admissions dashboard.');
+    }
   }
 
   Future<void> _showManageOptions() async {

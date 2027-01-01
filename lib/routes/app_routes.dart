@@ -41,6 +41,7 @@ class AppRoutes {
   static const facultyEnquiriesRequests = '/faculty/enquiries-requests';
   static const facultyDateChangeRequests = '/faculty/date-change-requests';
   static const facultyStudentRecords = '/faculty/student-records';
+  static const facultyAdmissionStatus = '/faculty/admission-status';
   static const manageStudents = '/faculty/manage-students';
   static const manageFaculty = '/faculty/manage-faculty';
 }

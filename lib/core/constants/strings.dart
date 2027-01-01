@@ -21,6 +21,12 @@ class AppStrings {
 
   static const String appVersion = '1.0.1';
 
+  /// The separate Admissions web app (payments, PDFs, WhatsApp).
+  static const String admissionsDashboardUrl = String.fromEnvironment(
+    'ADMISSIONS_DASHBOARD_URL',
+    defaultValue: 'https://admissions-production-71643f70.up.railway.app',
+  );
+
   // ==========================================================
   // Authentication
   // ==========================================================

@@ -952,10 +952,19 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
           pw.Text('STUDENT REPORT', textAlign: pw.TextAlign.center, style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold)),
           pw.Text('Academic Year: ${year['from']} – ${year['to']}    Report Date: $reportDate', textAlign: pw.TextAlign.center, style: const pw.TextStyle(fontSize: 8)),
           pw.SizedBox(height: 10),
-          _card('STUDENT DETAILS', [
+          _card('INDIVIDUAL STUDENT DETAILS', [
             pw.Text('Roll No: ${person['roll_no'] ?? '-'}', style: const pw.TextStyle(fontSize: 8)),
-            pw.SizedBox(height: 4), pw.Text('Name: ${person['name'] ?? '-'}', style: const pw.TextStyle(fontSize: 8)),
-            pw.SizedBox(height: 4), pw.Text('Class: ${person['board'] ?? '-'}-${person['class'] ?? '-'}', style: const pw.TextStyle(fontSize: 8)),
+            pw.SizedBox(height: 4), pw.Text('Student Name: ${person['name'] ?? '-'}', style: const pw.TextStyle(fontSize: 8)),
+            pw.SizedBox(height: 4), pw.Text('Class: ${person['class'] ?? '-'}    Board: ${person['board'] ?? '-'}', style: const pw.TextStyle(fontSize: 8)),
+            pw.SizedBox(height: 4), pw.Text('Date of Birth: ${dateText(person['date_of_birth'])}', style: const pw.TextStyle(fontSize: 8)),
+            pw.SizedBox(height: 4), pw.Text('Batch: ${person['batch'] ?? 'Regular Batch'}', style: const pw.TextStyle(fontSize: 8)),
+            pw.SizedBox(height: 4), pw.Text('Academic Year From: ${person['academic_year_from'] ?? year['from']}    To: ${person['academic_year_to'] ?? year['to']}', style: const pw.TextStyle(fontSize: 8)),
+            pw.SizedBox(height: 4), pw.Text('Parent Name: ${person['parent_name'] ?? '-'}', style: const pw.TextStyle(fontSize: 8)),
+            pw.SizedBox(height: 4), pw.Text('Phone: ${person['phone'] ?? '-'}    Secondary Contact: ${person['secondary_contact'] ?? '-'}', style: const pw.TextStyle(fontSize: 8)),
+            pw.SizedBox(height: 4), pw.Text('Email: ${person['email'] ?? '-'}', style: const pw.TextStyle(fontSize: 8)),
+            pw.SizedBox(height: 4), pw.Text('School: ${person['school_name'] ?? '-'}', style: const pw.TextStyle(fontSize: 8)),
+            pw.SizedBox(height: 4), pw.Text('Reference: ${person['reference'] ?? '-'}', style: const pw.TextStyle(fontSize: 8)),
+            pw.SizedBox(height: 4), pw.Text('Total Fee: ${person['total_fee'] ?? '-'}    Fee Paid: ${person['fee_paid'] ?? '-'}    Next Due: ${dateText(person['next_due'])}', style: const pw.TextStyle(fontSize: 8)),
           ]),
           pw.SizedBox(height: 10),
           _card('TEST MARKS – FULL ACADEMIC YEAR', [

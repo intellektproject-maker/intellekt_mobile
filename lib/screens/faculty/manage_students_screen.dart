@@ -900,99 +900,99 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
   );
 
   Future<void> _downloadReport(Map<String, dynamic> student) async {
-    final roll = (student['roll_no'] ?? '').toString();
+    final roll = _text(student['roll_no']);
     if (roll.isEmpty) return;
     showDialog<void>(context: context, barrierDismissible: false, builder: (_) => const Center(child: AppLoader()));
     try {
       final response = await _api.get('/student-record-report/${Uri.encodeComponent(roll)}');
       final data = Map<String, dynamic>.from(response.data as Map);
       final person = Map<String, dynamic>.from(data['student'] as Map);
+      final year = Map<String, dynamic>.from(data['academic_year'] as Map);
       final attendance = Map<String, dynamic>.from(data['attendance'] as Map);
-      final marks = (data['marks'] as List? ?? []).whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList();
+      final attendanceRows = (attendance['records'] as List? ?? []).whereType<Map>().map((r) => Map<String, dynamic>.from(r)).toList();
+      final marks = (data['marks'] as List? ?? []).whereType<Map>().map((r) => Map<String, dynamic>.from(r)).toList();
       final present = int.tryParse(attendance['present_days']?.toString() ?? '') ?? 0;
       final absent = int.tryParse(attendance['absent_days']?.toString() ?? '') ?? 0;
       final totalDays = present + absent;
       final attendancePct = totalDays == 0 ? '0.00' : (present * 100 / totalDays).toStringAsFixed(2);
-      final overall = marks.isEmpty ? '0.00' : (marks.map(_percent).reduce((a,b) => a+b) / marks.length).toStringAsFixed(2);
+      final overall = marks.isEmpty ? 'N/A' : (marks.map(_percent).reduce((a,b) => a+b) / marks.length).toStringAsFixed(2);
       final today = DateTime.now();
       final reportDate = '${today.day.toString().padLeft(2,'0')} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][today.month-1]} ${today.year}';
+      String dateText(dynamic value) {
+        final raw = _text(value);
+        if (raw.isEmpty) return '-';
+        final parsed = DateTime.tryParse(raw);
+        return parsed == null ? raw : '${parsed.day.toString().padLeft(2,'0')}/${parsed.month.toString().padLeft(2,'0')}/${parsed.year}';
+      }
       final doc = pw.Document();
       final navy = PdfColor.fromHex('#000351');
       final blue = PdfColor.fromHex('#0C3D91');
       pw.Widget subjectTable(String subject) {
-        final rows = marks.where((m) => _subject(m) == subject).take(5).toList();
+        final rows = marks.where((m) => _subject(m) == subject).toList();
         return pw.TableHelper.fromTextArray(
-          headers: [subject, 'Marks', 'Total', '%'],
-          data: rows.isEmpty ? [['No records','-','-','-']] : rows.map((m) => [(m['test_code'] ?? '-').toString(), (m['marks_obtained'] ?? '-').toString(), (m['total_marks'] ?? '-').toString(), '${_percent(m).toStringAsFixed(1)}%']).toList(),
+          headers: ['Test Code', 'Test Date', 'Marks', 'Total', '%'],
+          data: rows.isEmpty ? [['No records','-','-','-','-']] : rows.map((m) => [
+            (m['test_code'] ?? '-').toString(), dateText(m['test_date']),
+            (m['marks_obtained'] ?? '-').toString(), (m['total_marks'] ?? '-').toString(),
+            '${_percent(m).toStringAsFixed(1)}%'
+          ]).toList(),
           headerDecoration: pw.BoxDecoration(color: blue),
           headerStyle: pw.TextStyle(color: PdfColors.white, fontSize: 7, fontWeight: pw.FontWeight.bold),
-          cellStyle: pw.TextStyle(fontSize: 7, fontWeight: pw.FontWeight.bold),
+          cellStyle: const pw.TextStyle(fontSize: 7),
           cellAlignment: pw.Alignment.center,
           border: pw.TableBorder.all(color: PdfColors.grey300, width: .4),
         );
       }
-      doc.addPage(pw.Page(pageFormat: PdfPageFormat.a4, margin: const pw.EdgeInsets.fromLTRB(28, 24, 28, 22), build: (_) {
-        return pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
+      doc.addPage(pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.fromLTRB(28, 24, 28, 22),
+        build: (_) => [
           pw.Text('Intellekt Academy', textAlign: pw.TextAlign.center, style: pw.TextStyle(fontSize: 23, color: navy, fontWeight: pw.FontWeight.bold)),
-          pw.SizedBox(height: 3), pw.Text('STUDENT REPORT', textAlign: pw.TextAlign.center, style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold)),
-          pw.SizedBox(height: 8), pw.Text('Report Date : $reportDate', textAlign: pw.TextAlign.center, style: const pw.TextStyle(fontSize: 7)),
+          pw.SizedBox(height: 3),
+          pw.Text('STUDENT REPORT', textAlign: pw.TextAlign.center, style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold)),
+          pw.Text('Academic Year: ${year['from']} – ${year['to']}    Report Date: $reportDate', textAlign: pw.TextAlign.center, style: const pw.TextStyle(fontSize: 8)),
           pw.SizedBox(height: 10),
           _card('STUDENT DETAILS', [
-            pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-              pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-                pw.Text('Roll No : ${person['roll_no'] ?? '-'}', style: const pw.TextStyle(fontSize: 8)),
-                pw.SizedBox(height: 5), pw.Text('Name : ${person['name'] ?? '-'}', style: const pw.TextStyle(fontSize: 8)),
-                pw.SizedBox(height: 5), pw.Text('Class : ${person['board'] ?? '-'}-${person['class'] ?? '-'}', style: const pw.TextStyle(fontSize: 8)),
-              ])),
-              pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-                pw.Text('Phone : ${person['phone'] ?? '-'}', style: const pw.TextStyle(fontSize: 8)),
-                pw.SizedBox(height: 5), pw.Text('Email : ${person['email'] ?? '-'}', style: const pw.TextStyle(fontSize: 8)),
-                pw.SizedBox(height: 5), pw.Text('Report Date : $reportDate', style: const pw.TextStyle(fontSize: 8)),
-              ])),
-            ]),
+            pw.Text('Roll No: ${person['roll_no'] ?? '-'}', style: const pw.TextStyle(fontSize: 8)),
+            pw.SizedBox(height: 4), pw.Text('Name: ${person['name'] ?? '-'}', style: const pw.TextStyle(fontSize: 8)),
+            pw.SizedBox(height: 4), pw.Text('Class: ${person['board'] ?? '-'}-${person['class'] ?? '-'}', style: const pw.TextStyle(fontSize: 8)),
           ]),
           pw.SizedBox(height: 10),
-          _card('TEST PERFORMANCE', [
-            pw.Center(child: pw.Text('Overall Average : $overall%', style: pw.TextStyle(fontSize: 9, color: blue, fontWeight: pw.FontWeight.bold))),
+          _card('TEST MARKS – FULL ACADEMIC YEAR', [
+            pw.Text('Overall Average: $overall%', style: pw.TextStyle(fontSize: 9, color: blue, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 8),
-            pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-              pw.Expanded(child: pw.Column(children: [pw.Text('Maths Avg : ${_average(marks,'Maths')}', style: pw.TextStyle(fontSize: 8, color: blue)), pw.SizedBox(height: 5), subjectTable('Maths')])),
-              pw.SizedBox(width: 10),
-              pw.Expanded(child: pw.Column(children: [pw.Text('Physics Avg : ${_average(marks,'Physics')}', style: pw.TextStyle(fontSize: 8, color: blue)), pw.SizedBox(height: 5), subjectTable('Physics')])),
-            ]),
+            pw.Text('MATHEMATICS', style: pw.TextStyle(fontSize: 8, color: blue, fontWeight: pw.FontWeight.bold)),
+            subjectTable('Maths'),
+            pw.SizedBox(height: 8),
+            pw.Text('PHYSICS', style: pw.TextStyle(fontSize: 8, color: blue, fontWeight: pw.FontWeight.bold)),
+            subjectTable('Physics'),
           ]),
           pw.SizedBox(height: 10),
-          _card('ATTENDANCE SUMMARY', [
-            pw.Row(children: [
-              pw.Expanded(child: pw.Column(children: [
-                pw.Text('Attendance Percentage', style: pw.TextStyle(fontSize: 8, color: blue, fontWeight: pw.FontWeight.bold)),
-                pw.SizedBox(height: 8),
-                pw.Container(width: 72, height: 72, decoration: pw.BoxDecoration(shape: pw.BoxShape.circle, border: pw.Border.all(color: PdfColors.grey300, width: 9), color: PdfColors.white),
-                  child: pw.Center(child: pw.Text('${attendancePct}%', style: pw.TextStyle(fontSize: 12, color: blue, fontWeight: pw.FontWeight.bold)))),
-                pw.SizedBox(height: 5), pw.Text('Present: $present', style: const pw.TextStyle(fontSize: 7)), pw.Text('Absent: $absent', style: const pw.TextStyle(fontSize: 7)),
-              ])),
-              pw.SizedBox(width: 14),
-              pw.Expanded(child: pw.Column(children: [
-                pw.Text('Attendance Trend', style: pw.TextStyle(fontSize: 8, color: blue, fontWeight: pw.FontWeight.bold)),
-                pw.SizedBox(height: 12),
-                pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.end, mainAxisAlignment: pw.MainAxisAlignment.center, children: [
-                  pw.Container(width: 24, height: math.max(4.0, present / math.max(1, math.max(present, absent)) * 54).toDouble(), color: PdfColors.green),
-                  pw.SizedBox(width: 18),
-                  pw.Container(width: 24, height: math.max(4.0, absent / math.max(1, math.max(present, absent)) * 54).toDouble(), color: PdfColors.red),
-                ]),
-                pw.SizedBox(height: 4), pw.Text('Present       Absent', style: const pw.TextStyle(fontSize: 7)),
-                pw.SizedBox(height: 10), pw.Text('Total Working Days : $totalDays', style: const pw.TextStyle(fontSize: 7)),
-                pw.Text('Attendance % : ${attendancePct}%', style: const pw.TextStyle(fontSize: 7)),
-              ])),
-            ]),
+          _card('ATTENDANCE SUMMARY – FULL ACADEMIC YEAR', [
+            pw.Text('Present: $present    Absent: $absent    Attendance: $attendancePct%', style: pw.TextStyle(fontSize: 8, color: blue, fontWeight: pw.FontWeight.bold)),
+            pw.SizedBox(height: 8),
+            pw.TableHelper.fromTextArray(
+              headers: ['Date', 'Subject', 'Status'],
+              data: attendanceRows.isEmpty ? [['No records','-','-']] : attendanceRows.map((r) => [
+                dateText(r['attendance_date']),
+                _text(r['subject_id']) == '1' ? 'Mathematics' : (_text(r['subject_id']) == '2' ? 'Physics' : '-'),
+                _text(r['status'])
+              ]).toList(),
+              headerDecoration: pw.BoxDecoration(color: blue),
+              headerStyle: pw.TextStyle(color: PdfColors.white, fontSize: 7, fontWeight: pw.FontWeight.bold),
+              cellStyle: const pw.TextStyle(fontSize: 7),
+              cellAlignment: pw.Alignment.center,
+              border: pw.TableBorder.all(color: PdfColors.grey300, width: .4),
+            ),
           ]),
           pw.SizedBox(height: 10),
           _card('REMARKS', [pw.SizedBox(height: 28), pw.Align(alignment: pw.Alignment.centerRight, child: pw.Column(children: [
-            pw.Container(width: 75, height: .5, color: PdfColors.black), pw.SizedBox(height: 3),
-            pw.Text('Signature', style: const pw.TextStyle(fontSize: 7)), pw.Text('INTELLEKT ACADEMY', style: pw.TextStyle(fontSize: 7, fontWeight: pw.FontWeight.bold)),
+            pw.Container(width: 75, height: .5, color: PdfColors.black),
+            pw.SizedBox(height: 3), pw.Text('Signature', style: const pw.TextStyle(fontSize: 7)),
+            pw.Text('INTELLEKT ACADEMY', style: pw.TextStyle(fontSize: 7, fontWeight: pw.FontWeight.bold)),
           ]))]),
-        ]);
-      }));
+        ],
+      ));
       final bytes = await doc.save();
       if (!mounted) return;
       Navigator.of(context, rootNavigator: true).pop();
@@ -1003,7 +1003,6 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(readableError(e, title: 'Could not make the report'))));
     }
   }
-
 
   Future<void> _showExportOptions() async {
     FocusManager.instance.primaryFocus?.unfocus();

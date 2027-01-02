@@ -1839,82 +1839,70 @@ app.get('/student-records', async (req, res) => {
 
 app.get('/student-record-report/:rollNo', async (req, res) => {
 	const { rollNo } = req.params;
-
 	try {
 		const studentResult = await pool.query(
-			`
-				SELECT
-					roll_no,
-					name,
-					TRIM(class) AS class,
-					TRIM(board) AS board,
-					phone,
-					email,
-					school_name
-				FROM students
-				WHERE UPPER(TRIM(roll_no)) = UPPER(TRIM($1))
-				`,
-			[ rollNo ]
+			`SELECT roll_no, name, TRIM(class) AS class, TRIM(board) AS board,
+					phone, email, school_name, academic_year_from, academic_year_to
+			 FROM students
+			 WHERE UPPER(TRIM(roll_no)) = UPPER(TRIM($1))`,
+			[rollNo]
 		);
-
 		if (studentResult.rows.length === 0) {
 			return res.status(404).json({ error: 'Student not found' });
 		}
-
-	    const marksResult = await pool.query(
-	`
-		SELECT
-			m.test_code,
-			m.marks_obtained,
-			COALESCE(m.total_marks, t.total_marks) AS total_marks,
-			t.test_date,
-			COALESCE(sub.subject_name,
-				CASE
-					WHEN t.subject_id = 1 THEN 'Maths'
-					WHEN t.subject_id = 2 THEN 'Physics'
-					ELSE 'Archived Test'
-				END
-			) AS subject_name
-		FROM marks m
-		LEFT JOIN tests t
-			ON UPPER(TRIM(m.test_code)) = UPPER(TRIM(t.test_code))
-		LEFT JOIN subjects sub
-			ON t.subject_id = sub.subject_id
-		WHERE UPPER(TRIM(m.roll_no)) = UPPER(TRIM($1))
-		ORDER BY COALESCE(t.test_date, CURRENT_DATE) DESC, m.test_code DESC
-		LIMIT 5
-		`,
-	[ rollNo ]
-);
-
-		const attendanceResult = await pool.query(
-			`
-				SELECT
-					COUNT(*) FILTER (WHERE LOWER(TRIM(status)) = 'present') AS present_days,
-					COUNT(*) FILTER (WHERE LOWER(TRIM(status)) = 'absent') AS absent_days
-				FROM attendance
-				WHERE UPPER(TRIM(roll_no)) = UPPER(TRIM($1))
-				`,
-			[ rollNo ]
+		const student = studentResult.rows[0];
+		const fromYear = Number(String(student.academic_year_from || '').trim());
+		const toYear = Number(String(student.academic_year_to || '').trim());
+		if (!Number.isInteger(fromYear) || !Number.isInteger(toYear) ||
+			fromYear < 1900 || toYear < fromYear || toYear > 2200) {
+			return res.status(400).json({
+				error: 'Valid Academic Year From and Academic Year To are required for this student.'
+			});
+		}
+		const fromDate = `${fromYear}-01-01`;
+		const toDate = `${toYear}-12-31`;
+		const marksResult = await pool.query(
+			`SELECT m.test_code, m.marks_obtained,
+					COALESCE(m.total_marks, t.total_marks) AS total_marks,
+					t.test_date,
+					COALESCE(sub.subject_name,
+						CASE WHEN t.subject_id = 1 THEN 'Maths'
+						WHEN t.subject_id = 2 THEN 'Physics'
+						ELSE 'Archived Test' END) AS subject_name
+				 FROM marks m
+				 LEFT JOIN tests t ON UPPER(TRIM(m.test_code)) = UPPER(TRIM(t.test_code))
+				 LEFT JOIN subjects sub ON t.subject_id = sub.subject_id
+				 WHERE UPPER(TRIM(m.roll_no)) = UPPER(TRIM($1))
+				 AND t.test_date >= $2::date AND t.test_date <= $3::date
+				 ORDER BY t.test_date DESC, m.test_code DESC`,
+			[rollNo, fromDate, toDate]
 		);
-
+		const attendanceResult = await pool.query(
+			`SELECT attendance_date, subject_id, status
+				 FROM attendance
+				 WHERE UPPER(TRIM(roll_no)) = UPPER(TRIM($1))
+				 AND attendance_date >= $2::date AND attendance_date <= $3::date
+				 ORDER BY attendance_date DESC, subject_id ASC`,
+			[rollNo, fromDate, toDate]
+		);
+		const attendanceRows = attendanceResult.rows;
+		const presentDays = attendanceRows.filter(row => String(row.status).trim().toLowerCase() === 'present').length;
+		const absentDays = attendanceRows.filter(row => String(row.status).trim().toLowerCase() === 'absent').length;
 		res.json({
-			student: studentResult.rows[0],
+			student,
+			academic_year: { from: fromYear, to: toYear, start_date: fromDate, end_date: toDate },
 			marks: marksResult.rows,
 			attendance: {
-				present_days: Number(attendanceResult.rows[0].present_days || 0),
-				absent_days: Number(attendanceResult.rows[0].absent_days || 0)
+				present_days: presentDays,
+				absent_days: absentDays,
+				records: attendanceRows
 			}
 		});
 	} catch (err) {
 		console.error('GET /student-record-report/:rollNo error:', err);
-		res.status(500).json({
-			error: 'Failed to generate student report',
-			details: err.message
-		});
+		res.status(500).json({ error: 'Failed to generate student report' });
 	}
 });
-
 app.get('/attendance', async (req, res) => {
 	const { mode, class: classBoard, from, to, subject } = req.query;
 

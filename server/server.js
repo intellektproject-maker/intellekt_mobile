@@ -1842,7 +1842,9 @@ app.get('/student-record-report/:rollNo', async (req, res) => {
 	try {
 		const studentResult = await pool.query(
 			`SELECT roll_no, name, TRIM(class) AS class, TRIM(board) AS board,
-					phone, email, school_name, academic_year_from, academic_year_to
+					date_of_birth, batch, academic_year_from, academic_year_to,
+					parent_name, phone, secondary_contact, email, school_name,
+					reference, total_fee, fee_paid, next_due
 			 FROM students
 			 WHERE UPPER(TRIM(roll_no)) = UPPER(TRIM($1))`,
 			[rollNo]

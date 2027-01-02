@@ -897,17 +897,10 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _loading ? null : () => _openStudentForm(),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.person_add_alt_1),
-        label: const Text('Add Student'),
-      ),
       body: PageReveal(child: RefreshIndicator(
         onRefresh: _loadData,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+          padding: const EdgeInsets.all(16),
           children: [
             RevealCard(
               color: AppColors.surface,

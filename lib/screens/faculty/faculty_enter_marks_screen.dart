@@ -83,6 +83,17 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
   String? _portionsError;
   final Map<String, String> _markErrorsByRoll = {};
 
+  String? _markValidationError(String rawValue) {
+    final value = rawValue.trim().toUpperCase();
+    if (value.isEmpty || value == 'A') return null;
+    if (!RegExp(r'^\d+$').hasMatch(value)) return 'Enter a whole number or A.';
+    final number = int.tryParse(value);
+    if (number == null || number > 100000) return 'Marks must be between 0 and 100000.';
+    final maxMarks = int.tryParse((_test?['total_marks'] ?? '').toString());
+    if (maxMarks != null && number > maxMarks) return 'Cannot exceed $maxMarks.';
+    return null;
+  }
+
   @override
   void dispose() {
     _testCode.dispose();
@@ -217,7 +228,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       if (newValue != 'A') {
         final number = int.tryParse(newValue);
         final maxMarks = int.tryParse((_test?['total_marks'] ?? '').toString());
-        if (number == null || number < 0 || (maxMarks != null && number > maxMarks)) {
+        if (!RegExp(r'^\d+$').hasMatch(newValue) || number == null || number < 0 || (maxMarks != null && number > maxMarks)) {
           setState(() => _error = 'Enter valid marks for ${student.rollNo}; marks cannot exceed the test maximum.');
           return;
         }
@@ -495,7 +506,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
       final value = s.marks.text.trim().toUpperCase();
       if (value == 'A') return false;
       final number = int.tryParse(value);
-      return number == null || number < 0 || number > 100000;
+      return !RegExp(r'^\d+$').hasMatch(value) || number == null || number < 0 || number > 100000;
     }).toList();
     if (invalid.isNotEmpty) {
       setState(() { for (final student in invalid) { _markErrorsByRoll[student.rollNo] = 'Enter a whole number or A.'; } });
@@ -989,7 +1000,16 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
                     width: 120,
                     child: TextField(
                       controller: student.marks,
-                      onChanged: (_) { if (_markErrorsByRoll.containsKey(student.rollNo)) setState(() => _markErrorsByRoll.remove(student.rollNo)); },
+                      onChanged: (value) {
+                        final validationError = _markValidationError(value);
+                        setState(() {
+                          if (validationError == null) {
+                            _markErrorsByRoll.remove(student.rollNo);
+                          } else {
+                            _markErrorsByRoll[student.rollNo] = validationError;
+                          }
+                        });
+                      },
                       enabled: !_markAuditByRoll.containsKey(student.rollNo.trim().toUpperCase()) || _isAdmin || _editingExisting || _approvedEditRequests.containsKey(student.rollNo.trim().toUpperCase()) || _overallEditRequest?['status'] == 'Approved',
                       readOnly: _markAuditByRoll.containsKey(student.rollNo.trim().toUpperCase()) && (!_isAdmin || !_editingExisting) && !_approvedEditRequests.containsKey(student.rollNo.trim().toUpperCase()) && _overallEditRequest?['status'] != 'Approved',
                       keyboardType: TextInputType.text,

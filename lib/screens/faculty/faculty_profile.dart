@@ -467,7 +467,7 @@ class _FacultyProfileState extends State<FacultyProfile> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      drawer: _showRegularBatchTools ? _buildRegularBatchDrawer() : null,
+      drawer: _buildRegularBatchDrawer(),
       appBar: GradientAppBar(
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.primary,
@@ -612,13 +612,21 @@ class _FacultyProfileState extends State<FacultyProfile> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'Regular Batch',
-                    style: TextStyle(color: Colors.white70),
+                  Text(
+                    _selectedAdminBatch,
+                    style: const TextStyle(color: Colors.white70),
                   ),
                 ],
               ),
             ),
+            ListTile(
+                leading: const Icon(Icons.people_alt_outlined, color: AppColors.primary),
+                title: const Text('Manage Students'),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  context.push(AppRoutes.manageStudents);
+                },
+              ),
             ListTile(
               leading: const Icon(Icons.assignment_outlined, color: AppColors.primary),
               title: const Text('Enquiry Form'),
@@ -764,11 +772,11 @@ class _FacultyProfileState extends State<FacultyProfile> {
         onTap: () => context.push(AppRoutes.facultyEnterAttendance),
       ),
       _TeachingToolCard(
-        icon: Icons.manage_accounts_outlined,
-        title: 'Manage',
-        subtitle: 'Manage regular students and faculty accounts',
-        onTap: _showManageOptions,
-      ),
+          icon: Icons.badge_outlined,
+          title: 'Manage Faculty',
+          subtitle: 'Manage faculty accounts',
+          onTap: () => context.push(AppRoutes.manageFaculty),
+        ),
     ];
 
     if (_isAdmin) {
@@ -962,15 +970,6 @@ class _FacultyProfileState extends State<FacultyProfile> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: standaloneCard(
-                icon: Icons.people_alt_outlined,
-                title: 'Students',
-                subtitle: 'View and manage Test Batch students',
-                screen: TestBatchStudentsScreen(adminId: _id),
-              ),
-            ),
-            const SizedBox(width: 12),
             Expanded(
               child: standaloneCard(
                 icon: Icons.edit_calendar_outlined,

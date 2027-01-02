@@ -101,8 +101,11 @@ function registerRecordEditRoutes(app, pool) {
           const totalResult = await pool.query('SELECT total_marks FROM marks WHERE UPPER(TRIM(roll_no)) = UPPER(TRIM($1)) AND UPPER(TRIM(test_code)) = UPPER(TRIM($2))', [roll, test_code]);
           const total = Number(totalResult.rows[0]?.total_marks);
           if (!['A', 'EDIT_PERMISSION'].includes(requested.toUpperCase())) {
-            const n = Number(requested);
-            if (!Number.isFinite(n) || n < 0 || (Number.isFinite(total) && n > total)) return res.status(400).json({ error: 'Requested marks must be between 0 and the total marks, or A for absent.' });
+            const value = String(requested).trim();
+            const n = Number(value);
+            if (!/^\d+$/.test(value) || !Number.isSafeInteger(n) || (Number.isFinite(total) && n > total)) {
+              return res.status(400).json({ error: 'Requested marks must be a non-negative whole number within the test total, or A for absent.' });
+            }
           }
         }
       } else {
@@ -403,7 +406,7 @@ function registerRecordEditRoutes(app, pool) {
           if (String(target.rows[0].marks_obtained).trim().toUpperCase() !== String(original.marks_obtained).trim().toUpperCase()) { await client.query('ROLLBACK'); return res.status(409).json({ error: 'Marks changed after overall edit approval was requested. Submit a new request.' }); }
           const value = newValue.toUpperCase();
           const total = Number(target.rows[0].total_marks);
-          if (!value || (value !== 'A' && (!Number.isFinite(Number(value)) || Number(value) < 0 || Number(value) > total))) { await client.query('ROLLBACK'); return res.status(400).json({ error: 'Marks must be within the test total, or A for absent.' }); }
+          if (!value || (value !== 'A' && (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)) || Number(value) > total))) { await client.query('ROLLBACK'); return res.status(400).json({ error: 'Marks must be a non-negative whole number within the test total, or A for absent.' }); }
           const percent = value === 'A' ? 0 : Number(value) / total * 100;
           const comment = value === 'A' ? 'Absent' : percent >= 90 ? 'Excellent' : percent >= 75 ? 'Very Good' : percent >= 60 ? 'Good' : percent >= 40 ? 'Average' : 'Needs Improvement';
           await client.query(`UPDATE marks SET marks_obtained = $1, comments = $2, updated_by = $5, updated_by_name = $6, updated_at = CURRENT_TIMESTAMP WHERE UPPER(TRIM(roll_no)) = UPPER(TRIM($3)) AND UPPER(TRIM(test_code)) = UPPER(TRIM($4))`, [value, comment, targetRoll, request.test_code, facultyId, request.requested_by_name || facultyId]);
@@ -441,7 +444,7 @@ function registerRecordEditRoutes(app, pool) {
               [request.roll_no, request.test_code]
             );
             const total = Number(totalResult.rows[0]?.total_marks);
-            if (!totalResult.rows.length || !Number.isFinite(n) || n < 0 || n > total) {
+            if (!totalResult.rows.length || !/^\d+$/.test(newValue) || !Number.isSafeInteger(n) || n > total) {
               await client.query('ROLLBACK');
               return res.status(400).json({ error: 'Marks must be within the test total, or A for absent.' });
             }

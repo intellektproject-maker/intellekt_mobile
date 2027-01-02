@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../services/student/marks_service.dart';
+import '../../core/utils/readable_error.dart';
 
 class MarksProvider extends ChangeNotifier {
   List<Map<String, dynamic>> _marks = [];
@@ -29,10 +30,7 @@ class MarksProvider extends ChangeNotifier {
       _marks = await MarksService.getMarks(studentId);
     } catch (error) {
       _marks = [];
-      _error = error.toString().replaceFirst(
-        'Exception: ',
-        '',
-      );
+      _error = readableError(error, title: 'Could not load marks');
     } finally {
       _isLoading = false;
       notifyListeners();

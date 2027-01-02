@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/api/api_routes.dart';
+import '../../core/utils/error_info.dart';
 
 class AttendanceService {
   AttendanceService._();
@@ -18,10 +19,7 @@ class AttendanceService {
 
       return List<Map<String, dynamic>>.from(response.data);
     } on DioException catch (e) {
-      throw Exception(
-        e.response?.data["error"] ??
-            "Unable to load attendance.",
-      );
+      throw ErrorInfo.from(e, title: 'Could not load attendance');
     }
   }
 }

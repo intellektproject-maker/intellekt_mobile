@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -464,7 +465,7 @@ class _RemoteState extends State<_Remote> with AutomaticKeepAliveClientMixin {
         if (_error != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Text(_error!, style: const TextStyle(color: AppColors.error)),
+            child: ErrorNotice(_error!, onRetry: _load),
           ),
         Expanded(
           child: RefreshIndicator(

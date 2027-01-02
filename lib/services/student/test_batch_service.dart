@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/utils/error_info.dart';
 
 class TestBatchService {
   static final Dio _dio = ApiClient().dio;
@@ -12,11 +13,7 @@ class TestBatchService {
       );
       return Map<String, dynamic>.from(response.data);
     } on DioException catch (e) {
-      final data = e.response?.data;
-      final message = data is Map<String, dynamic>
-          ? data['error']?.toString()
-          : null;
-      throw Exception(message ?? 'Unable to load Test Batch student.');
+      throw ErrorInfo.from(e, title: 'Could not load Test Batch student');
     }
   }
 
@@ -29,11 +26,7 @@ class TestBatchService {
         (response.data as List).map((item) => Map<String, dynamic>.from(item)),
       );
     } on DioException catch (e) {
-      final data = e.response?.data;
-      final message = data is Map<String, dynamic>
-          ? data['error']?.toString()
-          : null;
-      throw Exception(message ?? 'Unable to load Test Batch marks.');
+      throw ErrorInfo.from(e, title: 'Could not load Test Batch marks');
     }
   }
 
@@ -44,11 +37,7 @@ class TestBatchService {
       );
       return Map<String, dynamic>.from(response.data);
     } on DioException catch (e) {
-      final data = e.response?.data;
-      final message = data is Map<String, dynamic>
-          ? data['error']?.toString()
-          : null;
-      throw Exception(message ?? 'Unable to load Test Batch attendance.');
+      throw ErrorInfo.from(e, title: 'Could not load Test Batch attendance');
     }
   }
 }

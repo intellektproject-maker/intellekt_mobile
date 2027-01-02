@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
@@ -466,9 +467,7 @@ class _TestBatchStudentStatusScreenState extends State<TestBatchStudentStatusScr
         child: Center(child: AppLoader(color: AppColors.primary)));
     }
     if (_error != null) {
-      return Container(padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(15)),
-        child: Text(_error!, textAlign: TextAlign.center));
+      return ErrorNotice(_error!);
     }
     if (_students.isEmpty) {
       return Container(padding: const EdgeInsets.all(28),

@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
@@ -154,7 +155,7 @@ class _DateChangeRequestTrackingScreenState extends State<DateChangeRequestTrack
           ),
           const SizedBox(height: 12),
           FilledButton(onPressed: _searching ? null : _search, child: _searching ? const SizedBox(height: 18, width: 18, child: AppLoader(strokeWidth: 2, color: Colors.white)) : const Text('Search Students')),
-          if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: const TextStyle(color: Colors.red))),
+          if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: ErrorNotice(_error!)),
           const SizedBox(height: 16),
           if (_students.isEmpty && !_searching && _error == null) const Text('Search for a student to view their request count.'),
           ..._students.map((s) {

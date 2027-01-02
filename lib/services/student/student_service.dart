@@ -4,6 +4,7 @@ import '../../core/api/api_client.dart';
 import '../../core/api/api_routes.dart';
 import '../../models/student_details_model.dart';
 import '../../repositories/mock_student_repository.dart';
+import '../../core/utils/error_info.dart';
 
 class StudentService {
   static final Dio _dio = ApiClient().dio;
@@ -48,10 +49,7 @@ class StudentService {
 
       return Map<String, dynamic>.from(response.data);
     } on DioException catch (e) {
-      throw Exception(
-        e.response?.data["error"] ??
-            "Unable to load student.",
-      );
+      throw ErrorInfo.from(e, title: 'Could not load student');
     }
   }
 }

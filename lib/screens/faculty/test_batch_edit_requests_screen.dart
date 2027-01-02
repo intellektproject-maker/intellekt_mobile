@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
@@ -208,10 +209,11 @@ class _TestBatchEditRequestsScreenState
           children: [
             // Faculty edit-request submission is disabled in the mobile app.
             if (_error != null)
-              RevealCard(child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Text(_error!, style: const TextStyle(color: Colors.red)),
-              )),
+              ErrorNotice(
+                _error!,
+                onRetry: _load,
+                margin: const EdgeInsets.only(bottom: 12),
+              ),
             Text(
               _isAdmin ? 'Faculty requests' : 'Request history',
               style: const TextStyle(
@@ -224,11 +226,13 @@ class _TestBatchEditRequestsScreenState
             if (!_loading && _requests.isEmpty)
               const RevealCard(child: ListTile(title: Text('No edit requests found.'))),
             ..._requests.map(_requestCard),
-            if (_actionMessage != null) RevealCard(
-              color: _actionIsError ? Colors.red.shade50 : Colors.green.shade50,
+            if (_actionMessage != null && _actionIsError)
+              ErrorNotice(_actionMessage!)
+            else if (_actionMessage != null) RevealCard(
+              color: Colors.green.shade50,
               child: Padding(
                 padding: const EdgeInsets.all(12),
-                child: Text(_actionMessage!, style: TextStyle(color: _actionIsError ? Colors.red.shade800 : Colors.green.shade800)),
+                child: Text(_actionMessage!, style: TextStyle(color: Colors.green.shade800)),
               ),
             ),
           ],

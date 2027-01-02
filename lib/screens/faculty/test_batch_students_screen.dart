@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
@@ -358,7 +359,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
               const SizedBox(height: 14),
               if (_formError != null) Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Text(_formError!, style: const TextStyle(color: Colors.red, fontSize: 12)),
+                child: ErrorNotice(_formError!),
               ),
               FilledButton(
                 onPressed: _saving ? null : () async {
@@ -606,10 +607,11 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
       debugPrint('Test Batch PDF export failed for $roll: $error');
       debugPrintStack(stackTrace: stackTrace);
       if (mounted) {
-        final message = readableError(error);
-        setState(() => _actionError = 'Could not create student report: $message');
+        final message =
+            readableError(error, title: 'Could not create student report');
+        setState(() => _actionError = message);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not create student report: $message')),
+          SnackBar(content: Text(message)),
         );
       }
     } finally {
@@ -691,7 +693,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
           ),
           if (_error != null) Padding(
             padding: const EdgeInsets.only(top: 10),
-            child: Text(_error!, style: const TextStyle(color: Colors.red))),
+            child: ErrorNotice(_error!)),
           if (_loading) const Padding(
             padding: EdgeInsets.all(24), child: Center(child: AppLoader())),
           if (!_loading && visibleStudents.isEmpty)
@@ -724,7 +726,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
           )),
           if (_actionError != null) Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(_actionError!, style: const TextStyle(color: Colors.red)),
+            child: ErrorNotice(_actionError!),
           ),
           if (_students.isNotEmpty) Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

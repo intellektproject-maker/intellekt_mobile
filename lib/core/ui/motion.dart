@@ -5,6 +5,8 @@ import 'package:intellekt_mobile/core/ui/depth.dart';
 import 'package:flutter/services.dart';
 
 import '../constants/colors.dart';
+import '../utils/error_info.dart';
+import 'error_notice.dart';
 
 /// ===========================================================
 /// INTELLEKT MOTION & VISUAL KIT
@@ -1198,7 +1200,14 @@ class _AnimatedEmptyStateState extends State<AnimatedEmptyState>
                 fontWeight: FontWeight.w800,
               ),
             ),
-            if (widget.message != null) ...[
+            if (widget.message != null &&
+                ErrorInfo.isErrorText(widget.message!)) ...[
+              const SizedBox(height: 14),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: ErrorNotice(widget.message!, title: ''),
+              ),
+            ] else if (widget.message != null) ...[
               const SizedBox(height: 6),
               Text(
                 widget.message!,

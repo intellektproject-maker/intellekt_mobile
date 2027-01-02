@@ -1,0 +1,77 @@
+Please select Faculty Name
+Please select Class
+Please select Subject
+Please enter Other Tasks for the Others class
+Please enter Total Test Note
+Please select Due Date
+Selected faculty is no longer available.
+Faculty list is unavailable.
+No students found for the selected academic year.
+No saved marks are available for the selected academic year.
+Admin accounts IG001 and IG002 are protected.
+Protected admin accounts cannot be edited.
+You cannot delete the currently logged-in account.
+No faculty available to export.
+No students available to export.
+Your edit request is already pending with the admin.
+An overall attendance edit request is already pending.
+Load existing attendance for the selected academic year first.
+No attendance changes to save.
+There are no new attendance records to save.
+This enquiry is already enrolled.
+Unable to update notification.
+Unable to mark all as read.
+Unable to clear notifications.
+Unable to restore notification.
+Unable to load notifications.
+Select class, test date, registration deadline and writing deadline.
+Registration must end before the test; writing deadline must be on or after the test.
+No valid writing dates available
+Please select a writing date
+Please select a slot
+This test has an unsupported slot duration.
+You have already registered for another test on every available date. Please contact your faculty.
+No valid test slots are available in the registration window.
+Something went wrong
+Invalid ID or Password
+Login failed.
+This account type is not supported by this app.
+This account type is not supported by this application.
+User not logged in.
+Student ID is missing.
+Enter a valid consecutive academic year (YYYY-YYYY).
+Select the required subject test series.
+No matching subject IDs were returned by the server. Refresh the form and select the subjects again.
+Select Mathematics Test Day.
+Select Physics Test Day.
+Phone number must contain exactly 10 digits.
+Phone number must be exactly 10 digits.
+Enter a different 10-digit secondary contact number.
+Date of birth is required.
+Load a test with saved marks before requesting overall edit access.
+Admin approval is required before editing the entire test.
+Enter marks or A for absent for 26IA001.
+Enter valid marks for 26IA001; marks cannot exceed the test maximum.
+Enter marks or A for absent.
+Enter a test code to continue.
+Choose a test series and all three dates.
+Application close date must be after the open date, and Writing Close date after the close date.
+Total marks and duration must be positive numbers.
+Enter marks from 0 to 40, or A for absent.
+Enter marks for at least one student before saving.
+Please select Present or Absent for every saved student before saving overall attendance.
+No registered Test Batch students found for this writing date and academic year.
+Select Present or Absent for every test registration before saving attendance.
+Please complete all required fields.
+Enter a valid email address.
+Select at least one subject.
+Password must contain at least 4 characters.
+Fee values cannot be negative.
+Select a subject.
+Enter a student name.
+Select class and board.
+Complete the roll number, name, class, subjects, Physics Test Series and Mathematics Test Series fields.
+Select Academic Year From and Academic Year To.
+Academic Year To must be later than Academic Year From.
+Overall attendance was not saved. No partial changes should be applied; reload and review before retrying.
+C10M40C5 has been registered on this day already. Please pick a different date.

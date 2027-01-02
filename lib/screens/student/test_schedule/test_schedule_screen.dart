@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/constants/colors.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
@@ -316,18 +317,9 @@ class _TestScheduleScreenState extends State<TestScheduleScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    ErrorNotice(
                       provider.errorMessage ?? 'Something went wrong',
-                      textAlign: TextAlign.center,
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    ElevatedButton(
-                      onPressed: () {
-                        provider.loadTests(widget.rollNo);
-                      },
-                      child: const Text('Retry'),
+                      onRetry: () => provider.loadTests(widget.rollNo),
                     ),
                   ],
                 ),

@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../core/api/api_client.dart';
 import '../core/api/api_routes.dart';
 import '../models/login.dart';
+import '../core/utils/error_info.dart';
 
 class AuthRepository {
   final Dio _dio = ApiClient().dio;
@@ -22,11 +23,7 @@ class AuthRepository {
 
       return LoginModel.fromJson(response.data);
     } on DioException catch (e) {
-      final data = e.response?.data;
-      final message = data is Map<String, dynamic>
-          ? data['error']?.toString()
-          : null;
-      throw Exception(message ?? 'Unable to sign in. Check your connection.');
+      throw ErrorInfo.from(e, title: 'Could not sign in');
     }
   }
 
@@ -68,11 +65,7 @@ class AuthRepository {
 
       return response.statusCode == 200;
     } on DioException catch (e) {
-      final data = e.response?.data;
-      final message = data is Map<String, dynamic>
-          ? data['error']?.toString()
-          : null;
-      throw Exception(message ?? 'Unable to change password.');
+      throw ErrorInfo.from(e, title: 'Could not change password');
     }
   }
 }

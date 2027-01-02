@@ -1,3 +1,5 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -94,36 +96,14 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
     super.dispose();
   }
 
-  String _friendlyError(Object error, {bool saving = false}) {
-    if (error is DioException) {
-      final status = error.response?.statusCode;
-      final data = error.response?.data;
-      final detail = data is Map ? (data['error'] ?? data['message'])?.toString().toLowerCase() ?? '' : '';
-      if (detail.contains('pending') || detail.contains('approved') || detail.contains('edit request')) {
-        return 'An edit request for this student or the overall test is already pending or approved.';
-      }
-      if (detail.contains('already taken') || detail.contains('duplicate')) {
-        return 'This test code is already taken. Please enter a different test code.';
-      }
-      if (status == 409) return 'This record cannot be changed right now. Refresh and try again.';
-      if (detail.contains('invalid test code') || detail.contains('test code format')) {
-        return 'The test code is invalid. Please check it and try again.';
-      }
-      if (detail.contains('no students') || status == 404) {
-        return 'No eligible students were found for this test code.';
-      }
-      if (status == 403) return 'You do not have permission to enter marks.';
-      if (error.type == DioExceptionType.connectionTimeout ||
-          error.type == DioExceptionType.receiveTimeout ||
-          error.type == DioExceptionType.sendTimeout ||
-          error.type == DioExceptionType.connectionError) {
-        return 'Could not connect. Please check your connection and try again.';
-      }
-    }
-    return saving
-        ? 'Could not save marks. Your entries are still here; please try again.'
-        : 'Could not load students. Please check the test code and try again.';
-  }
+  String _friendlyError(Object error, {bool saving = false, String? title}) =>
+      readableError(
+        error,
+        title: title ??
+            (saving
+                ? 'Marks not saved. They are still on this page'
+                : 'Could not load students'),
+      );
 
   String get _testDateString => '${_testDate.year.toString().padLeft(4, '0')}-${_testDate.month.toString().padLeft(2, '0')}-${_testDate.day.toString().padLeft(2, '0')}';
 
@@ -168,7 +148,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
     } catch (error) {
       if (mounted) setState(() {
         _pendingEditRequests.remove(rollKey);
-        _error = _friendlyError(error, saving: true);
+        _error = _friendlyError(error, title: 'Edit request not sent');
       });
     }
   }
@@ -215,7 +195,7 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
         _message = 'Overall edit request sent to the admin for test $code.';
       });
     } catch (error) {
-      if (mounted) setState(() => _error = _friendlyError(error, saving: true));
+      if (mounted) setState(() => _error = _friendlyError(error, title: 'Edit request not sent'));
     }
   }
 
@@ -772,19 +752,19 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
     } catch (error) {
       if (mounted) setState(() {
         _message = null;
-        _error = 'Could not export report: $error';
+        _error = readableError(error, title: 'Could not export report');
       });
     }
   }
-  Widget _notice(String text, {required bool error}) => Container(
+  Widget _notice(String text, {required bool error}) => error ? ErrorNotice(text, margin: const EdgeInsets.only(bottom: 12)) : Container(
     margin: const EdgeInsets.only(bottom: 12),
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: error ? Colors.red.shade50 : Colors.green.shade50,
+      color: Colors.green.shade50,
       borderRadius: BorderRadius.circular(10),
-      border: Border.all(color: error ? Colors.red.shade200 : Colors.green.shade200),
+      border: Border.all(color: Colors.green.shade200),
     ),
-    child: Text(text, style: TextStyle(color: error ? Colors.red.shade800 : Colors.green.shade800)),
+    child: Text(text, style: TextStyle(color: Colors.green.shade800)),
   );
 
   @override
@@ -832,6 +812,11 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
               ]),
             ),
           ),
+          // No test is open yet: the students could not be loaded.
+          if (_test == null && _error != null) ...[
+            const SizedBox(height: 12),
+            _notice(_error!, error: true),
+          ],
           if (_test != null) ...[
             const SizedBox(height: 12),
             FadeSlideIn(
@@ -1036,11 +1021,16 @@ class _FacultyEnterMarksScreenState extends State<FacultyEnterMarksScreen> {
             )),
             const SizedBox(height: 8),
             if (_chapterError != null || _portionsError != null || _markErrorsByRoll.isNotEmpty)
-              _notice([
-                if (_chapterError != null) _chapterError!,
-                if (_portionsError != null) _portionsError!,
-                ..._markErrorsByRoll.entries.map((entry) => '${entry.key}: ${entry.value}'),
-              ].join('\n'), error: true),
+              ErrorNotice.of(
+                title: 'Marks not saved',
+                reason: [
+                  if (_chapterError != null) _chapterError!,
+                  if (_portionsError != null) _portionsError!,
+                  ..._markErrorsByRoll.entries.map((entry) => '${entry.key}: ${entry.value}'),
+                ].join('\n'),
+                solution: 'Correct these, then save again.',
+                margin: const EdgeInsets.only(bottom: 12),
+              ),
             if (_visibleStudents.any((student) => !_markAuditByRoll.containsKey(student.rollNo.trim().toUpperCase())) ||
                 (_isAdmin && _editingExisting) ||
                 (_hasExistingMarks && !_isAdmin && _overallEditRequest?['status'] == 'Approved'))

@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../core/api/api_client.dart';
 import '../core/api/api_routes.dart';
 import '../models/faculty_model.dart';
+import '../core/utils/error_info.dart';
 
 class FacultyRepository {
   final Dio _dio = ApiClient().dio;
@@ -35,11 +36,7 @@ class FacultyRepository {
         }
       }
 
-      final data = e.response?.data;
-      final message = data is Map<String, dynamic>
-          ? data['error']?.toString()
-          : null;
-      throw Exception(message ?? 'Unable to load faculty profile.');
+      throw ErrorInfo.from(e, title: 'Could not load faculty profile');
     }
   }
 }

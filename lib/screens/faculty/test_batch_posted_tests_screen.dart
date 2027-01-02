@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
@@ -74,21 +75,8 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
     }
   }
 
-  String _errorText(Object error) {
-    if (error is DioException) {
-      final data = error.response?.data;
-      if (data is Map && data['error'] != null) {
-        return data['error'].toString();
-      }
-      if (error.response?.statusCode == 409) {
-        return 'An edit request for this test is already pending or approved. Please wait for the admin decision.';
-      }
-      if (error.response?.statusCode == 404) {
-        return 'The requested Test Batch service endpoint was not found. Please contact the administrator.';
-      }
-    }
-    return readableError(error);
-  }
+  String _errorText(Object error, {String title = ''}) =>
+      readableError(error, title: title);
 
   String _classOf(Map<String, dynamic> test) =>
       (test['class_name'] ?? test['class'] ?? '').toString().trim();
@@ -526,12 +514,12 @@ class _TestBatchPostedTestsScreenState extends State<TestBatchPostedTestsScreen>
   );
 }
 
-Widget _notice(String text, bool error) => Container(
+Widget _notice(String text, bool error) => error ? ErrorNotice(text, margin: const EdgeInsets.symmetric(vertical: 8)) : Container(
   margin: const EdgeInsets.symmetric(vertical: 8),
   padding: const EdgeInsets.all(12),
   decoration: BoxDecoration(
-    color: error ? Colors.red.shade50 : Colors.green.shade50,
+    color: Colors.green.shade50,
     borderRadius: BorderRadius.circular(10),
   ),
-  child: Text(text, style: TextStyle(color: error ? Colors.red.shade800 : Colors.green.shade800)),
+  child: Text(text, style: TextStyle(color: Colors.green.shade800)),
 );

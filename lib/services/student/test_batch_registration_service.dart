@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/utils/error_info.dart';
 
 class TestBatchRegistrationService {
   static final Dio _dio = ApiClient().dio;
@@ -24,7 +25,7 @@ class TestBatchRegistrationService {
           .map((item) => Map<String, dynamic>.from(item))
           .toList();
     } on DioException catch (e) {
-      throw Exception(_message(e, 'Unable to load available Test Batch tests.'));
+      throw ErrorInfo.from(e, title: 'Could not load available Test Batch tests');
     }
   }
 
@@ -52,15 +53,7 @@ class TestBatchRegistrationService {
 
       throw Exception('Invalid registration response.');
     } on DioException catch (e) {
-      throw Exception(_message(e, 'Unable to register for this test.'));
+      throw ErrorInfo.from(e, title: 'Could not register for this test');
     }
-  }
-
-  static String _message(DioException error, String fallback) {
-    final data = error.response?.data;
-    if (data is Map && data['error'] != null) {
-      return data['error'].toString();
-    }
-    return fallback;
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../models/fee.dart';
 import '../../services/student/fee_service.dart';
+import '../../core/utils/readable_error.dart';
 
 class FeeProvider extends ChangeNotifier {
   List<Fee> _fees = [];
@@ -27,7 +28,8 @@ class FeeProvider extends ChangeNotifier {
       _fees = await FeeService.getFees(rollNo);
     } catch (error) {
       _fees = [];
-      _errorMessage = 'Failed to load fee details';
+      _errorMessage =
+          readableError(error, title: 'Could not load fee details');
 
       debugPrint('Error loading fee details: $error');
     } finally {

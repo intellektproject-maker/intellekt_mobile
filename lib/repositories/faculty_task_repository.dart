@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../core/api/api_client.dart';
 import '../models/faculty_model.dart';
 import '../models/faculty_task_model.dart';
+import '../core/utils/error_info.dart';
 
 class FacultyTaskRepository {
   final Dio _dio = ApiClient().dio;
@@ -55,23 +56,12 @@ class FacultyTaskRepository {
     }
   }
 
-  String _errorMessage(DioException e, String fallback) {
-    final data = e.response?.data;
-    if (data is Map) {
-      final value = data['error'] ?? data['message'] ?? data['details'];
-      if (value != null && value.toString().trim().isNotEmpty) {
-        return value.toString();
-      }
-    }
-    return fallback;
-  }
-
   Future<List<FacultyTaskModel>> getMyTasks(String facultyId) async {
     try {
       final response = await _dio.get('/faculty-tasks/${facultyId.trim().toUpperCase()}');
       return _parseList(response.data);
     } on DioException catch (e) {
-      throw Exception(_errorMessage(e, 'Unable to load faculty tasks.'));
+      throw ErrorInfo.from(e, title: 'Could not load faculty tasks');
     }
   }
 
@@ -80,7 +70,7 @@ class FacultyTaskRepository {
       final response = await _dio.get('/faculty-tasks-all', queryParameters: {'loginFacultyId': loginFacultyId.trim().toUpperCase()});
       return _parseList(response.data);
     } on DioException catch (e) {
-      throw Exception(_errorMessage(e, 'Unable to load all faculty tasks.'));
+      throw ErrorInfo.from(e, title: 'Could not load all faculty tasks');
     }
   }
 
@@ -89,7 +79,7 @@ class FacultyTaskRepository {
       final response = await _dio.get('/faculty-daily-tasks-all', queryParameters: {'loginFacultyId': loginFacultyId.trim().toUpperCase()});
       return _parseList(response.data);
     } on DioException catch (e) {
-      throw Exception(_errorMessage(e, 'Unable to load daily faculty tasks.'));
+      throw ErrorInfo.from(e, title: 'Could not load daily faculty tasks');
     }
   }
 
@@ -97,7 +87,7 @@ class FacultyTaskRepository {
     try {
       await _dio.put('/faculty-tasks/$taskId', data: {'is_completed': completed});
     } on DioException catch (e) {
-      throw Exception(_errorMessage(e, 'Unable to update task.'));
+      throw ErrorInfo.from(e, title: 'Could not update task');
     }
   }
 
@@ -131,7 +121,7 @@ class FacultyTaskRepository {
         'task_type': taskType,
       });
     } on DioException catch (e) {
-      throw Exception(_errorMessage(e, 'Unable to edit task.'));
+      throw ErrorInfo.from(e, title: 'Could not edit task');
     }
   }
 
@@ -139,7 +129,7 @@ class FacultyTaskRepository {
     try {
       await _dio.delete('/faculty-tasks/$taskId', queryParameters: {'loginFacultyId': loginFacultyId.trim().toUpperCase()});
     } on DioException catch (e) {
-      throw Exception(_errorMessage(e, 'Unable to delete task.'));
+      throw ErrorInfo.from(e, title: 'Could not delete task');
     }
   }
 
@@ -147,7 +137,7 @@ class FacultyTaskRepository {
     try {
       await _dio.put('/faculty-tasks/$taskId', data: {'faculty_id': facultyId.trim().toUpperCase(), 'faculty_name': facultyName});
     } on DioException catch (e) {
-      throw Exception(_errorMessage(e, 'Unable to reassign task.'));
+      throw ErrorInfo.from(e, title: 'Could not reassign task');
     }
   }
 
@@ -167,7 +157,7 @@ class FacultyTaskRepository {
         'task_type': taskType,
       });
     } on DioException catch (e) {
-      throw Exception(_errorMessage(e, 'Failed to assign task.'));
+      throw ErrorInfo.from(e, title: 'Could not assign task');
     }
   }
 
@@ -176,7 +166,7 @@ class FacultyTaskRepository {
       final response = await _dio.get('/faculty');
       return _parseFacultyList(response.data);
     } on DioException catch (e) {
-      throw Exception(_errorMessage(e, 'Unable to load faculty list.'));
+      throw ErrorInfo.from(e, title: 'Could not load faculty list');
     }
   }
 
@@ -197,11 +187,19 @@ class FacultyTaskRepository {
     }
   }
 
-  Future<List<Map<String, dynamic>>> getFacultyNotifications(String facultyId) async {
+  /// The dashboard only counts these, so without internet it gets an empty
+  /// list. The notification page asks for the error to show it.
+  Future<List<Map<String, dynamic>>> getFacultyNotifications(
+    String facultyId, {
+    bool showErrors = false,
+  }) async {
     try {
       final response = await _dio.get('/faculty-notifications/${facultyId.trim().toUpperCase()}');
       return _parseNotificationList(response.data);
-    } on DioException {
+    } on DioException catch (e) {
+      if (showErrors) {
+        throw ErrorInfo.from(e, title: 'Could not load notifications');
+      }
       return <Map<String, dynamic>>[];
     }
   }
@@ -221,7 +219,7 @@ class FacultyTaskRepository {
       );
       return _parseNotificationList(response.data);
     } on DioException catch (e) {
-      throw Exception(_errorMessage(e, 'Unable to load archived notifications.'));
+      throw ErrorInfo.from(e, title: 'Could not load archived notifications');
     }
   }
 
@@ -231,7 +229,7 @@ class FacultyTaskRepository {
         '/faculty-notifications/read-all/${facultyId.trim().toUpperCase()}',
       );
     } on DioException catch (e) {
-      throw Exception(_errorMessage(e, 'Unable to mark notifications as read.'));
+      throw ErrorInfo.from(e, title: 'Could not mark notifications as read');
     }
   }
 
@@ -241,7 +239,7 @@ class FacultyTaskRepository {
         '/faculty-notifications/archive-all/${facultyId.trim().toUpperCase()}',
       );
     } on DioException catch (e) {
-      throw Exception(_errorMessage(e, 'Unable to archive notifications.'));
+      throw ErrorInfo.from(e, title: 'Could not archive notifications');
     }
   }
 
@@ -254,7 +252,7 @@ class FacultyTaskRepository {
         '/faculty-notifications/restore/${facultyId.trim().toUpperCase()}/$notificationId',
       );
     } on DioException catch (e) {
-      throw Exception(_errorMessage(e, 'Unable to restore notification.'));
+      throw ErrorInfo.from(e, title: 'Could not restore notification');
     }
   }
 
@@ -262,7 +260,7 @@ class FacultyTaskRepository {
     try {
       await _dio.put('/faculty-notifications/read/${facultyId.trim().toUpperCase()}/$notificationId');
     } on DioException catch (e) {
-      throw Exception(_errorMessage(e, 'Unable to mark notification as read.'));
+      throw ErrorInfo.from(e, title: 'Could not mark notification as read');
     }
   }
 }

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/api/api_routes.dart';
+import '../../core/utils/error_info.dart';
 
 class SyllabusService {
   SyllabusService._();
@@ -24,11 +25,7 @@ class SyllabusService {
       }
       return List<Map<String, dynamic>>.from(response.data);
     } on DioException catch (e) {
-      throw Exception(
-        e.response?.data is Map
-            ? e.response?.data['error'] ?? 'Unable to load syllabus.'
-            : 'Unable to load syllabus.',
-      );
+      throw ErrorInfo.from(e, title: 'Could not load syllabus');
     }
   }
 }

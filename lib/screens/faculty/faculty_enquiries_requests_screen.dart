@@ -1,8 +1,8 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:dio/dio.dart';
 import 'enquiry_admission_screen.dart';
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
@@ -199,25 +199,9 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
       }
       await _loadEnquiries();
     } catch (e) {
-      // Dio's default exception text hides the useful JSON error returned by
-      // the API (especially HTTP 409 admission-lock conflicts). Prefer the
-      // server's explanation so the admin knows what action is required.
-      var message = readableError(e);
-      if (e is DioException) {
-        final responseData = e.response?.data;
-        if (responseData is Map) {
-          final serverMessage = responseData['error'] ?? responseData['message'];
-          if (serverMessage != null && serverMessage.toString().trim().isNotEmpty) {
-            message = serverMessage.toString();
-          }
-        } else if (responseData is String && responseData.trim().isNotEmpty) {
-          message = responseData;
-        }
-      }
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not continue admission: $message'),
-          duration: const Duration(seconds: 6),
+          content: Text(readableError(e, title: 'Could not open the admission')),
         ),
       );
       await _loadEnquiries();
@@ -251,21 +235,9 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
       );
       await _loadEnquiries();
     } catch (e) {
-      var message = readableError(e);
-      if (e is DioException) {
-        final responseData = e.response?.data;
-        if (responseData is Map) {
-          final serverMessage = responseData['error'] ?? responseData['message'];
-          if (serverMessage != null && serverMessage.toString().trim().isNotEmpty) {
-            message = serverMessage.toString();
-          }
-        } else if (responseData is String && responseData.trim().isNotEmpty) {
-          message = responseData;
-        }
-      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not reject enquiry: $message')),
+          SnackBar(content: Text(readableError(e, title: 'Could not reject enquiry'))),
         );
       }
     }
@@ -290,7 +262,7 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
       await _loadEnquiries();
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not mark as pending: ${readableError(e)}')),
+        SnackBar(content: Text(readableError(e, title: 'Could not mark as pending'))),
       );
     }
   }
@@ -419,12 +391,12 @@ class _FacultyEnquiriesRequestsScreenState extends State<FacultyEnquiriesRequest
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enquiry deleted.')));
       await _loadEnquiries();
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not delete enquiry: ${readableError(e)}')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(readableError(e, title: 'Could not delete enquiry'))));
     }
   }
   Widget _state({required bool loading, required String? error, required Future<void> Function() retry, required String empty, required List<Map<String, dynamic>> items, required int page, required ValueChanged<int> onPageChanged}) {
     if (loading) return const Center(child: AppLoader());
-    if (error != null) return Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.cloud_off_outlined, size: 40), const SizedBox(height: 8), Text(error, textAlign: TextAlign.center), const SizedBox(height: 12), OutlinedButton(onPressed: retry, child: const Text('Retry'))])));
+    if (error != null) return Center(child: Padding(padding: const EdgeInsets.all(24), child: ErrorNotice(error, onRetry: retry)));
     if (items.isEmpty) return Center(child: Text(empty));
     final pageCount = max(1, (items.length / _pageSize).ceil());
     final safePage = page.clamp(0, pageCount - 1);

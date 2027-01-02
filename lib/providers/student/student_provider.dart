@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../services/student/student_service.dart';
+import '../../core/utils/readable_error.dart';
 
 class StudentProvider extends ChangeNotifier {
   Map<String, dynamic>? _student;
@@ -20,7 +21,7 @@ class StudentProvider extends ChangeNotifier {
       _student = await StudentService.getStudent(rollNo);
     } catch (error) {
       _student = null;
-      _error = error.toString();
+      _error = readableError(error, title: 'Could not load student details');
     } finally {
       _isLoading = false;
       notifyListeners();

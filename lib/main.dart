@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'core/ui/login_welcome.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -7,6 +8,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/theme/app_theme.dart';
+import 'core/ui/error_notice.dart';
 import 'core/ui/success_feedback.dart';
 import 'providers/auth_provider.dart';
 import 'providers/student/student_provider.dart';
@@ -40,6 +42,12 @@ Future<void> main() async {
   await PushNotificationService.instance.initialize();
 
   GoogleFonts.config.allowRuntimeFetching = false;
+
+  // If one part of a page breaks, show what to do instead of a grey box.
+  // While developing, the full technical error stays.
+  if (kReleaseMode) {
+    ErrorWidget.builder = (_) => const BrokenPart();
+  }
 
   final authProvider = AuthProvider();
   final router = AppRouter.createRouter(authProvider);

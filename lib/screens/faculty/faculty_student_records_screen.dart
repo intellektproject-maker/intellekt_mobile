@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:math' as math;
@@ -179,7 +180,7 @@ class _FacultyStudentRecordsScreenState extends State<FacultyStudentRecordsScree
     } catch (e) {
       if (!mounted) return;
       Navigator.of(context, rootNavigator: true).pop();
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not generate report: ${readableError(e)}')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(readableError(e, title: 'Could not make the report'))));
     }
   }
 
@@ -220,7 +221,7 @@ class _FacultyStudentRecordsScreenState extends State<FacultyStudentRecordsScree
           const SizedBox(height: 10),
           TextField(controller: _search, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Search by name or roll number', prefixIcon: Icon(Icons.search), border: OutlineInputBorder())),
         ]))),
-        if (_error != null) RevealCard(color: Colors.red.shade50, child: ListTile(title: const Text('Could not load records'), subtitle: Text(_error!))),
+        if (_error != null) ErrorNotice(_error!, title: 'Could not load records', margin: const EdgeInsets.only(bottom: 12)),
         if (_loadingStudents) const Padding(padding: EdgeInsets.all(24), child: Center(child: AppLoader())),
         if (!_loadingStudents && _students.isEmpty) const RevealCard(child: ListTile(title: Text('Select a class to view student records.'))),
         ...visible.map((s) => RevealCard(color: AppColors.surface, elevation: 0, child: ListTile(

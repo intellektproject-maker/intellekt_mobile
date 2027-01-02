@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../models/useful_link.dart';
 import '../../services/student/useful_links_service.dart';
+import '../../core/utils/readable_error.dart';
 
 class UsefulLinksProvider extends ChangeNotifier {
   List<UsefulLink> _links = [];
@@ -27,7 +28,8 @@ class UsefulLinksProvider extends ChangeNotifier {
       _links = await UsefulLinksService.getUsefulLinks();
     } catch (error) {
       _links = [];
-      _errorMessage = 'Failed to load useful links';
+      _errorMessage =
+          readableError(error, title: 'Could not load useful links');
 
       debugPrint('Error loading useful links: $error');
     } finally {

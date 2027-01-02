@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../core/api/api_client.dart';
 import '../core/api/api_routes.dart';
+import '../core/utils/error_info.dart';
 
 class AttendanceService {
   AttendanceService._();
@@ -29,15 +30,8 @@ class AttendanceService {
       )
           .toList();
     } on DioException catch (error) {
-      final data = error.response?.data;
 
-      final message = data is Map
-          ? data['error']?.toString()
-          : null;
-
-      throw Exception(
-        message ?? 'Unable to load attendance.',
-      );
+      throw ErrorInfo.from(error, title: 'Could not load attendance');
     }
   }
 }

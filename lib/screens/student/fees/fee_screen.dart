@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/constants/colors.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
@@ -353,16 +354,9 @@ class _FeeScreenState extends State<FeeScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    ErrorNotice(
                       provider.errorMessage ?? 'Something went wrong',
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () {
-                        provider.loadFees(widget.rollNo);
-                      },
-                      child: const Text('Retry'),
+                      onRetry: () => provider.loadFees(widget.rollNo),
                     ),
                   ],
                 ),

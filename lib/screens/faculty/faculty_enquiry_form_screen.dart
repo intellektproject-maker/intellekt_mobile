@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
@@ -154,7 +155,7 @@ class _FacultyEnquiryFormScreenState extends State<FacultyEnquiryFormScreen> {
       });
     } catch (e) {
       if (mounted) {
-        setState(() { _actionMessage = readableError(e); _actionIsError = true; });
+        setState(() { _actionMessage = readableError(e, title: 'Enquiry not sent'); _actionIsError = true; });
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -272,14 +273,16 @@ class _FacultyEnquiryFormScreenState extends State<FacultyEnquiryFormScreen> {
                     _text(_reference, 'Reference', required: false),
                     if (_actionMessage != null) Padding(
                       padding: const EdgeInsets.only(bottom: 10),
-                      child: Container(
+                      child: _actionIsError
+                          ? ErrorNotice(_actionMessage!)
+                          : Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: _actionIsError ? Colors.red.shade50 : Colors.green.shade50,
+                          color: Colors.green.shade50,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: _actionIsError ? Colors.red.shade200 : Colors.green.shade200),
+                          border: Border.all(color: Colors.green.shade200),
                         ),
-                        child: Text(_actionMessage!, style: TextStyle(color: _actionIsError ? Colors.red.shade800 : Colors.green.shade800)),
+                        child: Text(_actionMessage!, style: TextStyle(color: Colors.green.shade800)),
                       ),
                     ),
                     FilledButton.icon(

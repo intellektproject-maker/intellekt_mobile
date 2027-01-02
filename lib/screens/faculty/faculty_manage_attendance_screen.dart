@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:intl/intl.dart';
@@ -115,7 +116,7 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
       });
       setState(() { _actionMessage = 'Attendance updated successfully.'; _actionIsError = false; });
     } catch (e) {
-      if (mounted) setState(() { _actionMessage = 'Update failed: ${readableError(e)}'; _actionIsError = true; });
+      if (mounted) setState(() { _actionMessage = readableError(e, title: 'Could not update attendance'); _actionIsError = true; });
     }
   }
 
@@ -140,7 +141,7 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
           onFromChanged: (value) => setState(() => _academicYearFrom = value ?? ''),
           onToChanged: (value) => setState(() => _academicYearTo = value ?? ''),
         ),
-        if (_error != null) RevealCard(color: Colors.red.shade50, child: ListTile(title: const Text('Could not load attendance'), subtitle: Text(_error!))),
+        if (_error != null) ErrorNotice(_error!, title: 'Could not load attendance', margin: const EdgeInsets.only(bottom: 12)),
         if (_loading) const Padding(padding: EdgeInsets.all(24), child: Center(child: AppLoader())),
         if (!_loading && _visibleRows.isEmpty) const RevealCard(child: ListTile(title: Text('No attendance records loaded.'))),
         ..._visibleRows.map((r) => RevealCard(color: AppColors.surface, elevation: 0, margin: const EdgeInsets.only(bottom: 8), child: ListTile(
@@ -151,9 +152,11 @@ class _FacultyManageAttendanceScreenState extends State<FacultyManageAttendanceS
               ? TextButton(onPressed: () => _edit(r), child: Text((r['status'] ?? '-').toString()))
               : Text((r['status'] ?? '-').toString()),
         ))),
-        if (_actionMessage != null) RevealCard(
-          color: _actionIsError ? Colors.red.shade50 : Colors.green.shade50,
-          child: Padding(padding: const EdgeInsets.all(12), child: Text(_actionMessage!, style: TextStyle(color: _actionIsError ? Colors.red.shade800 : Colors.green.shade800))),
+        if (_actionMessage != null && _actionIsError)
+          ErrorNotice(_actionMessage!)
+        else if (_actionMessage != null) RevealCard(
+          color: Colors.green.shade50,
+          child: Padding(padding: const EdgeInsets.all(12), child: Text(_actionMessage!, style: TextStyle(color: Colors.green.shade800))),
         ),
       ]);
     if (widget.embedded) return reportBody;

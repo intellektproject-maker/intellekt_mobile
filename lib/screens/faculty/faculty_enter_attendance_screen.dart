@@ -1,3 +1,5 @@
+import 'package:intellekt_mobile/core/utils/error_info.dart';
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
@@ -70,12 +72,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
 
   void _show(String message) {
     if (!mounted) return;
-    final lower = message.toLowerCase();
-    final isError = lower.startsWith('could not') || lower.startsWith('load ') ||
-        lower.startsWith('enter ') || lower.startsWith('select ') ||
-        lower.startsWith('no attendance') || lower.startsWith('there are no') ||
-        lower.startsWith('overall attendance was not') || lower.startsWith('an error') ||
-        lower.startsWith('exception:');
+    final isError = ErrorInfo.isProblem(message);
     setState(() { _actionMessage = message; _actionIsError = isError; });
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -224,7 +221,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
       _show(confirmation);
       await _loadEditRequests();
     } catch (e) {
-      _show('Could not send edit request: ' + readableError(e));
+      _show(readableError(e, title: 'Could not send edit request'));
     } finally {
       if (mounted) setState(() => _busyRoll = '');
     }
@@ -246,7 +243,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
       _show('Approved attendance edit saved.');
       await _loadEditRequests();
     } catch (e) {
-      _show('Could not save attendance edit: ' + readableError(e));
+      _show(readableError(e, title: 'Could not save attendance edit'));
     } finally {
       if (mounted) setState(() => _busyRoll = '');
     }
@@ -291,7 +288,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
           behavior: SnackBarBehavior.floating,
         ));
       await _loadEditRequests();
-    } catch (e) { _show('Could not send overall request: ' + readableError(e)); }
+    } catch (e) { _show(readableError(e, title: 'Could not send overall request')); }
     finally { if (mounted) setState(() => _busyRoll = ''); }
   }
 
@@ -322,7 +319,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
       _show('Overall attendance saved for ${records.length} student(s). Edit access is now closed.');
       await _loadStudents();
     } catch (e) {
-      _show('Overall attendance was not saved. No partial changes should be applied; reload and review before retrying. ' + readableError(e));
+      _show(readableError(e, title: 'Overall attendance was not saved'));
       await _loadStudents();
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -368,8 +365,8 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
       _show('Attendance saved successfully.');
       await _loadStudents();
     } catch (e) {
-      final message = readableError(e);
-      if (mounted && message.toLowerCase().contains('duplicate')) {
+      final info = ErrorInfo.from(e, title: 'Could not save attendance');
+      if (mounted && info.raw.toLowerCase().contains('duplicate')) {
         FocusManager.instance.primaryFocus?.unfocus();
         final confirm = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
           title: const Text('Attendance already exists'),
@@ -378,7 +375,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
         ));
         if (confirm == true) { await _save(overwrite: true); return; }
       } else if (mounted) {
-        _show('Could not save attendance: $message');
+        _show(info.text);
       }
     } finally { if (mounted) setState(() => _saving = false); }
   }
@@ -416,8 +413,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
       _show('Attendance updated successfully.');
       await _loadStudents();
     } catch (e) {
-      _show('Could not update attendance: ' +
-          readableError(e));
+      _show(readableError(e, title: 'Could not update attendance'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -525,7 +521,7 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
           OutlinedButton.icon(onPressed: _pickDate, icon: const Icon(Icons.calendar_month_outlined), label: Text('Attendance date: ${_date.day.toString().padLeft(2, '0')}/${_date.month.toString().padLeft(2, '0')}/${_date.year}')),
           FilledButton.icon(onPressed: _loadingStudents || _loadingClasses ? null : _loadStudents, icon: const Icon(Icons.people_outline), label: Text(_loadingStudents ? 'Loading students...' : 'Load students')),
         ]))),
-        if (_error != null) Card(color: Colors.red.shade50, child: ListTile(leading: const Icon(Icons.error_outline, color: Colors.red), title: const Text('Request failed'), subtitle: Text(_error!))),
+        if (_error != null) ErrorNotice(_error!, title: _classes.isEmpty ? 'Could not load classes' : 'Could not load students', onRetry: _classes.isEmpty ? _loadClasses : _loadStudents, margin: const EdgeInsets.symmetric(vertical: 8)),
         if (_loadingStudents) const Padding(padding: EdgeInsets.all(24), child: Center(child: AppLoader())),
         if (!_loadingStudents && _students.isEmpty) const Card(child: ListTile(title: Text('Select class, subject and date, then load students.'))),
         if (_visibleStudents.any((s) => _savedAttendance.containsKey(_value(s['roll_no']).trim())) && !_isAdmin) Card(
@@ -720,14 +716,14 @@ class _FacultyEnterAttendanceScreenState extends State<FacultyEnterAttendanceScr
           FilledButton.icon(onPressed: _saving ? null : () => _save(), icon: _saving ? const SizedBox(width: 18, height: 18, child: AppLoader(strokeWidth: 2)) : const Icon(Icons.save_outlined), label: Text(_saving ? 'Saving...' : 'Save new attendance')),
         if (_actionMessage != null) Padding(
           padding: const EdgeInsets.only(top: 10),
-          child: Container(
+          child: _actionIsError ? ErrorNotice(_actionMessage!) : Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: _actionIsError ? Colors.red.shade50 : Colors.green.shade50,
+              color: Colors.green.shade50,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: _actionIsError ? Colors.red.shade200 : Colors.green.shade200),
+              border: Border.all(color: Colors.green.shade200),
             ),
-            child: Text(_actionMessage!, style: TextStyle(color: _actionIsError ? Colors.red.shade800 : Colors.green.shade800)),
+            child: Text(_actionMessage!, style: TextStyle(color: Colors.green.shade800)),
           ),
         ),
       ])),

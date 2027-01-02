@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:dio/dio.dart';
@@ -358,33 +359,14 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
     super.dispose();
   }
 
-  String _friendlyError(Object error, {bool saving = false}) {
-    if (error is DioException) {
-      final status = error.response?.statusCode;
-      final data = error.response?.data;
-      final detail = data is Map ? (data['error'] ?? data['message'])?.toString().toLowerCase() ?? '' : '';
-      if (detail.contains('pending') || detail.contains('approved') || detail.contains('edit request')) {
-        return 'An edit request for this student is already pending or approved.';
-      }
-      if (detail.contains('already submitted') || detail.contains('finalized')) {
-        return 'Marks have already been submitted for this test.';
-      }
-      if (status == 409) return 'This record cannot be changed right now. Refresh and try again.';
-      if (detail.contains('no registered students') || status == 404) {
-        return 'No registered students were found for this test.';
-      }
-      if (status == 403) return 'You do not have permission to enter Test Batch marks.';
-      if (error.type == DioExceptionType.connectionTimeout ||
-          error.type == DioExceptionType.receiveTimeout ||
-          error.type == DioExceptionType.sendTimeout ||
-          error.type == DioExceptionType.connectionError) {
-        return 'Could not connect. Please check your connection and try again.';
-      }
-    }
-    return saving
-        ? 'Could not save marks. Your entries are still here; please try again.'
-        : 'Could not load Test Batch tests. Please try again.';
-  }
+  String _friendlyError(Object error, {bool saving = false, String? title}) =>
+      readableError(
+        error,
+        title: title ??
+            (saving
+                ? 'Marks not saved. They are still on this page'
+                : 'Could not load the test'),
+      );
 
   void _clearStudents() {
     for (final student in _students) { student.dispose(); }
@@ -443,7 +425,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
         _message = 'Edit request is Pending with the admin. You can save the approved edit after approval.';
       });
     } catch (error) {
-      if (mounted) setState(() => _error = _friendlyError(error, saving: true));
+      if (mounted) setState(() => _error = _friendlyError(error, title: 'Edit request not sent'));
     }
   }
 
@@ -457,7 +439,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
       if (!mounted) return;
       setState(() { student.marks.text = value; _approvedEditRequests.remove(student.rollNo.trim().toUpperCase()); _message = 'Approved marks edit applied for ${student.rollNo}.'; _error = null; });
     } catch (error) {
-      if (mounted) setState(() => _error = _friendlyError(error, saving: true));
+      if (mounted) setState(() => _error = _friendlyError(error, title: 'Approved edit not saved'));
     }
   }
 
@@ -485,7 +467,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
       if (!mounted) return;
       setState(() { _subjects = subjects; _loading = false; });
     } catch (error) {
-      if (mounted) setState(() { _error = _friendlyError(error); _loading = false; });
+      if (mounted) setState(() { _error = _friendlyError(error, title: 'Could not load the subjects'); _loading = false; });
     }
   }
 
@@ -513,7 +495,7 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
           : <Map<String, dynamic>>[];
       if (mounted) setState(() { _tests = tests; _loading = false; });
     } catch (error) {
-      if (mounted) setState(() { _error = _friendlyError(error); _loading = false; });
+      if (mounted) setState(() { _error = _friendlyError(error, title: 'Could not load the test codes'); _loading = false; });
     }
   }
 
@@ -699,15 +681,15 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
     }
   }
 
-  Widget _notice(String text, {required bool error}) => Container(
+  Widget _notice(String text, {required bool error}) => error ? ErrorNotice(text, margin: const EdgeInsets.only(bottom: 12)) : Container(
     margin: const EdgeInsets.only(bottom: 12),
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: error ? Colors.red.shade50 : Colors.green.shade50,
+      color: Colors.green.shade50,
       borderRadius: BorderRadius.circular(10),
-      border: Border.all(color: error ? Colors.red.shade200 : Colors.green.shade200),
+      border: Border.all(color: Colors.green.shade200),
     ),
-    child: Text(text, style: TextStyle(color: error ? Colors.red.shade800 : Colors.green.shade800)),
+    child: Text(text, style: TextStyle(color: Colors.green.shade800)),
   );
 
   @override
@@ -777,6 +759,11 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
           ]),
         ),
       ),
+      // No test is open yet: the list or the students could not be loaded.
+      if (_test == null && _error != null) ...[
+        const SizedBox(height: 12),
+        _notice(_error!, error: true),
+      ],
       if (_test != null) ...[
         const SizedBox(height: 12),
         if (_hasExistingMarks && _isAdmin)
@@ -888,11 +875,13 @@ class _EnterMarksTabState extends State<_EnterMarksTab> {
               : Text(_hasExistingMarks ? 'Save Changes' : 'Save Marks')),
         ],
         if (_markErrorsByRoll.isNotEmpty)
-          _notice(
-            _markErrorsByRoll.entries
+          ErrorNotice.of(
+            title: 'Marks not saved',
+            reason: _markErrorsByRoll.entries
                 .map((entry) => '${entry.key}: ${entry.value}')
                 .join('\n'),
-            error: true,
+            solution: 'Correct these, then save again.',
+            margin: const EdgeInsets.only(bottom: 12),
           ),
         if (_error != null) _notice(_error!, error: true),
         if (_message != null) _notice(_message!, error: false),
@@ -1120,13 +1109,7 @@ class _AttendanceTabState extends State<_AttendanceTab> {
         }
       });
     } catch (e) {
-      // Show the backend's validation message for this attendance load request
-      // instead of Dio's generic HTTP 400 text, so the cause is visible in-app.
-      final detail = e is DioException ? e.response?.data : null;
-      final message = detail is Map
-          ? (detail['error'] ?? detail['message'] ?? detail['details'] ?? detail.toString()).toString()
-          : detail?.toString() ?? _messageOfError(e);
-      if (mounted) setState(() => _error = message);
+      if (mounted) setState(() => _error = _messageOfError(e, title: 'Could not load attendance'));
     } finally { if (mounted) setState(() => _loading = false); }
   }
 
@@ -1347,24 +1330,16 @@ String _dateLabel(Object? value) {
   return '${int.parse(m.group(3)!)} ${months[month - 1]} ${m.group(1)}';
 }
 
-String _messageOfError(Object error) {
-  if (error is DioException) {
-    final data = error.response?.data;
-    final detail = data is Map ? (data['error'] ?? data['message'])?.toString().trim() : null;
-    if (detail != null && detail.isNotEmpty) return detail;
-    return 'The request failed. Please try again.';
-  }
-  final text = readableError(error).trim();
-  return text.isEmpty ? 'The request failed. Please try again.' : text;
-}
+String _messageOfError(Object error, {String title = ''}) =>
+    readableError(error, title: title);
 
-Widget _notice(String text, bool error) => Container(
+Widget _notice(String text, bool error) => error ? ErrorNotice(text, margin: const EdgeInsets.symmetric(vertical: 8)) : Container(
   margin: const EdgeInsets.symmetric(vertical: 8),
   padding: const EdgeInsets.all(12),
   decoration: BoxDecoration(
-    color: error ? Colors.red.shade50 : Colors.green.shade50,
+    color: Colors.green.shade50,
     borderRadius: BorderRadius.circular(10),
-    border: Border.all(color: error ? Colors.red.shade200 : Colors.green.shade200),
+    border: Border.all(color: Colors.green.shade200),
   ),
-  child: Text(text, style: TextStyle(color: error ? Colors.red.shade800 : Colors.green.shade800)),
+  child: Text(text, style: TextStyle(color: Colors.green.shade800)),
 );

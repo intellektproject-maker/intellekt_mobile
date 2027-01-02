@@ -135,6 +135,16 @@ class AppUpdateService {
                 await launchUrl(uri, mode: LaunchMode.externalApplication);
               } catch (e) {
                 debugPrint('[AppUpdate] could not open $uri: $e');
+                if (!context.mounted) return;
+                ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Could not open the download\n'
+                      'Reason: The phone has no browser that can open it.\n'
+                      'Solution: Ask the admin for the newest app file.',
+                    ),
+                  ),
+                );
               }
             },
             child: const Text('Update now'),

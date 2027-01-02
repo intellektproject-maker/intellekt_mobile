@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/constants/colors.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
@@ -41,9 +42,7 @@ class _RequestPdfScreenState extends State<RequestPdfScreen> {
             return Center(child: Padding(
               padding: const EdgeInsets.all(24),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(readableError(snapshot.error!), textAlign: TextAlign.center),
-                const SizedBox(height: 12),
-                ElevatedButton(onPressed: _reload, child: const Text('Retry')),
+                ErrorNotice(readableError(snapshot.error!), onRetry: _reload),
               ]),
             ));
           }

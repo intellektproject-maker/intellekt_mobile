@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
@@ -289,7 +290,7 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
           const SizedBox(height: 16),
           Text(_isAdmin ? 'Requests awaiting review' : 'Approved requests', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.primary)),
           const SizedBox(height: 8),
-          if (_error != null) RevealCard(color: Colors.red.shade50, child: ListTile(title: const Text('Could not load requests'), subtitle: Text(_error!))),
+          if (_error != null) ErrorNotice(_error!, title: 'Could not load requests', margin: const EdgeInsets.only(bottom: 12)),
           if (_loading) const Center(child: Padding(padding: EdgeInsets.all(24), child: AppLoader())),
           if (!_loading && _requests.isEmpty) RevealCard(color: AppColors.surface, child: ListTile(title: Text(_isAdmin ? 'No edit requests found.' : 'No approved requests available.'), subtitle: const Text('Pull down or tap refresh to check again.'))),
           ..._requests.map((r) {
@@ -328,11 +329,13 @@ class _RegularEditRequestsScreenState extends State<RegularEditRequestsScreen> {
               ),
             );
           }),
-          if (_actionMessage != null) RevealCard(
-            color: _actionIsError ? Colors.red.shade50 : Colors.green.shade50,
+          if (_actionMessage != null && _actionIsError)
+            ErrorNotice(_actionMessage!)
+          else if (_actionMessage != null) RevealCard(
+            color: Colors.green.shade50,
             child: Padding(
               padding: const EdgeInsets.all(12),
-              child: Text(_actionMessage!, style: TextStyle(color: _actionIsError ? Colors.red.shade800 : Colors.green.shade800)),
+              child: Text(_actionMessage!, style: TextStyle(color: Colors.green.shade800)),
             ),
           ),
         ],

@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -48,7 +49,10 @@ class _FacultyNotificationsScreenState
     try {
       final items = _showArchived
           ? await _repository.getArchivedFacultyNotifications(widget.facultyId)
-          : await _repository.getFacultyNotifications(widget.facultyId);
+          : await _repository.getFacultyNotifications(
+              widget.facultyId,
+              showErrors: true,
+            );
       if (!mounted) return;
       setState(() {
         if (_showArchived) {
@@ -58,11 +62,11 @@ class _FacultyNotificationsScreenState
         }
         _loading = false;
       });
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Unable to load notifications.';
+        _error = readableError(error, title: 'Could not load notifications');
       });
     }
   }
@@ -94,10 +98,12 @@ class _FacultyNotificationsScreenState
       );
       if (!mounted) return;
       setState(() => notification['is_read'] = true);
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Unable to update notification.')),
+        SnackBar(
+          content: Text(readableError(error, title: 'Could not mark it as read')),
+        ),
       );
     }
   }
@@ -117,11 +123,13 @@ class _FacultyNotificationsScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('All notifications marked as read.')),
       );
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       setState(() => _busy = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Unable to mark all as read.')),
+        SnackBar(
+          content: Text(readableError(error, title: 'Could not mark all as read')),
+        ),
       );
     }
   }
@@ -152,11 +160,13 @@ class _FacultyNotificationsScreenState
     setState(() => _busy = true);
     try {
       await _repository.archiveAllFacultyNotifications(widget.facultyId);
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       setState(() => _busy = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Unable to clear notifications.')),
+        SnackBar(
+          content: Text(readableError(error, title: 'Could not clear the notifications')),
+        ),
       );
       return;
     }
@@ -182,10 +192,12 @@ class _FacultyNotificationsScreenState
         facultyId: widget.facultyId,
         notificationId: id,
       );
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Unable to restore notification.')),
+        SnackBar(
+          content: Text(readableError(error, title: 'Could not restore the notification')),
+        ),
       );
       return;
     }
@@ -411,7 +423,7 @@ class _FacultyNotificationsScreenState
           icon: _error != null
               ? Icons.cloud_off_rounded
               : Icons.notifications_off_rounded,
-          title: _error != null ? 'Something went wrong' : 'All caught up',
+          title: _error != null ? 'Could not load notifications' : 'All caught up',
           message: message,
         ),
       ],

@@ -1,8 +1,8 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:dio/dio.dart';
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
 
@@ -233,7 +233,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
       }
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = 'Unable to generate roll number: ${readableError(e)}');
+      setState(() => _error = readableError(e, title: 'Could not get a roll number'));
     }
   }
 
@@ -264,7 +264,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
       }
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = 'Unable to generate Test Batch roll number: ${readableError(e)}');
+      setState(() => _error = readableError(e, title: 'Could not get a Test Batch roll number'));
     }
   }
 
@@ -481,18 +481,8 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Student enrolled successfully.')));
       Navigator.of(context).pop(true);
-    } on DioException catch (e) {
-      final responseData = e.response?.data;
-      final serverMessage = responseData is Map
-          ? (responseData['details'] ?? responseData['error'] ?? responseData['message'])?.toString()
-          : null;
-      if (mounted) {
-        setState(() => _error = serverMessage?.isNotEmpty == true
-            ? serverMessage!
-            : 'Enrolment failed (HTTP ${e.response?.statusCode ?? 'network error'}). Please try again.');
-      }
     } catch (e) {
-      if (mounted) setState(() => _error = readableError(e));
+      if (mounted) setState(() => _error = readableError(e, title: 'Student not enrolled'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -669,7 +659,7 @@ class _EnquiryAdmissionScreenState extends State<EnquiryAdmissionScreen> with Wi
                 Expanded(child: _input('fee_paid', 'Fee Paid', keyboard: TextInputType.number)),
               ]),
             ],
-            if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: const TextStyle(color: Colors.red))),
+            if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNotice(_error!)),
             const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: _saving ? null : _save,

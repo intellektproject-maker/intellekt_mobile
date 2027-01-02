@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'dart:convert';
@@ -550,13 +551,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                           if (formError != null)
                             Padding(
                               padding: const EdgeInsets.symmetric(vertical: 10),
-                              child: Text(
-                                formError!,
-                                style: const TextStyle(
-                                  color: Colors.red,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                              child: ErrorNotice(formError!),
                             ),
                           const SizedBox(height: 12),
                           FilledButton.icon(
@@ -1011,17 +1006,10 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
               ),
             ),
             if (_error != null)
-              RevealCard(
-                color: Colors.red.shade50,
-                child: ListTile(
-                  leading: const Icon(Icons.error_outline, color: Colors.red),
-                  title: const Text('Could not load students'),
-                  subtitle: Text(_error!),
-                  trailing: IconButton(
-                    onPressed: _loadData,
-                    icon: const Icon(Icons.refresh),
-                  ),
-                ),
+              ErrorNotice(
+                _error!,
+                title: 'Could not load students',
+                onRetry: _loadData,
               ),
             if (_loading)
               const Padding(

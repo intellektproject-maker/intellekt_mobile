@@ -1,3 +1,5 @@
+import 'package:intellekt_mobile/core/utils/error_info.dart';
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/depth.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
@@ -548,15 +550,15 @@ class _TestBatchRegistrationScreenState
       await _loadTests();
     } catch (error) {
       if (!mounted) return;
-      final errorMessage = readableError(error);
+      final info = ErrorInfo.from(error);
       final conflictMatch = RegExp(
         r'^([A-Z0-9]+) has been registered on this day already',
         caseSensitive: false,
-      ).firstMatch(errorMessage);
+      ).firstMatch(info.raw);
       if (conflictMatch != null) {
         await _showAlreadyRegisteredDialog(conflictMatch.group(1)!);
       } else {
-        _showMessage(errorMessage, isError: true);
+        _showMessage(info.text, isError: true);
       }
     } finally {
       if (mounted) setState(() => _registeringCode = null);
@@ -566,7 +568,7 @@ class _TestBatchRegistrationScreenState
   void _showMessage(String message, {bool isError = false}) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(isError ? ErrorInfo.parse(message).text : message),
         behavior: SnackBarBehavior.floating,
         backgroundColor: isError ? Colors.red.shade700 : AppColors.primary,
       ),
@@ -604,12 +606,7 @@ class _TestBatchRegistrationScreenState
                     padding: const EdgeInsets.all(24),
                     children: [
                       const SizedBox(height: 150),
-                      Text(_error!, textAlign: TextAlign.center),
-                      const SizedBox(height: 16),
-                      Center(child: FilledButton(
-                        onPressed: _loadTests,
-                        child: const Text('Retry'),
-                      )),
+                      ErrorNotice(_error!, onRetry: _loadTests),
                     ],
                   )
                 : subject == null
@@ -883,13 +880,26 @@ class _TestBatchRegistrationScreenState
                         ),
                       ),
                     )
-                  : Text(
-                      window.error!,
-                      style: TextStyle(
-                        color: Colors.red.shade700,
-                        fontWeight: FontWeight.w600,
-                        height: 1.35,
-                      ),
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          window.error!,
+                          style: TextStyle(
+                            color: Colors.red.shade700,
+                            fontWeight: FontWeight.w600,
+                            height: 1.35,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          ErrorInfo.parse(window.error!).solution,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
                     ),
             ),
           if (isExpanded) ...[

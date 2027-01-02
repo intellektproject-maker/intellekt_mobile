@@ -81,12 +81,17 @@ class _TestBatchDashboardState extends State<TestBatchDashboard> {
             : provider.error != null && provider.student == null
                 ? ListView(
                     padding: const EdgeInsets.all(24),
-                    children: const [
-                      SizedBox(height: 120),
+                    children: [
+                      const SizedBox(height: 90),
                       AnimatedEmptyState(
                         icon: Icons.cloud_off_rounded,
-                        title: 'Unable to load Test Batch data',
-                        message: 'Pull down to refresh and try again.',
+                        title: 'Could not load your Test Batch details',
+                        message: provider.error,
+                        action: FilledButton.icon(
+                          onPressed: () => provider.load(_rollNo),
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: const Text('Try again'),
+                        ),
                       ),
                     ],
                   )

@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
@@ -119,15 +120,12 @@ class _TestBatchAdminTestsScreenState extends State<TestBatchAdminTestsScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(24),
         children: [
-          const SizedBox(height: 140),
-          const Icon(Icons.error_outline_rounded, size: 48, color: AppColors.primary),
-          const SizedBox(height: 12),
-          const Text('Unable to load posted tests', textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
-          Text(_error!, textAlign: TextAlign.center),
-          const SizedBox(height: 18),
-          Center(child: FilledButton(onPressed: _loadTests, child: const Text('Retry'))),
+          const SizedBox(height: 100),
+          ErrorNotice(
+            _error!,
+            title: 'Could not load posted tests',
+            onRetry: _loadTests,
+          ),
         ],
       );
     }

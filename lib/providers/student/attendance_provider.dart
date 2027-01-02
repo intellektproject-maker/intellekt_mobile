@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../services/student/attendance_service.dart';
+import '../../core/utils/readable_error.dart';
 
 class AttendanceProvider extends ChangeNotifier {
   List<Map<String, dynamic>> _attendance = [];
@@ -36,7 +37,7 @@ class AttendanceProvider extends ChangeNotifier {
       _attendance = await AttendanceService.getAttendance(rollNo);
     } catch (error) {
       _attendance = [];
-      _error = error.toString();
+      _error = readableError(error, title: 'Could not load attendance');
     } finally {
       _isLoading = false;
       notifyListeners();

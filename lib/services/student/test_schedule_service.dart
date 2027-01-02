@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/api_routes.dart';
 import '../../models/test.dart';
+import '../../core/utils/error_info.dart';
 
 class TestScheduleService {
   TestScheduleService._();
@@ -21,10 +22,7 @@ class TestScheduleService {
           .where(_isActiveTest)
           .toList();
     } on DioException catch (e) {
-      throw Exception(
-        e.response?.data["error"] ??
-            "Unable to load tests.",
-      );
+      throw ErrorInfo.from(e, title: 'Could not load tests');
     }
   }
 
@@ -51,10 +49,7 @@ class TestScheduleService {
         response.data["slots"],
       );
     } on DioException catch (e) {
-      throw Exception(
-        e.response?.data["error"] ??
-            "Unable to load slots.",
-      );
+      throw ErrorInfo.from(e, title: 'Could not load slots');
     }
   }
   static Future<void> registerTest({
@@ -77,10 +72,7 @@ class TestScheduleService {
         },
       );
     } on DioException catch (e) {
-      throw Exception(
-        e.response?.data["error"] ??
-            "Failed to register test.",
-      );
+      throw ErrorInfo.from(e, title: 'Could not register test');
     }
   }
   // KEEP this too

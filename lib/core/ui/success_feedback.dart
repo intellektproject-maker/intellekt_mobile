@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../constants/colors.dart';
+import '../utils/error_info.dart';
 import 'depth.dart';
+import 'error_notice.dart';
 import 'motion.dart';
 
 /// App-wide pulses that fire when a save succeeds or fails. Buttons that
@@ -17,8 +19,9 @@ class SaveFeedback {
 
 /// Watches every SnackBar the app shows. When the message reports a
 /// successful save ("saved", "submitted", "assigned", ...) a check mark pops
-/// in the middle of the screen with a ripple and a haptic tap; errors give a
-/// short warning vibration. The SnackBar itself is unchanged.
+/// in the middle of the screen with a ripple and a haptic tap; that SnackBar
+/// itself is unchanged. Errors give a short warning vibration and are always
+/// shown as a reason and a solution, whatever text the page sent.
 class FeedbackScaffoldMessenger extends ScaffoldMessenger {
   const FeedbackScaffoldMessenger({super.key, required super.child});
 
@@ -43,23 +46,41 @@ class _FeedbackMessengerState extends ScaffoldMessengerState {
     SnackBar snackBar, {
     AnimationStyle? snackBarAnimationStyle,
   }) {
+    final text = _textOf(snackBar.content);
+    final problem = text != null && ErrorInfo.isProblem(text);
+    // A new error must not wait behind older messages.
+    if (problem) clearSnackBars();
     final controller = super.showSnackBar(
-      snackBar,
+      problem ? _errorBar(snackBar, ErrorInfo.parse(text)) : snackBar,
       snackBarAnimationStyle: snackBarAnimationStyle,
     );
-    final text = _textOf(snackBar.content);
     if (text != null) {
-      if (_success.hasMatch(text) && !_failure.hasMatch(text)) {
+      if (!problem && _success.hasMatch(text) && !_failure.hasMatch(text)) {
         HapticFeedback.mediumImpact();
         _checkKey.currentState?.play();
         SaveFeedback.success.value++;
-      } else if (_failure.hasMatch(text)) {
+      } else if (problem || _failure.hasMatch(text)) {
         HapticFeedback.heavyImpact();
         SaveFeedback.failure.value++;
       }
     }
     return controller;
   }
+
+  /// The same SnackBar in red, with time to read the two lines.
+  SnackBar _errorBar(SnackBar bar, ErrorInfo info) => SnackBar(
+        key: bar.key,
+        content: ErrorLines(info, onDark: true),
+        backgroundColor: ErrorNotice.red,
+        behavior: SnackBarBehavior.floating,
+        duration: bar.duration > _errorTime ? bar.duration : _errorTime,
+        action: bar.action,
+        onVisible: bar.onVisible,
+        showCloseIcon: bar.action == null,
+        closeIconColor: Colors.white,
+      );
+
+  static const Duration _errorTime = Duration(seconds: 8);
 
   String? _textOf(Widget w) {
     if (w is Text) return w.data ?? w.textSpan?.toPlainText();

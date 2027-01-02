@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
@@ -274,16 +275,7 @@ class _TaskAssignmentScreenState extends State<TaskAssignmentScreen> {
           ),
           const SizedBox(height: 22),
           if (_loadError != null) ...[
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.red.shade50,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.red.shade200),
-              ),
-              child: Text(_loadError!),
-            ),
+            ErrorNotice(_loadError!),
             const SizedBox(height: 16),
           ],
           _dropdown<FacultyModel>(

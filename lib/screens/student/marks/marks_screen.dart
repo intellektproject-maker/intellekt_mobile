@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/constants/colors.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +22,7 @@ class MarksScreen extends StatefulWidget {
 
 class _MarksScreenState extends State<MarksScreen> {
   bool _isLoading = true;
+  String? _error;
 
   List<Map<String, dynamic>> _mathsMarks = [];
   List<Map<String, dynamic>> _physicsMarks = [];
@@ -35,7 +37,24 @@ class _MarksScreenState extends State<MarksScreen> {
   }
 
   Future<void> _loadMarks() async {
-    final marks = await MarksService.getMarks(widget.rollNo);
+    if (_error != null) {
+      setState(() {
+        _error = null;
+        _isLoading = true;
+      });
+    }
+
+    final List<Map<String, dynamic>> marks;
+    try {
+      marks = await MarksService.getMarks(widget.rollNo);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = readableError(error, title: 'Could not load marks');
+        _isLoading = false;
+      });
+      return;
+    }
 
     Map<String, dynamic> student = {};
     List<Map<String, dynamic>> syllabus = [];
@@ -113,6 +132,21 @@ class _MarksScreenState extends State<MarksScreen> {
 
       body: PageReveal(child: _isLoading
           ? const SkeletonList(count: 5)
+          : _error != null
+          ? Center(
+              child: SingleChildScrollView(
+                child: AnimatedEmptyState(
+                  icon: Icons.cloud_off_rounded,
+                  title: 'Could not load marks',
+                  message: _error,
+                  action: FilledButton.icon(
+                    onPressed: _loadMarks,
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: const Text('Try again'),
+                  ),
+                ),
+              ),
+            )
           : SingleChildScrollView(
         padding: const EdgeInsets.symmetric(
           horizontal: 24,

@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
@@ -214,7 +215,7 @@ class _FacultyPostTestScreenState extends State<FacultyPostTestScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Could not save test: ${readableError(e)}',
+              readableError(e, title: 'Could not save test'),
             ),
           ),
         );
@@ -255,7 +256,7 @@ class _FacultyPostTestScreenState extends State<FacultyPostTestScreen> {
       if (mounted)
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Could not delete test: $e')));
+        ).showSnackBar(SnackBar(content: Text(readableError(e, title: 'Could not delete test'))));
     }
   }
 
@@ -286,12 +287,11 @@ class _FacultyPostTestScreenState extends State<FacultyPostTestScreen> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   if (_error != null)
-                    RevealCard(
-                      color: Colors.red.shade50,
-                      child: ListTile(
-                        title: const Text('Unable to load test data'),
-                        subtitle: Text(_error!),
-                      ),
+                    ErrorNotice(
+                      _error!,
+                      title: 'Could not load test data',
+                      onRetry: _load,
+                      margin: const EdgeInsets.only(bottom: 12),
                     ),
                   RevealCard(
                     color: AppColors.surface,

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/api/api_routes.dart';
+import '../../core/utils/error_info.dart';
 
 class MarksService {
   MarksService._();
@@ -18,9 +19,7 @@ class MarksService {
 
       return List<Map<String, dynamic>>.from(response.data);
     } on DioException catch (e) {
-      throw Exception(
-        e.response?.data["error"] ?? "Unable to load marks.",
-      );
+      throw ErrorInfo.from(e, title: 'Could not load marks');
     }
   }
 }

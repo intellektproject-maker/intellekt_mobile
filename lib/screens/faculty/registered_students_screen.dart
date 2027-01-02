@@ -1,3 +1,4 @@
+import 'package:intellekt_mobile/core/ui/error_notice.dart';
 import 'package:intellekt_mobile/core/utils/readable_error.dart';
 import 'package:intellekt_mobile/core/ui/motion.dart';
 import 'package:flutter/material.dart';
@@ -98,22 +99,17 @@ class _RegisteredStudentsScreenState extends State<RegisteredStudentsScreen> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Material(
-                color: Colors.red.shade50,
-                borderRadius: BorderRadius.circular(10),
-                child: ListTile(
-                  leading: const Icon(Icons.error_outline, color: Colors.red),
-                  title: const Text('Could not load registered students'),
-                  subtitle: Text(_error!),
-                  trailing: IconButton(onPressed: _load, icon: const Icon(Icons.refresh)),
-                ),
+              child: ErrorNotice(
+                _error!,
+                title: 'Could not load registered students',
+                onRetry: _load,
               ),
             ),
           Expanded(
             child: _loading
                 ? const Center(child: AppLoader())
                 : rows.isEmpty
-                    ? Center(child: Text(_error == null ? 'No registered students found.' : 'Check your connection and try again.'))
+                    ? Center(child: Text(_error == null ? 'No registered students found.' : ''))
                     : RefreshIndicator(
                         onRefresh: _load,
                         child: ListView.separated(

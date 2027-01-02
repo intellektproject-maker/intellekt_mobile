@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../models/test.dart';
 import '../../services/student/test_schedule_service.dart';
+import '../../core/utils/readable_error.dart';
 
 class TestScheduleProvider extends ChangeNotifier {
   List<Test> _tests = [];
@@ -28,7 +29,8 @@ class TestScheduleProvider extends ChangeNotifier {
       _tests = await TestScheduleService.getTests(rollNo);
     } catch (error) {
       _tests = [];
-      _errorMessage = 'Failed to load test schedule';
+      _errorMessage =
+          readableError(error, title: 'Could not load test schedule');
 
       debugPrint('Error loading test schedule: $error');
     } finally {

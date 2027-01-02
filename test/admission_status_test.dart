@@ -340,7 +340,8 @@ void main() {
       await t.fling(find.text('Asha R'), const Offset(0, 500), 1500);
       await _settle(t);
       expect(find.text('Asha R'), findsOneWidget);
-      expect(find.textContaining('Could not connect'), findsOneWidget);
+      expect(find.textContaining('No internet connection'), findsOneWidget);
+      expect(find.textContaining('Turn on mobile data'), findsOneWidget);
     });
 
     testWidgets('search and load more send the right request', (t) async {

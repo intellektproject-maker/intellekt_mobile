@@ -205,7 +205,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
         child: AnimatedEmptyState(
           icon: Icons.wifi_off_rounded,
           title: 'Unable to load attendance',
-          message: 'Please check your internet connection and try again.',
+          message: provider.error,
           action: FilledButton.icon(
             onPressed: () async {
               await context.read<AttendanceProvider>().loadAttendance(_rollNo);

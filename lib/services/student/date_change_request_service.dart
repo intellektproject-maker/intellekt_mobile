@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import '../../core/api/api_client.dart';
+import '../../core/utils/error_info.dart';
 
 class DateChangeRequestService {
   DateChangeRequestService._();
@@ -10,7 +11,7 @@ class DateChangeRequestService {
       final response = await _dio.get('/student-date-change-count/$rollNo');
       return Map<String, dynamic>.from(response.data as Map);
     } on DioException catch (e) {
-      throw Exception(e.response?.data?['error'] ?? 'Unable to load request count');
+      throw ErrorInfo.from(e, title: 'Could not load request count');
     }
   }
 
@@ -23,7 +24,7 @@ class DateChangeRequestService {
       final rows = (response.data['subjects'] as List? ?? []);
       return rows.map((e) => Map<String, dynamic>.from(e as Map)).toList();
     } on DioException catch (e) {
-      throw Exception(e.response?.data?['error'] ?? 'Unable to load subjects');
+      throw ErrorInfo.from(e, title: 'Could not load subjects');
     }
   }
 
@@ -33,7 +34,7 @@ class DateChangeRequestService {
       final rows = response.data as List? ?? [];
       return rows.map((e) => Map<String, dynamic>.from(e as Map)).toList();
     } on DioException catch (e) {
-      throw Exception(e.response?.data?['error'] ?? 'Unable to load classes and boards');
+      throw ErrorInfo.from(e, title: 'Could not load classes and boards');
     }
   }
 
@@ -62,7 +63,7 @@ class DateChangeRequestService {
       final rows = (response.data['students'] as List? ?? []);
       return rows.map((e) => Map<String, dynamic>.from(e as Map)).toList();
     } on DioException catch (e) {
-      throw Exception(e.response?.data?['error'] ?? 'Unable to search students');
+      throw ErrorInfo.from(e, title: 'Could not search students');
     }
   }
 
@@ -77,7 +78,7 @@ class DateChangeRequestService {
       );
       return Map<String, dynamic>.from(response.data as Map);
     } on DioException catch (e) {
-      throw Exception(e.response?.data?['error'] ?? 'Unable to increment count');
+      throw ErrorInfo.from(e, title: 'Could not increment count');
     }
   }
 }

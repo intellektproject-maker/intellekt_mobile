@@ -1,0 +1,391 @@
+12 is not eligible for this test subject
+12 is not enrolled for selected subject
+A reason is required when marking an enquiry as Pending
+A rejection reason is required.
+A valid admission draft is required
+A valid admission session token is required
+A valid attendance_date, subject_id and Present/Absent value are required.
+A valid faculty account is required.
+A valid subject_id is required
+Academic Year From and Academic Year To are required to generate the Test Batch roll number.
+Academic Year From must be a four-digit year.
+Academic Year To must be a four-digit year.
+Academic Year To must be later than Academic Year From.
+Academic year is required to generate a Regular Batch roll number.
+Admission could not be cancelled because it is no longer yours to cancel or is being processed by another admin.
+Admission session changed before the student could be saved. No student was created; please reopen the enquiry.
+Admissions is not answering. Please try again.
+All basic student fields are required
+All fields are required
+An edit request for this posted test is already pending or approved.
+An edit request for this record is already pending.
+Another syllabus chapter already uses this chapter number
+Application close date cannot be before application open date
+Archived notification not found
+At least one subject must be selected
+Attendance already marked for one or more students
+Attendance changed after overall edit approval was requested. Submit a new request.
+Attendance must be Present or Absent.
+Attendance record no longer exists.
+Attendance record not found for 12
+Attendance record not found.
+Authorized faculty access required
+Authorized faculty or admin access required
+Cannot enable reminder for a paid fee
+Change this admin password from the Change Password page.
+Chapter name is required
+Choose a date within the Mathematics test date range.
+Choose a subject first
+Complete all required test details.
+Complete and valid posted-test details are required.
+Could not allocate a unique Test Batch roll number. Please retry.
+Could not apply approved edit.
+Could not finish overall edit session.
+Could not load approved edit requests.
+Could not load available subjects
+Could not load class and board options
+Could not load edit requests.
+Could not load registered students for marks entry
+Could not load students and saved marks for this test code
+Could not load tests for the selected subject
+Could not load your edit requests.
+Could not review edit request.
+Could not submit edit request.
+Could not submit posted-test edit request.
+Could not verify faculty access
+Database error
+Due Date is required for weekly tasks
+Due date is required for weekly tasks
+Duplicate Test Batch student data
+Duplicate faculty entry
+Duplicate student entry
+Each grade boundary must be between 0 and 100
+Eligible test-wise attendance record not found
+Email already exists in Test Batch
+Enquiry not found
+Enter marks for at least one registered student
+Faculty ID already exists
+Faculty Name and Class are required
+Faculty access is required to enter marks
+Faculty account is not authorized
+Faculty account not found or not authorized
+Faculty account was not found.
+Faculty must obtain admin approval before editing attendance.
+Faculty must obtain admin approval before editing existing attendance.
+Faculty must obtain admin approval before editing marks.
+Faculty must receive admin approval before editing a Test Batch schedule
+Faculty must receive admin approval before editing a posted test.
+Faculty must request admin edit approval before changing saved attendance.
+Faculty must request admin edit approval before changing saved marks.
+Faculty must request admin edit approval before overwriting attendance.
+Faculty not found
+Faculty, class and a valid subject are required
+Faculty/admin account not found or not authorized
+Failed to add Test Batch mark
+Failed to add Test Batch student
+Failed to add faculty
+Failed to add student
+Failed to archive notifications
+Failed to assign task
+Failed to cancel admission
+Failed to clear admission draft
+Failed to create Test Batch test
+Failed to create syllabus
+Failed to create test
+Failed to delete Test Batch mark
+Failed to delete Test Batch student
+Failed to delete enquiry
+Failed to delete faculty
+Failed to delete student
+Failed to delete syllabus
+Failed to delete task
+Failed to delete test
+Failed to fetch Test Batch attendance
+Failed to fetch Test Batch attendance report
+Failed to fetch Test Batch dashboard
+Failed to fetch Test Batch marks
+Failed to fetch Test Batch series
+Failed to fetch Test Batch student dashboard
+Failed to fetch Test Batch student statuses
+Failed to fetch Test Batch students
+Failed to fetch Test Batch test schedule
+Failed to fetch all faculty tasks
+Failed to fetch archived notifications
+Failed to fetch attendance
+Failed to fetch available slots
+Failed to fetch class/board options
+Failed to fetch classes
+Failed to fetch daily tasks
+Failed to fetch enquiry
+Failed to fetch enrolled student count
+Failed to fetch faculty list
+Failed to fetch faculty notifications
+Failed to fetch faculty roles
+Failed to fetch faculty tasks
+Failed to fetch marks
+Failed to fetch notifications
+Failed to fetch posted tests
+Failed to fetch registered Test Batch students
+Failed to fetch registered students
+Failed to fetch schedule
+Failed to fetch student data
+Failed to fetch student fee details
+Failed to fetch student records
+Failed to fetch students
+Failed to fetch subjects
+Failed to fetch syllabus
+Failed to fetch tests
+Failed to fetch the last regular student roll number
+Failed to fetch the last student roll number
+Failed to generate Test Batch student report
+Failed to generate student report
+Failed to load Test Batch attendance
+Failed to load Test Batch marks
+Failed to load Test Batch post-test settings
+Failed to load Test Batch student
+Failed to load Test Batch student data
+Failed to load admission draft
+Failed to load attendance students
+Failed to load record audit history
+Failed to mark all notifications as read
+Failed to mark notification as read
+Failed to mark notifications as read
+Failed to publish Test Batch results
+Failed to register faculty notification device
+Failed to register for Test Batch test
+Failed to register notification device
+Failed to register student notification device
+Failed to register test slot
+Failed to remove faculty notification device
+Failed to remove student notification device
+Failed to reset password
+Failed to restore notification
+Failed to save Test Batch post-test settings
+Failed to save admission draft
+Failed to save attendance
+Failed to send push notification
+Failed to start admission
+Failed to unregister faculty notification device
+Failed to unregister notification device
+Failed to update Test Batch mark
+Failed to update Test Batch student
+Failed to update Test Batch test
+Failed to update attendance
+Failed to update enquiry
+Failed to update faculty
+Failed to update fee
+Failed to update fee reminder
+Failed to update marks
+Failed to update notifications
+Failed to update student
+Failed to update syllabus
+Failed to update task
+Failed to update test
+Failed to verify administrator access
+Failed to verify faculty access
+Fee record not found
+Generated Test Batch roll number already exists. Please retry enrolment.
+Grade boundaries must be an object
+Invalid Test Batch roll number
+Invalid Test Batch slot for the selected date and test duration
+Invalid Test Batch test code format
+Invalid Test Series
+Invalid Test Series filter
+Invalid Test Series or administrator
+Invalid attendance mode
+Invalid attendance status
+Invalid chapter number
+Invalid class selected
+Invalid credentials
+Invalid fee amount
+Invalid id format
+Invalid marks entered
+Invalid marks for 12
+Invalid slot selected for this test duration
+Invalid student ID or password
+Invalid student roll number
+Invalid subject
+Invalid syllabus ID
+Invalid test code format or test details
+Invalid test code: 12
+Mark already exists for this student, test and subject
+Mark record not found
+Marks are not available for entry for this test
+Marks are required for every student
+Marks cannot be greater than total marks (12)
+Marks changed after overall edit approval was requested. Submit a new request.
+Marks for 12 cannot be greater than total marks (12)
+Marks must be within the test total, or A for absent.
+Marks record no longer exists.
+Marks record not found for this test code.
+Marks record not found.
+Marks save failed
+Mathematics requires a valid date range (from and to).
+Mathematics requires a valid date range.
+Missing required fields
+Name, role, phone, email, employment type and date of joining are required
+New roll number already exists
+No active overall edit approval found.
+No approved edit permission exists for this record.
+No attendance records found for the selected subject and date.
+No eligible students found for this test code
+No marks records found for this test code.
+No registered students found for this test
+No valid update data provided
+Not found.
+Notification not found
+Obtained marks are required
+Obtained marks cannot contain unnecessary leading zeros
+Obtained marks must be a valid number, or A
+Obtained marks must be between 0 and total marks, or A
+Only IG001 and IG002 can access this feature
+Only IG001 and IG002 can assign tasks
+Only IG001 and IG002 can delete faculty tasks
+Only IG001 and IG002 can edit faculty tasks
+Only IG001 and IG002 can increment counts
+Only IG001 and IG002 can review edit requests.
+Only IG001 and IG002 can view all faculty daily tasks
+Only IG001 and IG002 can view all faculty tasks
+Only admins can edit assigned tasks
+Only student accounts can use the mobile app
+Paid amount cannot be greater than total fee
+Passing percentage must be between 0 and 100
+Pending edit request not found.
+Phone number must contain exactly 10 digits
+Physics does not use a test date range.
+Please log in again.
+Please select Test Code or enter Other Tasks
+Please select a valid subject (Maths, Physics or Other)
+Post Test is available only for completed or returned tests
+Post Test settings can only be changed for completed or returned tests
+Posted test no longer exists.
+Posted test not found.
+Provide either name + subject_id or class + board + subject_id
+Registration close date must be before the writing close date
+Registration is not available for this test
+Registration must end BEFORE test date
+Registration must end before the test date and writing allowed till cannot be before the test date.
+Registration period has ended for this test
+Registration period is closed for this test
+Regular student not found
+Request not found
+Requested marks must be between 0 and the total marks, or A for absent.
+Required fields are missing
+Roll number and a valid test date are required.
+Roll number is required
+Roll number, student name, class, subjects and both subject test series are required
+Select Mathematics, Physics or Both
+Select a test date
+Select a test slot
+Selected role does not exist
+Selected slot does not match the test duration
+Selected slot is already booked
+Selected test code is not valid for this student
+Selected writing date is outside the allowed range
+Selected writing date must be between the opening date and Writing Close Date
+Server error
+Server error while deleting request
+Server error while fetching data
+Server error while fetching requests
+Server error while saving request
+Server error while updating request
+Student ID and password are required
+Student already registered for this test
+Student name, class, subjects and both subject test series are required
+Student not found
+Student not found.
+Student roll number must use the IA prefix followed by digits
+Student, test code and subject are required
+Subject 12 does not exist
+Syllabus chapter not found
+Task not found
+Test Batch administrator access required
+Test Batch mark not found
+Test Batch student not found
+Test Batch test not found
+Test code already exists
+Test code already exists.
+Test code already exists. Use a unique test code.
+Test code details do not match the posted test
+Test code, subject, total marks, class, board, portions and duration in hours are required.
+Test code, test batch, subject, duration and total marks are required
+Test date must be at least 3 days after registration
+Test must be completed/returned and configured for admin approval before publishing
+Test not found
+Test not found.
+The Admissions dashboard is not set up on the server yet.
+The Admissions login on the server cannot open this page.
+The current password is not correct.
+The subject is not configured in the database
+This admin account cannot be created here.
+This admin account cannot be deleted.
+This admission session expired or is no longer active. Reopen the enquiry and try again.
+This chapter already exists for this subject
+This enquiry is already admitted or another admin is currently processing it. Try again after the current admission is cancelled or expires.
+This enquiry is already admitted; its draft can no longer be changed.
+This posted test changed after the request. Submit a new request.
+This record changed after the request was submitted. Please submit a new edit request.
+This roll number already exists. Please enter a different roll number.
+This roll number or another unique student field already exists. Please check the details and try again.
+This student is not enrolled for this test subject
+This student is not registered for the test subject
+This test code already exists. Enter a unique test code.
+This test does not belong to the student's class/board
+This test is no longer available for registration.
+This test is not assigned to the student's board and class
+This test is not assigned to the student's subject-specific Test Batch series
+This test is not available for your class and board.
+Too many wrong passwords. Please try again after 15 minutes.
+Total marks must be greater than zero
+Unable to increment request count
+Unable to load available tests.
+Unable to load date-change request count
+Unable to load subject-based posted tests.
+Unable to load subjects
+Unable to post test.
+Unable to register for this test.
+Unable to search Regular Students
+Unable to update posted test.
+Unable to verify record entry permissions
+Unauthorized administrator
+Update failed
+Use the admission workflow to change an enquiry to Admitted.
+Use your existing IA student roll number
+Valid facultyId and notificationId are required
+Valid recordType is required
+Valid student ID and a 6-character password are required
+You already have a pending request for this test code
+You have already registered for a test in this slot.
+You have already registered for a test on this date, or for this test.
+You have not opted for this subject.
+attendanceDate and records are required
+class, board and a valid batch are required
+class, board and subject_id are required
+class, board, academic year and a valid batch are required
+class, from and to are required
+className and board are required
+date is required
+decision must be approve or decline.
+enabled must be true or false
+facultyId is required
+faculty_id and token are required
+id and password are required
+mode is required
+newValue is required.
+recordType, roll_no and requested_value are required.
+records are required
+rollNo is required
+roll_no and token are required
+roll_no is required
+roll_no must be included in the approved attendance snapshot and a valid status is required.
+roll_no must be included in the approved marks snapshot.
+roll_no, test_code and requested_phone are required
+roll_no, test_code and writing_date are required
+roll_no, title and body are required
+slot_start and slot_end are required for Sunday writing dates
+status is required
+subject is required
+subject, facultyId and date are required
+test_code is required for marks edits.
+test_code is required.
+test_writing_day must be Sunday, Monday, or Tuesday

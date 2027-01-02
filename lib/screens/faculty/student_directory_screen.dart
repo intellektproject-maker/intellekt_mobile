@@ -383,10 +383,10 @@ class _StudentDirectoryScreenState extends State<StudentDirectoryScreen> {
                               tooltip: 'Edit or delete',
                               onSelected: (job) => _open(job, student),
                               itemBuilder: (_) => [
-                                if (type == 'Test Batch')
+                                if (type == 'Regular')
                                   const PopupMenuItem(
                                     value: StudentJob.report,
-                                    child: Text('Export Student Report (PDF)'),
+                                    child: Text('Student Report (PDF)'),
                                   ),
                                 const PopupMenuItem(
                                   value: StudentJob.edit,

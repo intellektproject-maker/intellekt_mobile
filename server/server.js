@@ -1848,7 +1848,6 @@ app.get('/student-record-report/:rollNo', async (req, res) => {
 					name,
 					TRIM(class) AS class,
 					TRIM(board) AS board,
-					mode_of_education,
 					phone,
 					email,
 					school_name

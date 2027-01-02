@@ -144,6 +144,8 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
       setState(() => _loading = false);
       if (job == StudentJob.delete) {
         await _deleteStudent(widget.jobStudents.first);
+      } else if (job == StudentJob.report) {
+        await _downloadReport(widget.jobStudents.first);
       } else {
         _students = widget.jobStudents;
         await _showExportOptions();

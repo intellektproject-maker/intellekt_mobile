@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
+import '../../core/ui/error_notice.dart';
 import '../../core/ui/motion.dart';
+import '../../core/utils/readable_error.dart';
+import 'manage_students_screen.dart';
+import 'student_job.dart';
+import 'test_batch_students_screen.dart';
 
 class StudentDirectoryScreen extends StatefulWidget {
   final String userId;
@@ -19,7 +24,8 @@ class _StudentDirectoryScreenState extends State<StudentDirectoryScreen> {
 
   List<Map<String, dynamic>> _students = [];
   bool _loading = true;
-  String? _error;
+  // What could not be loaded (title) and why.
+  Map<String, String> _errors = {};
   String _batchFilter = 'All';
   String _classBoardFilter = '';
   String _academicYearFilter = '';
@@ -44,10 +50,10 @@ class _StudentDirectoryScreenState extends State<StudentDirectoryScreen> {
   Future<void> _loadStudents() async {
     setState(() {
       _loading = true;
-      _error = null;
+      _errors = {};
     });
 
-    final errors = <String>[];
+    final errors = <String, String>{};
     final combined = <Map<String, dynamic>>[];
 
     try {
@@ -61,10 +67,10 @@ class _StudentDirectoryScreenState extends State<StudentDirectoryScreen> {
           combined.add(row);
         }
       } else {
-        errors.add('Regular student list returned an unexpected response.');
+        throw Exception('Unexpected student response.');
       }
     } catch (error) {
-      errors.add('Regular students: $error');
+      errors['Could not load the regular students'] = readableError(error);
     }
 
     try {
@@ -82,20 +88,59 @@ class _StudentDirectoryScreenState extends State<StudentDirectoryScreen> {
           combined.add(row);
         }
       } else {
-        errors.add('Test Batch student list returned an unexpected response.');
+        throw Exception('Unexpected student response.');
       }
     } catch (error) {
-      errors.add('Test Batch students: $error');
+      errors['Could not load the Test Batch students'] = readableError(error);
+    }
+    // The same reason for both lists is said only once.
+    if (errors.length == 2 && errors.values.toSet().length == 1) {
+      final reason = errors.values.first;
+      errors
+        ..clear()
+        ..['Could not load the students'] = reason;
     }
 
     if (!mounted) return;
     setState(() {
       _students = combined;
-      _error = errors.isEmpty ? null : errors.join('\n');
+      _errors = errors;
       _page = 1;
       _loading = false;
     });
   }
+
+  Future<void> _open(StudentJob job, Map<String, dynamic> student) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final changed = await openStudentJob(
+      context,
+      _value(student['_student_type']) == 'Test Batch'
+          ? TestBatchStudentsScreen(
+              adminId: widget.userId,
+              job: job,
+              jobStudent: student,
+            )
+          : ManageStudentsScreen(
+              userId: widget.userId,
+              job: job,
+              jobStudents: [student],
+            ),
+    );
+    if (changed && mounted) await _loadStudents();
+    // The closed menu gives focus back to the search box.
+    FocusManager.instance.primaryFocus?.unfocus();
+  }
+
+  Future<void> _export() => openStudentJob(
+        context,
+        ManageStudentsScreen(
+          userId: widget.userId,
+          job: StudentJob.export,
+          jobStudents: _visibleStudents
+              .where((row) => _value(row['_student_type']) == 'Regular')
+              .toList(),
+        ),
+      );
 
   String _academicYear(Map<String, dynamic> student) {
     final from = _value(student['academic_year_from']);
@@ -165,6 +210,11 @@ class _StudentDirectoryScreenState extends State<StudentDirectoryScreen> {
         foregroundColor: AppColors.primary,
         backgroundColor: AppColors.surface,
         actions: [
+          IconButton(
+            onPressed: _loading ? null : _export,
+            icon: const Icon(Icons.file_download_outlined),
+            tooltip: 'Export regular students',
+          ),
           IconButton(
             onPressed: _loading ? null : _loadStudents,
             icon: const Icon(Icons.refresh),
@@ -263,24 +313,20 @@ class _StudentDirectoryScreenState extends State<StudentDirectoryScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            if (_error != null)
-              RevealCard(
-                color: Colors.red.shade50,
-                child: ListTile(
-                  leading: const Icon(Icons.error_outline, color: Colors.red),
-                  title: const Text('Some student records could not be loaded'),
-                  subtitle: Text(_error!),
-                  trailing: IconButton(
-                    onPressed: _loadStudents,
-                    icon: const Icon(Icons.refresh),
-                  ),
-                ),
+            for (final error in _errors.entries)
+              ErrorNotice(
+                error.value,
+                title: error.key,
+                onRetry: _loadStudents,
+                margin: const EdgeInsets.only(bottom: 10),
               ),
             if (_loading)
               const Padding(
                 padding: EdgeInsets.all(28),
                 child: Center(child: AppLoader()),
               )
+            else if (_students.isEmpty && _errors.isNotEmpty)
+              const SizedBox.shrink()
             else if (visible.isEmpty)
               const RevealCard(
                 color: AppColors.surface,
@@ -332,6 +378,25 @@ class _StudentDirectoryScreenState extends State<StudentDirectoryScreen> {
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
+                            ),
+                            PopupMenuButton<StudentJob>(
+                              tooltip: 'Edit or delete',
+                              onSelected: (job) => _open(job, student),
+                              itemBuilder: (_) => [
+                                if (type == 'Test Batch')
+                                  const PopupMenuItem(
+                                    value: StudentJob.report,
+                                    child: Text('Export Student Report (PDF)'),
+                                  ),
+                                const PopupMenuItem(
+                                  value: StudentJob.edit,
+                                  child: Text('Edit'),
+                                ),
+                                const PopupMenuItem(
+                                  value: StudentJob.delete,
+                                  child: Text('Delete'),
+                                ),
+                              ],
                             ),
                           ],
                         ),

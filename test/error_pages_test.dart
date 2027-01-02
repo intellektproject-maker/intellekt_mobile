@@ -29,6 +29,7 @@ import 'package:intellekt_mobile/screens/faculty/manage_faculty_screen.dart';
 import 'package:intellekt_mobile/screens/faculty/manage_students_screen.dart';
 import 'package:intellekt_mobile/screens/faculty/registered_students_screen.dart';
 import 'package:intellekt_mobile/screens/faculty/regular_edit_requests_screen.dart';
+import 'package:intellekt_mobile/screens/faculty/student_directory_screen.dart';
 import 'package:intellekt_mobile/screens/faculty/task_assignment_screen.dart';
 import 'package:intellekt_mobile/screens/faculty/test_batch_admin_actions_screen.dart';
 import 'package:intellekt_mobile/screens/faculty/test_batch_admin_tests_screen.dart';
@@ -168,6 +169,7 @@ void main() {
     'edit requests': () => const RegularEditRequestsScreen(userId: 'IG001'),
     'manage staff': () => const ManageFacultyScreen(adminId: 'IG001'),
     'manage students': () => const ManageStudentsScreen(userId: 'IG001'),
+    'student list': () => const StudentDirectoryScreen(userId: 'IG001'),
     'enquiries': () => const FacultyEnquiriesRequestsScreen(adminId: 'IG001'),
     'admission': () => const EnquiryAdmissionScreen(
           enquiry: {'id': 1, 'student_name': 'QA TEST'},

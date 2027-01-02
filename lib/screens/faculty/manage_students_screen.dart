@@ -14,11 +14,23 @@ import 'package:printing/printing.dart';
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
 import '../../widgets/academic_year_range_filter.dart';
+import 'student_job.dart';
 
 class ManageStudentsScreen extends StatefulWidget {
   final String userId;
 
-  const ManageStudentsScreen({super.key, required this.userId});
+  /// Set when the student list opens this page for one job only.
+  final StudentJob? job;
+
+  /// The student of the job, or all students to export.
+  final List<Map<String, dynamic>> jobStudents;
+
+  const ManageStudentsScreen({
+    super.key,
+    required this.userId,
+    this.job,
+    this.jobStudents = const [],
+  });
 
   @override
   State<ManageStudentsScreen> createState() => _ManageStudentsScreenState();
@@ -101,7 +113,48 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
   @override
   void initState() {
     super.initState();
-    _loadData();
+    if (widget.job == null) {
+      _loadData();
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _runJob());
+    }
+  }
+
+  bool _changed = false;
+
+  Future<void> _runJob() async {
+    final job = widget.job!;
+    if (job == StudentJob.edit) {
+      try {
+        final data = (await _api.get('/subjects')).data;
+        if (data is! List) throw Exception('Unexpected subject response.');
+        _subjects = data
+            .whereType<Map>()
+            .map((row) => Map<String, dynamic>.from(row))
+            .toList();
+        if (!mounted) return;
+        await _openStudentForm(
+          rollNo: _text(widget.jobStudents.first['roll_no']),
+        );
+      } catch (error) {
+        _message('Could not load student: ${_errorText(error)}');
+      }
+    } else {
+      setState(() => _loading = false);
+      if (job == StudentJob.delete) {
+        await _deleteStudent(widget.jobStudents.first);
+      } else {
+        _students = widget.jobStudents;
+        await _showExportOptions();
+      }
+    }
+    if (mounted) Navigator.of(context).pop(_changed);
+  }
+
+  /// After a save or delete: the list itself reloads when a job is done.
+  Future<void> _reload() async {
+    _changed = true;
+    if (widget.job == null) await _loadData();
   }
 
   @override
@@ -385,7 +438,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
                       ? 'Student updated successfully.'
                       : 'Student added successfully.',
                 );
-                await _loadData();
+                await _reload();
                 if (response.data is Map &&
                     response.data['roll_no'] != null) {
                   debugPrint('Created student ${response.data['roll_no']}');
@@ -617,10 +670,11 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
     // The menu and dialog give focus back to the search box on close.
     FocusManager.instance.primaryFocus?.unfocus();
     if (confirmed != true) return;
+    if (widget.job != null && mounted) setState(() => _loading = true);
     try {
       await _api.delete('/students/${Uri.encodeComponent(roll)}');
       _message('Student deleted successfully.');
-      await _loadData();
+      await _reload();
       FocusManager.instance.primaryFocus?.unfocus();
     } catch (error) {
       _message('Could not delete student: ${_errorText(error)}');
@@ -819,7 +873,7 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
 
   Future<void> _showExportOptions() async {
     FocusManager.instance.primaryFocus?.unfocus();
-    await showModalBottomSheet<void>(
+    final export = await showModalBottomSheet<Future<void> Function()>(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Wrap(
@@ -834,22 +888,21 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
               leading: const Icon(Icons.picture_as_pdf_outlined, color: Colors.red),
               title: const Text('Export as PDF'),
               onTap: () {
-                Navigator.pop(sheetContext);
-                _exportPdf();
+                Navigator.pop(sheetContext, _exportPdf);
               },
             ),
             ListTile(
               leading: const Icon(Icons.table_view_outlined, color: Colors.green),
               title: const Text('Export for Excel (CSV)'),
               onTap: () {
-                Navigator.pop(sheetContext);
-                _exportCsv();
+                Navigator.pop(sheetContext, _exportCsv);
               },
             ),
           ],
         ),
       ),
     );
+    await export?.call();
   }
 
   Widget _filterDropdown(
@@ -879,6 +932,12 @@ class _ManageStudentsScreenState extends State<ManageStudentsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.job != null) {
+      return StudentJobView(
+        busy: _loading,
+        locked: widget.job == StudentJob.delete,
+      );
+    }
     final visible = _visibleStudents;
     final start = visible.isEmpty ? 0 : (_page - 1) * _pageSize + 1;
     final end = (_page * _pageSize).clamp(0, visible.length);

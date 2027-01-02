@@ -9,11 +9,22 @@ import 'package:pdf/widgets.dart' as pw;
 import '../../core/api/api_client.dart';
 import '../../core/constants/colors.dart';
 import '../../widgets/academic_year_prefix_filter.dart';
+import 'student_job.dart';
 
 /// Test Batch student management for authorized Admin and Faculty users.
 class TestBatchStudentsScreen extends StatefulWidget {
   final String adminId;
-  const TestBatchStudentsScreen({super.key, required this.adminId});
+
+  /// Set when the student list opens this page for one job only.
+  final StudentJob? job;
+  final Map<String, dynamic> jobStudent;
+
+  const TestBatchStudentsScreen({
+    super.key,
+    required this.adminId,
+    this.job,
+    this.jobStudent = const {},
+  });
 
   @override
   State<TestBatchStudentsScreen> createState() => _TestBatchStudentsScreenState();
@@ -97,7 +108,52 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    if (widget.job == null) {
+      _load();
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _runJob());
+    }
+  }
+
+  bool _changed = false;
+
+  Future<void> _runJob() async {
+    final job = widget.job!;
+    if (job == StudentJob.edit) {
+      await _load(); // the form needs the test series
+      if (!mounted) return;
+      if (_error == null) {
+        setState(() => _loading = true);
+        await _edit(widget.jobStudent);
+        // The closing form still uses this page's text fields.
+        await Future<void>.delayed(const Duration(milliseconds: 350));
+      }
+    } else if (job == StudentJob.delete) {
+      setState(() => _loading = false);
+      await _delete(widget.jobStudent['roll_no'].toString());
+    } else {
+      await _exportStudentReport(widget.jobStudent);
+      _actionError = null; // already shown by the export
+    }
+    if (!mounted) return;
+    final problem = _error ?? _actionError;
+    final messenger = ScaffoldMessenger.of(context);
+    if (problem != null) {
+      messenger.showSnackBar(SnackBar(content: Text(problem)));
+    } else if (_changed) {
+      messenger.showSnackBar(SnackBar(
+        content: Text(job == StudentJob.delete
+            ? 'Student deleted successfully.'
+            : 'Student updated successfully.'),
+      ));
+    }
+    Navigator.of(context).pop(_changed);
+  }
+
+  /// After a save or delete: the list itself reloads when a job is done.
+  Future<void> _reload() async {
+    _changed = true;
+    if (widget.job == null) await _load();
   }
 
   @override
@@ -194,7 +250,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
       _sameSeriesForBoth = _physicsSeriesId == _mathematicsSeriesId;
       _password.clear();
     });
-    _showForm();
+    await _showForm();
   }
 
   static String? _boardChoice(String saved) {
@@ -413,7 +469,7 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
         await _api.put('/test-batch/students/${Uri.encodeComponent(_editingRoll!)}', data: payload);
       }
       _clearForm();
-      await _load();
+      await _reload();
     } catch (error) {
       if (mounted) setState(() => _formError = readableError(error));
     } finally {
@@ -438,10 +494,11 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
     // which brings the keyboard up again; drop it before and after.
     FocusManager.instance.primaryFocus?.unfocus();
     if (confirmed != true) return;
+    if (widget.job != null && mounted) setState(() => _loading = true);
     try {
       await _api.delete('/test-batch/students/${Uri.encodeComponent(roll)}',
         data: {'adminId': widget.adminId});
-      await _load();
+      await _reload();
       FocusManager.instance.primaryFocus?.unfocus();
     } catch (error) {
       if (mounted) setState(() => _actionError = readableError(error));
@@ -621,6 +678,12 @@ class _TestBatchStudentsScreenState extends State<TestBatchStudentsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.job != null) {
+      return StudentJobView(
+        busy: _loading,
+        locked: widget.job == StudentJob.delete,
+      );
+    }
     final start = _page * _pageSize;
     final visibleStudents = _visibleStudents;
     final pageRows = visibleStudents.skip(start).take(_pageSize).toList();
